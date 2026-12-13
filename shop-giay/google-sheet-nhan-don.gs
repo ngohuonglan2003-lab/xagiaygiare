@@ -93,6 +93,8 @@ function doPost(e) {
     try { items = JSON.parse(p.items || '[]'); } catch (err) { items = []; }
     var moTa = items.map(function (it, k) { return (k + 1) + ') ' + it.name + ' | size ' + it.size + ' | SL ' + it.qty; }).join('\n');
     var soDoi = items.reduce(function (s, it) { return s + (+it.qty || 0); }, 0);
+    // Tiền cọc: Crocs 20K/đôi, giày khác 30K/đôi
+    var tienCoc = items.reduce(function (s, it) { return s + (+it.qty || 0) * (/crocs/i.test(it.name || '') ? 20000 : 30000); }, 0);
     // Mỗi đôi 1 cột ảnh (Ảnh 1, Ảnh 2, ...) theo đúng thứ tự trong cột Sản phẩm
     var anh = [];
     items.forEach(function (it) { for (var q = 0; q < (+it.qty || 1); q++) anh.push(it.img || ''); });
@@ -124,14 +126,14 @@ function doPost(e) {
     [COT.duyet, COT.hinhThuc, COT.ckFull, COT.freeShip].forEach(function (col) { if (col) sh.getRange(r, col).insertCheckboxes(); });
     if (p.pay === 'Đã cọc') sh.getRange(r, COT.hinhThuc).setValue(true);
     if (p.pay === 'CK full' && COT.ckFull) sh.getRange(r, COT.ckFull).setValue(true);
-    // Cọc: tick "CK full" → = Tổng (COD 0đ); tick "Đã cọc" → 30K × số đôi; không tick → 0
+    // Cọc: tick "CK full" → = Tổng (COD 0đ); tick "Đã cọc" → Crocs 20K/đôi, giày khác 30K/đôi; không tick → 0
     var L = function (k) { return chu_(COT[k]) + r; };
     // Freeship: tick ô "Freeship" → Ship = 0đ, Tổng / Cọc (CK full) / Thu COD tự giảm theo
     if (COT.freeShip && COT.tienGiay) {
       sh.getRange(r, COT.ship).setFormula('=IF(' + L('freeShip') + ';0;' + (+p.ship || 0) + ')');
       sh.getRange(r, COT.tong).setFormula('=' + L('tienGiay') + '+' + L('ship'));
     }
-    sh.getRange(r, COT.coc).setFormula('=IF(' + (COT.ckFull ? L('ckFull') : 'FALSE') + ';' + L('tong') + ';IF(' + L('hinhThuc') + ';30000*' + L('soDoi') + ';0))');
+    sh.getRange(r, COT.coc).setFormula('=IF(' + (COT.ckFull ? L('ckFull') : 'FALSE') + ';' + L('tong') + ';IF(' + L('hinhThuc') + ';' + tienCoc + ';0))');
     sh.getRange(r, COT.thuCod).setFormula('=' + L('tong') + '-' + L('coc'));
     sh.setRowHeight(r, 110);
     SpreadsheetApp.flush();
