@@ -417,12 +417,12 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
         <h2 class="big sec-h" style="position:relative">ĐẶT HÀNG TRONG 3 BƯỚC</h2>
         <div class="steps">
           <div class="step"><div class="n">01</div><h4>Chọn giày & size</h4><p>Bấm size ngay trên thẻ giày rồi bấm Thêm. Chưa chắc size thì nhắn shop tư vấn.</p></div>
-          <div class="step"><div class="n">02</div><h4>Điền thông tin, cọc</h4><p>Họ tên, số điện thoại, địa chỉ. Quét QR chuyển cọc 30K/đôi để giữ hàng.</p></div>
+          <div class="step"><div class="n">02</div><h4>Điền thông tin, cọc</h4><p>Họ tên, số điện thoại, địa chỉ. Quét QR chuyển cọc để giữ hàng (30K/đôi, Crocs 20K/đôi).</p></div>
           <div class="step"><div class="n">03</div><h4>Nhận hàng, trả COD</h4><p>Shop gửi Giao Hàng Tiết Kiệm. Tra mã vận đơn trên web bằng số điện thoại, nhận giày rồi trả phần còn lại cho shipper.</p></div>
         </div>
         <div class="policy">
           <div><b>30K ship đồng giá</b><span>GHTK toàn quốc, lấy bao nhiêu đôi cũng 30K</span></div>
-          <div><b>Cọc 30K/đôi</b><span>Chuyển khoản giữ hàng, còn lại trả khi nhận</span></div>
+          <div><b>Cọc 30K/đôi (Crocs 20K/đôi)</b><span>Chuyển khoản giữ hàng, còn lại trả khi nhận</span></div>
           <div><b>New full box</b><span>Ảnh shop tự chụp, hàng như hình</span></div>
         </div>
       </div>
@@ -441,7 +441,7 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
         <button class="lnk" data-orders="lookup">Tra cứu mã vận đơn bằng số điện thoại</button>
       </div>
       <div><h5>Chuyển cọc</h5><p id="fbank"></p></div>
-      <div><h5>Vận chuyển</h5><p>Ship COD GHTK toàn quốc 30.000đ đồng giá.<br>Cọc giữ hàng 30.000đ/đôi.</p></div>
+      <div><h5>Vận chuyển</h5><p>Ship COD GHTK toàn quốc 30.000đ đồng giá.<br>Cọc giữ hàng 30.000đ/đôi (Crocs 20.000đ/đôi).</p></div>
     </div>
     <p class="wordmark" id="wordmark">Xả Giày Giá Rẻ</p>
     <p class="copy">© <span id="yr"></span> <span id="cname">Xả Giày Giá Rẻ</span></p>
@@ -576,7 +576,8 @@ function list(){
 /* ---------- cart ---------- */
 let cart = store.get('cart_v2', []);
 const pairs = () => cart.reduce((s,i)=>s+i.qty,0);
-const totals = () => { const sub = cart.reduce((s,i)=>s+i.qty*byId(i.id).price,0), n = pairs(), ship = n ? S.shipFee : 0, dep = n*S.depositPerPair; return {sub,n,ship,total:sub+ship,dep,cod:sub+ship-dep}; };
+const depOf = p => /crocs/i.test(p.name) ? 20000 : S.depositPerPair;
+const totals = () => { const sub = cart.reduce((s,i)=>s+i.qty*byId(i.id).price,0), n = pairs(), ship = n ? S.shipFee : 0, dep = cart.reduce((d,i)=>d+i.qty*depOf(byId(i.id)),0); return {sub,n,ship,total:sub+ship,dep,cod:sub+ship-dep}; };
 const lineOf = (id,size) => cart.find(i => i.id===id && i.size===size);
 function setQty(id,size,d){
   const l = lineOf(id,size);
@@ -673,7 +674,7 @@ function sumHtml(t){ return `<div class="sum">
   <div class="row"><span>Tiền giày (${t.n} đôi)</span><b>${vnd(t.sub)}</b></div>
   <div class="row"><span>Ship COD GHTK đồng giá</span><b>${vnd(t.ship)}</b></div>
   <div class="row tot"><span>Tổng</span><span>${vnd(t.total)}</span></div>
-  <div class="row dep"><span>Cọc trước (30K × ${t.n} đôi)</span><span>${vnd(t.dep)}</span></div>
+  <div class="row dep"><span>Cọc trước (${t.n} đôi)</span><span>${vnd(t.dep)}</span></div>
   <div class="row"><span>Trả shipper khi nhận</span><b>${vnd(t.cod)}</b></div></div>
   <div class="ship-tip">🚚 Lấy thêm đôi nữa <b>vẫn chỉ ${vnd(S.shipFee)} ship</b> · mua 2 đôi tiết kiệm ${vnd(S.shipFee)} so với đặt 2 lần</div>`; }
 
@@ -746,7 +747,7 @@ function openCheckout(){
     <div class="f"><label for="cno">Ghi chú</label><input id="cno" name="note" value="${esc(c.note)}" placeholder="Gọi trước khi giao, đổi size nếu không vừa..."></div>
     <div class="lbl" style="margin:4px 0 8px">Cách thanh toán</div>
     <div class="opts">
-      <label class="opt on"><input type="radio" name="pay" value="coc" checked><span><b>Cọc giữ hàng ${vnd(t.dep)}</b><small>30K/đôi · còn ${vnd(t.cod)} trả shipper khi nhận</small></span></label>
+      <label class="opt on"><input type="radio" name="pay" value="coc" checked><span><b>Cọc giữ hàng ${vnd(t.dep)}</b><small>Crocs 20K/đôi, giày khác 30K/đôi · còn ${vnd(t.cod)} trả shipper khi nhận</small></span></label>
       <label class="opt"><input type="radio" name="pay" value="full"><span><b>Chuyển khoản hết ${vnd(t.total)}</b><small>Nhận hàng không phải trả thêm (COD 0đ)</small></span></label>
       <label class="opt"><input type="radio" name="pay" value="tuvan"><span><b>Nhắn shop tư vấn trước</b><small>Chưa cần chuyển khoản, shop gọi tư vấn size</small></span></label>
     </div>
