@@ -155,6 +155,15 @@ Video dài khoảng 41 giây, nghĩa là người xem rời đi sau khoảng 12�
     - Sau khi xuất, nhận diện lại `voice_<MÃ>/voice_en.wav` để nghe soát toàn bộ. Chữ lặp ở cuối đoạn im lặng là whisper tự bịa, không phải lỗi.
   - **Đổi tên file giọng người dùng gửi thành `US.mp3` trước khi chạy**, vì script lấy tên spec theo tên file.
 
+## Kết quả đợt US (số liệu người dùng gửi 14/12/2026)
+- **Lượt xem 10 tập US:** Me First! Water Fountain **976**, No Diaper 225, Mine Baby 20, Not Candy 11, No Coat 10, No Clip 4, Sharp 3, So Loud 2, Too Hot 1, My Spot 1.
+  - Tập Sharp bị đăng **thiếu tiêu đề**, YouTube tự lấy tên là ngày tháng. Phải nhắc người dùng kiểm tra tiêu đề.
+- **Thương hiệu "Me First!" trúng cả 3 lần** bằng tiếng Anh: slide 1,2 N, swing 1,1 N, fountain 976. Bản tiếng Việt "Tớ trước" chỉ 4 lượt.
+  - Chủ đề mới về an toàn, việc hằng ngày, mùa đông đều trượt.
+  - **Ưu tiên làm phần tiếp theo của các tập đã trúng**, không mở chủ đề mới đại trà.
+- **Người xem Mỹ** tăng từ 1,5% lên 2,1%, Việt Nam vẫn 66,7%. Bản tiếng Việt (đi bô 1 N, nói thật 1 N, nắm tay 405, rau 330) vẫn chạy tốt.
+  - Thiết bị: máy tính và TV chiếm 44%, vì vậy video dài là đường kiếm tiền khả thi.
+
 ## Số liệu đợt lịch 42 tập (người dùng gửi 07/12/2026)
 - **Lượt xem phân hai cực:** mỗi Short hoặc được đẩy (200–1.300 lượt) hoặc kẹt dưới 15 lượt. Cùng chủ đề vẫn có thể trúng hoặc trượt ("All Mine!" 1,1 N, "That's Mine!" 10).
 - **Nhóm trúng (≥ 900):**
