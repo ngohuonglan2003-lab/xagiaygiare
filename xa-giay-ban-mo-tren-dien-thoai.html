@@ -722,8 +722,9 @@ function applyCatalog(list){
   $('#minPrice').textContent = vnd(minP);
   $('#eyebrow').textContent = `Chọn giày · từ ${vnd(minP)} / đôi`;
   const withImg = P.filter(p => p.img);
-  // 3 ảnh đầu trang = 3 mẫu mới lên nhất (ngày lên mẫu mới nhất; cùng ngày thì dòng thêm sau trong Sheet), mẫu mới nhất ở giữa
+  // 3 ảnh đầu trang = 3 mẫu có nhãn "Hàng mới về" lên gần nhất (thiếu thì lấy mẫu lên gần nhất), mẫu mới nhất ở giữa
   const moi = withImg.map((p,i) => [p,i]).sort((a,b) => String(b[0].added||'').localeCompare(String(a[0].added||'')) || b[1]-a[1]).map(x => x[0]);
+  moi.sort((a,b) => (/mới về/i.test(b.tag||'')) - (/mới về/i.test(a.tag||'')));
   $('#fan').innerHTML = [moi[1], moi[0], moi[2]].filter((p,i,a) => p && a.indexOf(p)===i).map(p => `<figure><img src="${esc(p.img)}" alt="${esc(p.name)}"></figure>`).join('');
   const sizes = [...new Set(P.flatMap(p => p.sizes))].sort((a,b)=>a-b);
   $('#size').innerHTML = `<option value="">Mọi size</option>` + sizes.map(s => `<option value="${s}" ${String(s)===st.size?'selected':''}>Size ${s}</option>`).join('');
