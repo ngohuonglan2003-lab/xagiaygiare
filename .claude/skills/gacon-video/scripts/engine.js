@@ -522,7 +522,7 @@ function storyEpisode(cfg){
     let s=`<g transform="${cam(t)}">${w}</g>`;
     s+=bigWord(cfg.cover,t,cfg.faces?-0.4:0.12,A[1]-0.1,118,'#F2545B',36); // tập có faces: chữ hiện sẵn ở giây 0 (khung ảnh bìa)
     s+=bigWord(cfg.ruleWord||'',t,A[4]+0.2,A[5]-0.1,118,'#3FAE5A',30);
-    if(cfg.scene==='night'&&!good)s+=`<rect width="180" height="320" fill="#141A33" opacity=".18"/>`;
+    if(cfg.scene==='night'&&!good)s+=`<rect x="-320" y="-40" width="820" height="440" fill="#141A33" opacity=".18"/>`;
     return s+confetti(t,A[5],3);
   };
 }

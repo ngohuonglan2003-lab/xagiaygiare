@@ -1,0 +1,13 @@
+sb_EN01.html|voice_EN01|mix_EN01.wav|36.49|Hot! Don't Touch! 🔥
+ep13_take_turns.html|voice_ep13|mix_ep13_en.wav|41|Me First! The Slide 🛝
+sb_EN13.html|voice_EN13|mix_EN13.wav|28.51|No Bath! 🛁
+sb_S2.html|voice_S2|mix_S2.wav|28.93|All Mine! Share the Crayons 🖍️
+ep33_no_biting.html|voice_ep33|mix_ep33_en.wav|29.61|No Biting! 🦷
+sb_S5.html|voice_S5|mix_S5.wav|28.51|Me First! The Swing 🎠
+sb_EN14.html|voice_EN14|mix_EN14.wav|31.03|No Brushing! 🪥
+ep4_chia_banh.html|voice_ep4|mix_ep4_en.wav|44|Let's Share the Cookie! 🍪
+ep14_gentle_hands.html|voice_ep14|mix_ep14_en.wav|41|Gentle Hands 🤲
+sb_EN09.html|voice_EN09|mix_EN09.wav|31.03|My Mommy! New Baby 👶
+sb_US09.html|voice_US09|mix_US09.wav|31.45|Me First! Water Fountain 🚰
+ep15_say_sorry.html|voice_ep15|mix_ep15_en.wav|41|I'm Sorry! 🎨
+sb_S6.html|voice_S6|mix_S6.wav|35.01|Boom! Thunder! ⛈️

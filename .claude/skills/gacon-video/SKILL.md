@@ -164,6 +164,29 @@ Video dài khoảng 41 giây, nghĩa là người xem rời đi sau khoảng 12�
 - **Người xem Mỹ** tăng từ 1,5% lên 2,1%, Việt Nam vẫn 66,7%. Bản tiếng Việt (đi bô 1 N, nói thật 1 N, nắm tay 405, rau 330) vẫn chạy tốt.
   - Thiết bị: máy tính và TV chiếm 44%, vì vậy video dài là đường kiếm tiền khả thi.
 
+## FORMAT SHORT MỚI "NF" (14/12/2026, đang chờ người dùng duyệt tập mẫu NF01)
+Người dùng muốn cải thiện nội dung. Format mới sửa đúng các điểm yếu đã phân tích (nhiều lời kể, ít chuyển động, không có bài hát, các tập giống nhau, Mẹ giống Gà Con):
+- **Tập tiếp theo của series đã trúng** (vd. "Me First!" + chỗ mới: Ice Cream, Bus, Swing…).
+- **5 câu, khoảng 23 giây, có câu hát lặp** (vd. "Wait, wait, wait your turn!") hát ở câu 2 và câu 4 (câu 4 hát 2 lần).
+  - Speaker `'all'`: mọi nhân vật nhép miệng (`mouthAt`) và nhún theo nhịp `|sin(t·π·2.2)|`.
+  - SFX giai điệu ting 5 nốt `784,784,659,880,784`, cách nhau 0,36 giây, đặt ở đầu mỗi lần hát.
+- **Không màn kết, không câu "See you soon!"** để video lặp liền mạch: `EP.NOOUTRO=true`, `EP.END=999`, `EP.MAIN=endAt+0.5` trong `EP.init`.
+  - `export_meta.js` (bỏ outro khỏi voice, targets, words, ghi `NOOUTRO`) và `audio_auto.py` (bỏ `outro_sfx`) đã hỗ trợ.
+- **Chuyển động liên tục:** Gà Con chen hàng, đi vòng ra sau (vẽ phía sau bạn, nhảy theo đường cung), bạn tiến lên, kem bật ra lần lượt kèm số 1-2-3.
+- **Mẹ dễ phân biệt:** `momSeller()` = `momHen` giữ nguyên, chỉ THÊM tạp dề hồng và mũ giấy. Mẹ đứng sau quầy ở bên TRÁI, vì bên phải bị nút che.
+- Bố cục 3 nhân vật + quầy: quầy x=26, hàng chờ x=[62,92,120], mặt đất y=259. Gà Con scale .36, Vịt s1.3, Ếch 1.35, góc rộng z≈1.2, cx 80, cy 230.
+- **Khung 0:** Gà Con đã đứng đầu hàng (không chạy từ ngoài vào, vì khung 0 sẽ trống), Vịt bị đẩy lắc lư và khóc, chữ "ME FIRST!" hiện sẵn.
+- Code mẫu: `episodes/format_moi/sb_NF01_body.js`. Lời thoại, tiêu đề, caption: `references/FormatMoi_NF01_MeFirst_IceCream.md`.
+
+## Video dài Best 15 (14/12/2026)
+- `scripts/make_long2.sh "Chữ mở đầu" OUT list.txt`: mỗi dòng `html|voice_dir|mix|dur|Tên chương`. Script render khung ngang (4 luồng), ghép, cắt đuôi 0,9 giây và tạo file chương.
+  - Danh sách mẫu: `references/video_dai_best15/list_best13.txt`. Tập cũ có intro 4 giây vẫn chạy được.
+- **Video dài phải ≥ 8:00** để bật được quảng cáo giữa video. Lần đầu ra 7:22 nên phải thêm US04 và US08 (render riêng, rồi nối bằng ffmpeg concat, đổi màn mở đầu thành "15 Toddler Stories") → 8:22.
+  - Lần sau nên chọn **16–18 tập ngay từ đầu**.
+- Ảnh bìa E: chụp `thumb_shot.js sb_US09.html 5 1.9 150 108` (giận) và `… 26 1.0 156 100` (vui). Chữ "ME FIRST!" / "The secret?" / "YAY!". File mẫu: `references/video_dai_best15/compose2.html`.
+- Tiêu đề, mô tả, chương, thẻ, giờ đăng (Thứ Bảy/Chủ Nhật 20–21h VN): `references/video_dai_best15/VideoDai_Best15_TieuDe_MoTa.md`.
+- Engine: lớp tối của cảnh đêm đã sửa phủ toàn khung ngang (trước đây hiện thành dải tối).
+
 ## Số liệu đợt lịch 42 tập (người dùng gửi 07/12/2026)
 - **Lượt xem phân hai cực:** mỗi Short hoặc được đẩy (200–1.300 lượt) hoặc kẹt dưới 15 lượt. Cùng chủ đề vẫn có thể trúng hoặc trượt ("All Mine!" 1,1 N, "That's Mine!" 10).
 - **Nhóm trúng (≥ 900):**

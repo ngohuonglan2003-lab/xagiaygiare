@@ -13,4 +13,5 @@ for t,n,g in m['sfx']:
     if n=='applause': applause(T,t,2.4); continue
     if n.startswith('ting'): T.add('sfx',t,ting(float(n[4:] or 1568)),g); continue
     T.add('sfx',t,LIB[n](),g)
-outro_sfx(T,m['END']+m['INTRO']); T.write(sys.argv[2],mus_gain=0.28 if 'lullaby' in names else 0.33); print('ok',sys.argv[2])
+if not m.get('NOOUTRO'): outro_sfx(T,m['END']+m['INTRO'])
+T.write(sys.argv[2],mus_gain=0.28 if 'lullaby' in names else 0.33); print('ok',sys.argv[2])
