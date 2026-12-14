@@ -547,7 +547,9 @@ function applyCatalog(list){
   $('#minPrice').textContent = vnd(minP);
   $('#eyebrow').textContent = `Chọn giày · từ ${vnd(minP)} / đôi`;
   const withImg = P.filter(p => p.img);
-  $('#fan').innerHTML = [withImg[0], withImg[2], withImg[withImg.length-1]].filter((p,i,a) => p && a.indexOf(p)===i).map(p => `<figure><img src="${esc(p.img)}" alt="${esc(p.name)}"></figure>`).join('');
+  // 3 ảnh đầu trang = 3 mẫu mới lên nhất (ngày lên mẫu mới nhất; cùng ngày thì dòng thêm sau trong Sheet), mẫu mới nhất ở giữa
+  const moi = withImg.map((p,i) => [p,i]).sort((a,b) => String(b[0].added||'').localeCompare(String(a[0].added||'')) || b[1]-a[1]).map(x => x[0]);
+  $('#fan').innerHTML = [moi[1], moi[0], moi[2]].filter((p,i,a) => p && a.indexOf(p)===i).map(p => `<figure><img src="${esc(p.img)}" alt="${esc(p.name)}"></figure>`).join('');
   const sizes = [...new Set(P.flatMap(p => p.sizes))].sort((a,b)=>a-b);
   $('#size').innerHTML = `<option value="">Mọi size</option>` + sizes.map(s => `<option value="${s}" ${String(s)===st.size?'selected':''}>Size ${s}</option>`).join('');
   cart = cart.filter(i => { const p = byId(i.id); return p && p.sizes.includes(i.size); });
