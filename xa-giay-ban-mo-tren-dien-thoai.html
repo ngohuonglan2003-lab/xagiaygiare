@@ -705,13 +705,13 @@ function fromSheet(csv){
   if (rows.length < 2) return null;
   const H = rows[0].map(h => norm(h));
   const col = k => H.findIndex(h => h.startsWith(k));
-  const ci = { id:col('ma'), name:col('ten'), brand:col('hang'), price:col('gia'), size:col('size'), img:col('anh chinh'), det:col('anh chi tiet'), tag:col('nhan'), desc:col('mo ta'), show:col('hien'), added:col('ngay') };
+  const ci = { id:col('ma'), name:col('ten'), brand:col('hang'), price:col('gia'), size:col('size'), img:col('anh chinh'), det:col('anh chi tiet'), tag:col('nhan'), desc:col('mo ta'), show:col('hien'), added:col('ngay'), sold:col('da ban') };
   if (ci.name<0 || ci.price<0) return null;
   const g = (r,k) => ci[k]>=0 ? String(r[ci[k]]||'').trim() : '';
   return rows.slice(1).filter(r => g(r,'name') && !/^an$|^an |^khong|^no/.test(norm(g(r,'show')))).map((r,i) => ({
     id: g(r,'id') || 'sp-' + (i+1), name: g(r,'name'), brand: g(r,'brand') || 'Khác', price: parsePrice(g(r,'price')),
     sizes: parseSizes(g(r,'size')), imgs: [g(r,'img'), ...g(r,'det').split(/[\s,;]+/)].filter(u => /^https?:/.test(u)),
-    tag: g(r,'tag'), desc: g(r,'desc'), added: (d => isNaN(d) ? '' : new Date(d).toISOString().slice(0,10))(Date.parse(g(r,'added')))
+    tag: g(r,'tag'), desc: g(r,'desc'), sold: parseInt(g(r,'sold'))||0, added: (d => isNaN(d) ? '' : new Date(d).toISOString().slice(0,10))(Date.parse(g(r,'added')))
   })).filter(p => p.price > 0 && p.sizes.length && !/^\s*hết/i.test(p.tag || ''));
 }
 function applyCatalog(list){
@@ -722,9 +722,11 @@ function applyCatalog(list){
   $('#minPrice').textContent = vnd(minP);
   $('#eyebrow').textContent = `Chọn giày · từ ${vnd(minP)} / đôi`;
   const withImg = P.filter(p => p.img);
-  // 3 ảnh đầu trang = 3 mẫu có nhãn "Hàng mới về" lên gần nhất (thiếu thì lấy mẫu lên gần nhất), mẫu mới nhất ở giữa
+  // 3 ảnh đầu trang = 3 mẫu BÁN CHẠY NHẤT (cột "Đã bán (30 ngày)" trong Kho giày, Apps Script tự cập nhật mỗi giờ).
+  // Thiếu số liệu thì lấy mẫu "Hàng mới về" lên gần nhất. Mẫu bán chạy nhất ở giữa.
   const moi = withImg.map((p,i) => [p,i]).sort((a,b) => String(b[0].added||'').localeCompare(String(a[0].added||'')) || b[1]-a[1]).map(x => x[0]);
   moi.sort((a,b) => (/mới về/i.test(b.tag||'')) - (/mới về/i.test(a.tag||'')));
+  moi.sort((a,b) => (b.sold||0) - (a.sold||0));
   $('#fan').innerHTML = [moi[1], moi[0], moi[2]].filter((p,i,a) => p && a.indexOf(p)===i).map(p => `<figure><img src="${esc(p.img)}" alt="${esc(p.name)}"></figure>`).join('');
   const sizes = [...new Set(P.flatMap(p => p.sizes))].sort((a,b)=>a-b);
   $('#size').innerHTML = `<option value="">Mọi size</option>` + sizes.map(s => `<option value="${s}" ${String(s)===st.size?'selected':''}>Size ${s}</option>`).join('');

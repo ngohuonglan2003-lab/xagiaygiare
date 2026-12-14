@@ -528,6 +528,7 @@ function capNhatHot() {
     if (/MẪU|THỬ|test/i.test(ten + String(r[0]))) continue;
     var t = r[0] instanceof Date ? r[0].getTime() : Date.now();
     if (t < tu) continue;
+    if (COT.duyet && r[COT.duyet - 1] !== true) continue;   // chỉ tính đơn shop đã kiểm tra & tick Duyệt
     String(r[COT.sanPham - 1]).split('\n').forEach(function (dong) {
       var m = dong.replace(/^\d+\)\s*/, '').match(/^(.+?)\s*\|.*SL\s*(\d+)/); if (m) dem[m[1].trim()] = (dem[m[1].trim()] || 0) + (+m[2]);
     });
@@ -537,6 +538,10 @@ function capNhatHot() {
   var d = kho.getDataRange().getValues(), H = d[0].map(String);
   var cTen = H.indexOf('Tên mẫu'), cSize = H.indexOf('Size'), cNhan = H.findIndex(function (h) { return h.indexOf('Nhãn') === 0; });
   if (cTen < 0 || cNhan < 0) return;
+  // Cột "Đã bán (30 ngày)": web khách lẻ dùng để chọn 3 ảnh đầu trang (mẫu bán chạy nhất)
+  var cBan = H.findIndex(function (h) { return h.indexOf('Đã bán') === 0; });
+  if (cBan < 0) { cBan = H.length; kho.getRange(1, cBan + 1).setValue('Đã bán (30 ngày)'); }
+  if (d.length > 1) kho.getRange(2, cBan + 1, d.length - 1, 1).setValues(d.slice(1).map(function (r) { return [dem[String(r[cTen]).trim()] || 0]; }));
   for (var j = 1; j < d.length; j++) {
     var ten2 = String(d[j][cTen]).trim(), nhan = String(d[j][cNhan]), moi = nhan;
     var soSize = (String(d[j][cSize]).match(/\d{2}/g) || []).length, range = String(d[j][cSize]).match(/(\d{2})\s*-\s*(\d{2})/);
