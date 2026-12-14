@@ -178,6 +178,31 @@ Người dùng muốn cải thiện nội dung. Format mới sửa đúng các �
 - **Khung 0:** Gà Con đã đứng đầu hàng (không chạy từ ngoài vào, vì khung 0 sẽ trống), Vịt bị đẩy lắc lư và khóc, chữ "ME FIRST!" hiện sẵn.
 - Code mẫu: `episodes/format_moi/sb_NF01_body.js`. Lời thoại, tiêu đề, caption: `references/FormatMoi_NF01_MeFirst_IceCream.md`.
 
+## LÔ 21 TẬP FORMAT NF (14/12/2026) · khuôn tổng quát `scripts/nf_lib.js`
+Người dùng yêu cầu 20–25 video kèm lịch và caption, bảo "làm luôn", nên làm thẳng mà không hỏi ý tưởng trước.
+- **Khuôn:** `nfEpisode(cfg)` với 3 kiểu `plot`, mỗi kiểu dùng chung 1 câu hát:
+  - `queue`: "Me First!", hát "Wait, wait, wait your turn!".
+    - `kind`: icecream, cookie, juice, balloon, sticker, cupcake, cocoa, popcorn.
+    - `giver`: mom (có mũ) hoặc owl (quầy xanh ở daycare). `a`/`b` = duck/frog.
+  - `share`: "Mine!", hát "Your turn, my turn, sharing is fun!".
+    - `kind`: ball, car, teddy, drum, bubbles, crayons. Đồ chơi chuyền qua lại theo đường cung.
+  - `routine`: "No!", mỗi tập một câu hát riêng.
+    - `kind`: diaper, brush, bath, shoes, wash, veggies, cleanup.
+    - Mẹ (tạp dề hồng) cầm dụng cụ. Gà Con đi tới x=64, hiện kết quả lúc A3+1.7.
+- **Quy trình:**
+  1. Sửa danh sách trong `references/dot_nf/episodes_nf.py`.
+  2. Chạy `bash build.sh` (tạo body và html).
+  3. QA bằng `node scripts/qa_nf.js out.png sb_X.html …` (5 khung mỗi tập, có viền vùng an toàn).
+  4. Chạy `bash previews.sh` (meta, nhạc, bản xem trước 540×960, 4 luồng).
+  5. Chạy `python3 make_docs_nf.py` (lịch, caption, lời thoại, spec_NF.json, order.txt).
+- **Nhịp đăng mỗi ngày:** 06:30 "Mine!", 19:30 "No!", 21:30 "Me First!" (series hot nhất, đăng vào sáng Mỹ).
+- **Ghép giọng:** người dùng tạo 1 file `NF.mp3` (5.690 ký tự, không có "See you soon"). Chạy `PLAN=plan_nf bash scripts/voice_all_to_video.sh NF.mp3 cut`, rồi `render`.
+- **Video dài:** tổng 21 tập ≈ 8:16, đủ ≥ 8 phút nên ghép luôn thành video dài (make_long2.sh) sau khi có giọng.
+- **Bài học QA:**
+  - Đồ chơi Gà Con ôm đặt ở bụng (CX+13, G−11), không ở mặt. Teddy dùng scale 0.8.
+  - Gà Con không đi vào người Mẹ (x ≤ 64).
+  - **Nhớ chạy lại mk_ep.py sau khi sửa nf_lib.js**, vì html nhúng body.
+
 ## Video dài Best 15 (14/12/2026)
 - `scripts/make_long2.sh "Chữ mở đầu" OUT list.txt`: mỗi dòng `html|voice_dir|mix|dur|Tên chương`. Script render khung ngang (4 luồng), ghép, cắt đuôi 0,9 giây và tạo file chương.
   - Danh sách mẫu: `references/video_dai_best15/list_best13.txt`. Tập cũ có intro 4 giây vẫn chạy được.
