@@ -1,0 +1,24 @@
+sb_NF01.html|voice_NF01|mix_NF01.wav|16.72|Me First! Ice Cream 🍦 Wait Your Turn Song|0.15
+sb_NF02.html|voice_NF02|mix_NF02.wav|16.69|Me First! Cookies 🍪 Wait Your Turn Song|0.15
+sb_NF03.html|voice_NF03|mix_NF03.wav|17.68|Me First! Apple Juice 🧃 Wait Your Turn Song|0.15
+sb_NF04.html|voice_NF04|mix_NF04.wav|17.44|Me First! Balloons 🎈 Wait Your Turn Song|0.15
+sb_NF05.html|voice_NF05|mix_NF05.wav|17.1|Me First! Stickers ⭐ Wait Your Turn Song|0.15
+sb_NF06.html|voice_NF06|mix_NF06.wav|17.75|Me First! Cupcakes 🧁 Wait Your Turn Song|0.15
+sb_NF07.html|voice_NF07|mix_NF07.wav|17.45|Me First! Hot Cocoa ☕ Wait Your Turn Song|0.15
+sb_NF08.html|voice_NF08|mix_NF08.wav|17.13|Me First! Popcorn 🍿 Wait Your Turn Song|0.15
+sb_NF09.html|voice_NF09|mix_NF09.wav|21.88|Mine! My Ball! ⚽ Sharing Song for Toddlers|0.15
+sb_NF10.html|voice_NF10|mix_NF10.wav|21.45|Mine! My Car! 🚗 Sharing Song for Toddlers|0.15
+sb_NF11.html|voice_NF11|mix_NF11.wav|20.36|Mine! My Teddy! 🧸 Sharing Song for Toddlers|0.15
+sb_NF12.html|voice_NF12|mix_NF12.wav|21.5|Mine! My Drum! 🥁 Sharing Song for Toddlers|0.15
+sb_NF13.html|voice_NF13|mix_NF13.wav|20.89|Mine! My Bubbles! 🫧 Sharing Song for Toddlers|0.15
+sb_NF14.html|voice_NF14|mix_NF14.wav|21.67|Mine! My Crayons! 🖍️ Sharing Song for Toddlers|0.15
+sb_NF15.html|voice_NF15|mix_NF15.wav|18.66|No Diaper! Catch Me! 🧷 Diaper Song for Toddlers|0.15
+sb_NF16.html|voice_NF16|mix_NF16.wav|17.97|No Brushing! 🪥 Brush Your Teeth Song|0.15
+sb_NF17.html|voice_NF17|mix_NF17.wav|17.13|No Bath! 🛁 Scrub-a-Dub Bath Song|0.15
+sb_NF18.html|voice_NF18|mix_NF18.wav|19.28|No Shoes! 👟 Shoes On Song for Toddlers|0.15
+sb_NF19.html|voice_NF19|mix_NF19.wav|20.12|No Washing! 🧼 Wash Your Hands Song|0.15
+sb_NF20.html|voice_NF20|mix_NF20.wav|18.05|No Broccoli! 🥦 One Little Bite Song|0.15
+sb_NF21.html|voice_NF21|mix_NF21.wav|18.55|No Clean Up! 🧸 Clean Up Song for Toddlers|0.15
+sb_US02.html|voice_US02|mix_US02.wav|32.29|That's Not Candy! 💊
+sb_US03.html|voice_US03|mix_US03.wav|31.87|Too Hot! ☕
+sb_US05.html|voice_US05|mix_US05.wav|30.19|No Coat! Brrr! 🧥

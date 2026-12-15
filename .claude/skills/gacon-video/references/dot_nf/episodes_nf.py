@@ -57,6 +57,10 @@ EPS=[
    'No Clean Up! 🧸 Clean Up Song for Toddlers | Little Chick',"Toys everywhere! 🧸 Make clean up fun: Clean up, clean up, toys away! 🎶",'#cleanupsong #toddlerroutine #kidssongs'),
 ]
 lib=open('nf_lib.js').read()
+import os
+VL=json.load(open('plan_nf/vlen.json')) if os.path.exists('plan_nf/vlen.json') else {}
+for e in EPS:
+    if e['code'] in VL: e['vlen']=VL[e['code']]
 for e in EPS:
     cfg={k:e[k] for k in e if k not in ('title','cap','tt')}
     open(f"sb_{e['code']}_body.js",'w').write(f"// {e['code']} · {e['title']}\nconst EP={{}};\n{lib}\nconst NFCFG={json.dumps(cfg,ensure_ascii=False)};\nnfEpisode(NFCFG);\n")

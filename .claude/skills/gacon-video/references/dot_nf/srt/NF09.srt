@@ -1,0 +1,19 @@
+1
+00:00:00,250 --> 00:00:03,350
+Mine! Mine! My ball!
+
+2
+00:00:03,650 --> 00:00:06,440
+Oh no! Froggy wants to play too!
+
+3
+00:00:06,740 --> 00:00:10,180
+Your turn, my turn, sharing is fun!
+
+4
+00:00:10,480 --> 00:00:14,520
+Little Chick rolls the ball to Froggy. Roll, roll, roll!
+
+5
+00:00:14,820 --> 00:00:21,380
+Your turn, my turn, sharing is fun! Your turn, my turn, sharing is fun!

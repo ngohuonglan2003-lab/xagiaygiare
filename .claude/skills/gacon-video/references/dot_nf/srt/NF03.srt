@@ -1,0 +1,19 @@
+1
+00:00:00,250 --> 00:00:03,370
+Me first! Me first! Apple juice!
+
+2
+00:00:03,670 --> 00:00:06,760
+Oh no! Duckie and Froggy were waiting first!
+
+3
+00:00:07,060 --> 00:00:09,020
+Wait, wait, wait your turn!
+
+4
+00:00:09,320 --> 00:00:13,720
+Little Chick goes to the back. Duckie, Froggy, then Little Chick!
+
+5
+00:00:14,020 --> 00:00:17,180
+Wait, wait, wait your turn! Wait, wait, wait your turn!

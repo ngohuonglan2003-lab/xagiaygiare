@@ -1,0 +1,19 @@
+1
+00:00:00,250 --> 00:00:03,200
+Me first! Me first! Shiny sticker!
+
+2
+00:00:03,500 --> 00:00:06,300
+Oh no! Duckie and Froggy were waiting first!
+
+3
+00:00:06,600 --> 00:00:08,500
+Wait, wait, wait your turn!
+
+4
+00:00:08,800 --> 00:00:13,200
+Little Chick goes to the back. Duckie, Froggy, then Little Chick!
+
+5
+00:00:13,500 --> 00:00:16,600
+Wait, wait, wait your turn! Wait, wait, wait your turn!

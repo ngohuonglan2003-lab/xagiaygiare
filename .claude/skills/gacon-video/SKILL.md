@@ -203,6 +203,25 @@ Người dùng yêu cầu 20–25 video kèm lịch và caption, bảo "làm lu�
   - Gà Con không đi vào người Mẹ (x ≤ 64).
   - **Nhớ chạy lại mk_ep.py sau khi sửa nf_lib.js**, vì html nhúng body.
 
+### Ghép giọng lô NF (15/12/2026) · BÀI HỌC GIỌNG ĐỌC LIỀN
+- File `NF.mp3` (người dùng đặt tên mine_mine.mp3, phải đổi thành `NF.mp3`) dài 299 giây cho 5.690 ký tự. Giọng **nhanh hơn đợt US khoảng 40%** nên **dùng `SPEED=1.0`, không tăng 1.15**.
+  - Cách kiểm tra: lấy số giây giọng chia số tập. Nếu nhỏ hơn khoảng 60% thời lượng các câu thì đừng tăng tốc.
+- Giữa các câu gần như **không có khoảng lặng** (30–100 ms), nên `snap_silence` báo "!! không thấy" ở khoảng 40 ranh giới.
+  - Chạy `references/dot_nf/snap_min.py`: dời ranh giới vào điểm nhỏ tiếng nhất (khung 20 ms) trong cửa sổ [A1−0.2, B0+0.3]. `OVR` để ép cửa sổ cho từng chỗ.
+  - Chỗ nghi ngờ thì xem mốc chữ bằng `word_probe.py voice t0 t1` (whisper word timestamps).
+  - Điểm nhỏ tiếng nhất có thể là **chỗ tắc của phụ âm trong từ** ("Pop|corn", "S|crub"). Phải nghe soát lại bằng `verify_all.py` (in toàn bộ KB và NGHE, đánh ** khi chữ đầu hoặc cuối lệch).
+  - Kết quả: 105 câu, 3 câu phải sửa tay.
+- **voice_place nới −0,04/+0,06 giây mỗi câu.** Với ranh giới sát (khe < 0,12 s) phải đặt `A1=mid−0.065`, `B0=mid+0.045` để phần nới dừng đúng điểm cắt, không dính chữ câu bên cạnh.
+- **Co thời lượng câu theo giọng thật:** `plan_nf/vlen.json` (độ dài từng câu từ cuts) → `cfg.vlen`.
+  - Mỗi câu = giọng + đệm [0.45, 0.45, 0.55, 0.45, 0.7]. Mức tối thiểu [2.4, 2.2, 1.9, queue 4.4 / share 3.8 / routine 3.6, 3.0].
+  - Mốc hoạt cảnh câu 3 tính theo tỉ lệ độ dài giọng (`nfTimes`). `MAIN=endAt+0.2`.
+  - Video còn 16,7–21,9 giây.
+  - Chạy `retime.sh` (dựng lại, meta, nhạc, cập nhật targets/dur trong cfg), rồi `PLAN=plan_nf SPEED=1.0 bash voice_all_to_video.sh NF.mp3 render`.
+- Soát cuối: `verify_final.py` nghe lại `voice_<MÃ>/voice_en.wav`. Cả 21 tập r ≥ 0,88 (lệch chỉ do ASR viết "Ducky", "Room").
+- **Video dài lô NF:** `long_nf.txt` (21 bài xếp theo series, rồi US02, US03, US05 cho đủ 8:11).
+  - `make_long2.sh` có cột thứ 6 là cắt đuôi: tập NF dùng **0.15** (mặc định 0.9 sẽ cắt mất đuôi điệp khúc).
+  - Ảnh bìa: `thumb_shot_nf.js` (ẩn chữ to qua `NFCFG.cover=''`). Chữ "ME FIRST!" / "The secret?" / "SING! 🎶".
+
 ## Video dài Best 15 (14/12/2026)
 - `scripts/make_long2.sh "Chữ mở đầu" OUT list.txt`: mỗi dòng `html|voice_dir|mix|dur|Tên chương`. Script render khung ngang (4 luồng), ghép, cắt đuôi 0,9 giây và tạo file chương.
   - Danh sách mẫu: `references/video_dai_best15/list_best13.txt`. Tập cũ có intro 4 giây vẫn chạy được.
