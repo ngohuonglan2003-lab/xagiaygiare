@@ -158,6 +158,7 @@ function xuLy_(p) {
     case 'orders': return donCuaToi_(p);
     case 'track': return traCuu_(p);
     case 'update': return suaThongTin_(p);
+    case 'cancel': return ctvHuyDon_(p);
     case 'changePhone': return doiSdt_(p);
     case 'ping': return { ok: true, time: gio_() };
     default: return { ok: false, error: 'Thiếu action' };
@@ -371,7 +372,7 @@ function donCuaToi_(p, loc) {
     out.push({ maDon: String(g('maDon')), time: g('thoiGian'), items: items.length ? items : String(g('sanPham')),
       khach: String(g('tenKhach')), sdt: sdt_(g('sdtKhach')), ghiChu: String(g('ghiChu') || ''), diaChi: [g('soNha'), g('phuong'), g('tinh')].filter(String).join(', '),
       pay: String(g('hinhThuc')), thu: +g('thu') || 0, goc: +g('goc') || 0, ship: +g('shipTru') || 0, freeship: g('freeship') === true, lai: lai,
-      cod: +g('thuCod') || 0, duyet: g('duyet') === true, label: label, status: huy ? 'Đơn đã huỷ' : (label ? st : (g('duyet') === true ? 'Shop đã duyệt, đang tạo vận đơn' : st || 'Chờ shop duyệt')),
+      cod: +g('thuCod') || 0, duyet: g('duyet') === true, label: label, status: huy ? (/^CTV huỷ/.test(st) ? st : 'Đơn đã huỷ') : (label ? st : (g('duyet') === true ? 'Shop đã duyệt, đang tạo vận đơn' : st || 'Chờ shop duyệt')),
       tc: tc, huy: huy, daTra: daTra, ngayTra: g('ngayTra') });
   }
   return { ok: true, ctv: congKhai_(c), sum: sum, orders: out };
@@ -545,6 +546,30 @@ function khiSuaSheet(e) {
     else if (col === D.daTra) sh.getRange(row, D.ngayTra).setValue(val === true ? new Date() : '');
     if (col !== D.anhDon && col !== D.daTra && col !== D.ngayTra) ganLinkAnhDon_(row);
   }
+}
+/** CTV tự huỷ đơn trên web: chỉ được khi đơn CHƯA duyệt và CHƯA có mã vận đơn (khách không mua nữa / nhập sai).
+ *  Dòng đơn không bị xoá: tick "Huỷ đơn", trả size về Kho giày, ghi lý do. */
+function ctvHuyDon_(p) {
+  var c = xacThuc_(p), maDon = String(p.maDon || '').trim(), lyDo = String(p.lyDo || '').trim().slice(0, 200) || 'Không ghi lý do';
+  if (!maDon) throw new Error('Thiếu mã đơn');
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var sh = shDon_(), D = colDon_(), v = sh.getDataRange().getValues(), row = -1;
+    for (var i = 1; i < v.length; i++) if (String(v[i][D.maDon - 1]).trim() === maDon) { row = i + 1; break; }
+    if (row < 0) throw new Error('Không tìm thấy đơn ' + maDon);
+    var r = v[row - 1], g = function (k) { return r[D[k] - 1]; };
+    if (String(g('maCtv')).trim().toUpperCase() !== c.ma) throw new Error('Đơn này không phải của bạn');
+    if (g('huy') === true) return { ok: true, maDon: maDon, daHuy: true };
+    if (g('duyet') === true || String(g('maVanDon') || '').trim())
+      throw new Error('Đơn đã được shop duyệt / đã có mã vận đơn nên không huỷ được trên web. Nhắn Zalo shop để huỷ giúp nhé.');
+    sh.getRange(row, D.huy).setValue(true);
+    huyDon_(row, true);                                         // trả size về Kho giày
+    sh.getRange(row, D.trangThai).setValue('CTV huỷ: ' + lyDo);
+    sh.getRange(row, D.heThong).setValue(String(sh.getRange(row, D.heThong).getValue() || '') + ' | CTV tự huỷ lúc ' + gio_() + ' (' + lyDo + ')');
+    guiEmail_('❌ CTV huỷ đơn ' + maDon + ' · ' + c.ma + ' ' + c.ten, [['Mã đơn', maDon], ['CTV', c.ma + ' · ' + c.ten], ['Khách', String(g('tenKhach')) + ' · ' + sdt_(g('sdtKhach'))],
+      ['Giày', String(g('sanPham'))], ['Lý do', lyDo], ['Ghi chú', 'Size đã tự trả về Kho giày. Không cần làm gì thêm.']]);
+    return { ok: true, maDon: maDon };
+  } finally { lock.releaseLock(); }
 }
 /** Tick Huỷ → cộng lại số lượng; bỏ tick → trừ lại (chỉ làm 1 lần mỗi chiều) */
 function huyDon_(row, huy) {

@@ -512,6 +512,7 @@ const GUIDE = () => `<div class="guide">
     <li>Mã <b>CTV00x-…</b> là <b>mã nội bộ</b>, <span class="no">không gửi cho khách</span>.</li>
     <li>Shop duyệt xong → tab <b>🔎 Tra đơn</b> → nhập SĐT khách → có <b>mã vận đơn GHTK</b> → bấm <b>Copy tình trạng đơn gửi khách</b>.</li>
     <li>Tab <b>📦 Đơn của tôi</b>: xem mọi đơn, trạng thái giao hàng cập nhật từ GHTK.</li>
+    <li>Khách không mua nữa / nhập sai? Bấm <b>🗑 Huỷ đơn</b> ở đơn đó (chỉ khi shop <b>chưa duyệt</b>, chưa có mã vận đơn). Đơn đã duyệt thì nhắn Zalo shop.</li>
   </ul>
   <h3><em>5</em>Lãi và nhận lãi</h3>
   <ul>
@@ -1074,7 +1075,40 @@ function statusMsg(o){
 }
 const OMAP = {};
 document.addEventListener('click', e => { const m = e.target.closest('[data-omsg]'); if (m) copyText(statusMsg(OMAP[m.dataset.omsg])); });
-const acts = o => (OMAP[o.maDon] = o, `<div class="acts"><button type="button" data-omsg="${esc(o.maDon)}">💬 Copy tình trạng đơn gửi khách</button></div>`);
+const canCancel = o => !o.huy && !o.duyet && !o.label;
+const acts = o => (OMAP[o.maDon] = o, `<div class="acts"><button type="button" data-omsg="${esc(o.maDon)}">💬 Copy tình trạng đơn gửi khách</button>${canCancel(o) ? `<button type="button" data-ocancel="${esc(o.maDon)}" style="flex:0 0 auto;border-color:#fca5a5;color:var(--bad)">🗑 Huỷ đơn</button>` : ''}</div>`);
+/* CTV tự huỷ đơn: chỉ khi shop CHƯA duyệt và CHƯA có mã vận đơn */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-ocancel]'); if (!b) return;
+  const o = OMAP[b.dataset.ocancel]; if (!o) return;
+  if (!canCancel(o)) return toast('Đơn đã duyệt / có mã vận đơn, nhắn Zalo shop để huỷ');
+  openSheet(head('Huỷ đơn') + `<div class="sum" style="margin-top:0"><div><span>Mã nội bộ</span><b>${esc(o.maDon)}</b></div><div><span>Khách</span><b>${esc(o.khach)} · ${esc(o.sdt)}</b></div><div style="display:block;white-space:pre-line">${esc(itemsText(o))}</div></div>
+    <div class="lbl">Lý do huỷ</div>
+    <div class="opts" id="cxR">
+      <label class="opt on"><input type="radio" name="cx" value="Khách không mua nữa" checked><span><b>Khách không mua nữa</b></span></label>
+      <label class="opt"><input type="radio" name="cx" value="Nhập sai thông tin"><span><b>Nhập sai thông tin</b><small>Huỷ đơn này rồi đặt lại đơn mới cho đúng</small></span></label>
+      <label class="opt"><input type="radio" name="cx" value="Lý do khác"><span><b>Lý do khác</b></span></label>
+    </div>
+    <div class="f"><input id="cxNote" placeholder="Ghi thêm (không bắt buộc)"></div>
+    <p class="hint">Huỷ xong, size giày tự trả lại kho. Đơn vẫn lưu trong "Đơn của tôi" với trạng thái đã huỷ, không tính lãi.</p>
+    <div class="err" id="cxErr"></div>
+    <button class="btn" type="button" id="cxBtn" style="background:var(--bad)">Xác nhận huỷ đơn</button>
+    <button class="btn soft" type="button" id="cxBack">Không huỷ</button>`);
+  $('#cxR').onchange = () => $('#cxR').querySelectorAll('.opt').forEach(l => l.classList.toggle('on', l.querySelector('input').checked));
+  $('#cxBack').onclick = closeSheet;
+  $('#cxBtn').onclick = async () => {
+    const lyDo = sheet.querySelector('[name=cx]:checked').value + ($('#cxNote').value.trim() ? ': ' + $('#cxNote').value.trim() : '');
+    busy($('#cxBtn'), true, 'Đang huỷ…');
+    try {
+      await api('cancel', { ma: me.ma, sdt: me.sdt, maDon: o.maDon, lyDo });
+      o.huy = true; o.status = 'CTV huỷ: ' + lyDo;
+      closeSheet(); toast('Đã huỷ đơn ' + o.maDon);
+      if (tab === 'orders') { renderOrders(); loadOrders(); }
+      else if (tab === 'track' && $('#trQ').value) $('#trF').requestSubmit();
+      loadCatalog();
+    } catch(x){ $('#cxErr').textContent = x.message; busy($('#cxBtn'), false); }
+  };
+});
 
 /* ================= TRA ĐƠN (SĐT khách → mã vận đơn) ================= */
 $('#trF').onsubmit = async e => {
