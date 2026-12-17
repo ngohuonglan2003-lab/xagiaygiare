@@ -1090,7 +1090,7 @@ document.addEventListener('click', e => {
       <label class="opt"><input type="radio" name="cx" value="Lý do khác"><span><b>Lý do khác</b></span></label>
     </div>
     <div class="f"><input id="cxNote" placeholder="Ghi thêm (không bắt buộc)"></div>
-    <p class="hint">Huỷ xong, size giày tự trả lại kho. Đơn vẫn lưu trong "Đơn của tôi" với trạng thái đã huỷ, không tính lãi.</p>
+    <p class="hint">Huỷ xong, đơn bị <b>xoá hẳn</b> (không khôi phục được), size giày tự trả lại kho.</p>
     <div class="err" id="cxErr"></div>
     <button class="btn" type="button" id="cxBtn" style="background:var(--bad)">Xác nhận huỷ đơn</button>
     <button class="btn soft" type="button" id="cxBack">Không huỷ</button>`);
@@ -1101,8 +1101,9 @@ document.addEventListener('click', e => {
     busy($('#cxBtn'), true, 'Đang huỷ…');
     try {
       await api('cancel', { ma: me.ma, sdt: me.sdt, maDon: o.maDon, lyDo });
-      o.huy = true; o.status = 'CTV huỷ: ' + lyDo;
-      closeSheet(); toast('Đã huỷ đơn ' + o.maDon);
+      if (ORD && ORD.orders) ORD.orders = ORD.orders.filter(x => x.maDon !== o.maDon);
+      delete OMAP[o.maDon];
+      closeSheet(); toast('Đã huỷ và xoá đơn ' + o.maDon);
       if (tab === 'orders') { renderOrders(); loadOrders(); }
       else if (tab === 'track' && $('#trQ').value) $('#trF').requestSubmit();
       loadCatalog();

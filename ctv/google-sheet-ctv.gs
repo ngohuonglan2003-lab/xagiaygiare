@@ -548,7 +548,7 @@ function khiSuaSheet(e) {
   }
 }
 /** CTV tự huỷ đơn trên web: chỉ được khi đơn CHƯA duyệt và CHƯA có mã vận đơn (khách không mua nữa / nhập sai).
- *  Dòng đơn không bị xoá: tick "Huỷ đơn", trả size về Kho giày, ghi lý do. */
+ *  Trả size về Kho giày, email báo shop (lưu lại thông tin đơn), rồi XOÁ dòng đơn khỏi Sheet. */
 function ctvHuyDon_(p) {
   var c = xacThuc_(p), maDon = String(p.maDon || '').trim(), lyDo = String(p.lyDo || '').trim().slice(0, 200) || 'Không ghi lý do';
   if (!maDon) throw new Error('Thiếu mã đơn');
@@ -562,13 +562,18 @@ function ctvHuyDon_(p) {
     if (g('huy') === true) return { ok: true, maDon: maDon, daHuy: true };
     if (g('duyet') === true || String(g('maVanDon') || '').trim())
       throw new Error('Đơn đã được shop duyệt / đã có mã vận đơn nên không huỷ được trên web. Nhắn Zalo shop để huỷ giúp nhé.');
-    sh.getRange(row, D.huy).setValue(true);
-    huyDon_(row, true);                                         // trả size về Kho giày
-    sh.getRange(row, D.trangThai).setValue('CTV huỷ: ' + lyDo);
-    sh.getRange(row, D.heThong).setValue(String(sh.getRange(row, D.heThong).getValue() || '') + ' | CTV tự huỷ lúc ' + gio_() + ' (' + lyDo + ')');
-    guiEmail_('❌ CTV huỷ đơn ' + maDon + ' · ' + c.ma + ' ' + c.ten, [['Mã đơn', maDon], ['CTV', c.ma + ' · ' + c.ten], ['Khách', String(g('tenKhach')) + ' · ' + sdt_(g('sdtKhach'))],
-      ['Giày', String(g('sanPham'))], ['Lý do', lyDo], ['Ghi chú', 'Size đã tự trả về Kho giày. Không cần làm gì thêm.']]);
-    return { ok: true, maDon: maDon };
+    // trả size về Kho giày (nếu đơn này chưa được hoàn trước đó)
+    var items = []; try { items = JSON.parse(sh.getRange(row, D.sanPham).getNote() || '[]'); } catch (x) {}
+    if (items.length && !/\[đã hoàn SL\]/.test(String(g('heThong') || ''))) {
+      var loi = capNhatSL_(items, +1);
+      if (loi) throw new Error('Chưa huỷ được (lỗi trả size về kho). Nhắn Zalo shop nhé.');
+    }
+    guiEmail_('❌ CTV huỷ đơn ' + maDon + ' · ' + c.ma + ' ' + c.ten + ' (đã xoá khỏi Sheet)', [['Mã đơn', maDon], ['CTV', c.ma + ' · ' + c.ten],
+      ['Khách', String(g('tenKhach')) + ' · ' + sdt_(g('sdtKhach'))], ['Địa chỉ', [g('soNha'), g('phuong'), g('tinh')].filter(String).join(', ')],
+      ['Giày', String(g('sanPham'))], ['Thu của khách', (+g('thu') || 0).toLocaleString('vi-VN') + 'đ'], ['Lý do', lyDo],
+      ['Ghi chú', 'Size đã tự trả về Kho giày, dòng đơn đã xoá khỏi Sheet. Không cần làm gì thêm.']]);
+    sh.deleteRow(row);
+    return { ok: true, maDon: maDon, xoa: true };
   } finally { lock.releaseLock(); }
 }
 /** Tick Huỷ → cộng lại số lượng; bỏ tick → trừ lại (chỉ làm 1 lần mỗi chiều) */
