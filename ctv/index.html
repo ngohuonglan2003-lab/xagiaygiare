@@ -76,7 +76,9 @@
 
   /* shop */
   .tools{position:sticky;top:58px;z-index:15;background:var(--bg);padding:12px 0 8px}
-  .search{display:flex;gap:8px}
+  .search{display:flex;gap:8px;flex-wrap:wrap}
+  .search .sel2{display:flex;gap:8px;flex:1 1 100%}
+  .search .sel2 select{flex:1;max-width:none}
   .search input{flex:1;height:46px;border:2px solid var(--line);border-radius:14px;padding:0 14px;background:#fff;min-width:0}
   .search select{height:46px;border:2px solid var(--line);border-radius:14px;background:#fff;padding:0 8px;max-width:118px}
   .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
@@ -295,7 +297,18 @@
       <div class="tools">
         <div class="search">
           <input id="q" type="search" placeholder="Tìm mẫu: AF1, MLB, Samba…" aria-label="Tìm mẫu">
-          <select id="size" aria-label="Lọc size"><option value="">Mọi size</option></select>
+          <div class="sel2">
+            <select id="size" aria-label="Lọc size"><option value="">Mọi size</option></select>
+            <select id="sort" aria-label="Sắp xếp">
+              <option value="new">Mới nhất</option>
+              <option value="asc">Giá thấp → cao</option>
+              <option value="desc">Giá cao → thấp</option>
+              <option value="hot">Bán chạy (Hot)</option>
+              <option value="few">Sắp hết size</option>
+              <option value="name">Tên A → Z</option>
+              <option value="brand">Theo hãng</option>
+            </select>
+          </div>
         </div>
         <div class="chips" id="brands"></div>
       </div>
@@ -684,7 +697,7 @@ function fromSheet(csv){
   }).filter(p => p.name && p.show && p.price > 0 && p.sizes.length && !/^\s*hết/i.test(p.tag || ''));
 }
 let P = [], cart = store.get('cart', []);
-const st = { brand: '', size: '', q: '' };
+const st = { brand: '', size: '', q: '', sort: store.get('sort', 'new') };
 const byId = id => P.find(p => p.id === id);
 const giam = () => Math.max(0, +(me && me.giam) || 0);                 // CTV được shop giảm giá gốc mỗi đôi
 const gia = p => (p && p.price) || 0;                                 // web hiện giá gốc bình thường; ưu đãi chỉ trừ lúc thanh toán
@@ -704,15 +717,28 @@ function applyCatalog(list){
 }
 $('#brands').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; st.brand = b.dataset.b; $('#brands').querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b)); render(); };
 $('#size').onchange = e => { st.size = e.target.value; render(); };
+$('#sort').value = st.sort;
+$('#sort').onchange = e => { st.sort = e.target.value; store.set('sort', st.sort); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 $('#q').oninput = e => { st.q = e.target.value.trim(); render(); };
 function szHtml(p, max){
   const list = st.size ? p.sizes.filter(z => z.s === st.size).concat(p.sizes.filter(z => z.s !== st.size)) : p.sizes;
   return list.slice(0, max).map(z => `<span class="${z.n === 1 ? 'low' : ''}">${z.s}${z.n != null ? ' · còn ' + z.n : ''}</span>`).join('') + (list.length > max ? `<span>+${list.length - max}</span>` : '');
 }
+const newest = (a, b) => (b.added || '').localeCompare(a.added || '');
+const stock = p => p.sizes.reduce((t, z) => t + (z.n == null ? 1 : z.n), 0);
+const SORTS = {
+  new:   (a, b) => (!a.imgs.length - !b.imgs.length) || ((b.tag === 'Hàng mới về') - (a.tag === 'Hàng mới về')) || newest(a, b),
+  asc:   (a, b) => gia(a) - gia(b) || newest(a, b),
+  desc:  (a, b) => gia(b) - gia(a) || newest(a, b),
+  hot:   (a, b) => ((b.tag === 'Hot') - (a.tag === 'Hot')) || newest(a, b),
+  few:   (a, b) => (a.sizes.length - b.sizes.length) || (stock(a) - stock(b)) || newest(a, b),
+  name:  (a, b) => a.name.localeCompare(b.name, 'vi'),
+  brand: (a, b) => a.brand.localeCompare(b.brand, 'vi') || a.name.localeCompare(b.name, 'vi')
+};
 function render(){
   const q = norm(st.q);
   const L = P.filter(p => (!st.brand || p.brand === st.brand) && (!st.size || p.sizes.some(z => z.s === st.size)) && (!q || norm(p.name + ' ' + p.brand).includes(q)))
-    .sort((a, b) => (!a.imgs.length - !b.imgs.length) || ((b.tag === 'Hàng mới về') - (a.tag === 'Hàng mới về')) || (b.added || '').localeCompare(a.added || ''));
+    .sort(SORTS[st.sort] || SORTS.new);
   $('#count').textContent = P.length ? `${L.length} mẫu${st.size ? ' có size ' + st.size : ''}` : '';
   $('#grid').innerHTML = L.length ? L.map(p => `<article class="card" data-id="${esc(p.id)}">
       <div class="ph">${p.imgs[0] ? im(p.imgs[0], 400, `alt="${esc(p.name)}" loading="lazy"`) : ''}${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ''}${p.onlyCtv ? '<span class="tag only">Chỉ CTV</span>' : ''}${p.imgs.length > 1 ? `<span class="nphoto">📷 ${p.imgs.length} ảnh</span>` : ''}</div>
