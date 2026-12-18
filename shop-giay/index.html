@@ -326,6 +326,10 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
 .mk img{width:112px;height:112px;object-fit:cover;border-radius:10px;background:#eee}
 .mk small{font-size:12px;line-height:1.25;height:2.5em;overflow:hidden;color:var(--ink2)}
 .mk button{border:0;border-radius:999px;padding:7px 6px;font:inherit;font-size:12.5px;font-weight:700;background:#ea580c;color:#fff;cursor:pointer}
+.ttu{margin:18px 0 6px;padding-top:14px;border-top:1px dashed #e7d9d0}
+.ttu h4{margin:0 0 8px;font-size:15px}
+.ttu .mk{border:0;background:none;padding:0;text-align:left;font:inherit;cursor:pointer;color:inherit}
+.ttu .mk b{font-size:13.5px;color:var(--pink)}
 </style>
 </head>
 <body>
@@ -621,7 +625,7 @@ function render(){
   $('#grid').innerHTML = L.length ? L.map(p => {
     const sz = pick[p.id], l = sz && lineOf(p.id, sz), inCart = cart.some(i=>i.id===p.id);
     return `<article class="card ${inCart?'inCart':''}" style="background:${tint(p.brand)}" data-id="${esc(p.id)}">
-      <div class="top"><span class="brand">${esc(p.brand)}</span>${p.tag?`<span class="tag" data-t="${esc(p.tag)}">${esc(p.tag)}</span>`:''}</div>
+      <div class="top"><span class="brand">${esc(p.brand)}</span>${p.tag?`<span class="tag" data-t="${esc(p.tag)}">${esc(tagTxt(p.tag))}</span>`:''}</div>
       <h3>${esc(p.name)}</h3>
       <span class="price">${vnd(p.price)}</span>
       <div class="photo" data-zoom role="button" aria-label="Xem ảnh chi tiết ${esc(p.name)}">${imgOr(p)}${p.imgs.length>1?`<span class="nphoto"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-8 7"/></svg>${p.imgs.length} ảnh</span>`:''}</div>
@@ -697,6 +701,17 @@ function sumHtml(t){ return `<div class="sum">
   <div class="row"><span>Trả shipper khi nhận</span><b>${vnd(t.cod)}</b></div></div>
   <div class="ship-tip">🚚 Lấy thêm đôi nữa <b>vẫn chỉ ${vnd(S.shipFee)} ship</b> · mua 2 đôi tiết kiệm ${vnd(S.shipFee)} so với đặt 2 lần</div>`; }
 
+const tagTxt = t => t==='Hot' ? '🔥 Bán chạy' : t;   // nhãn Hot (Apps Script tự gắn cho mẫu bán chạy) hiện chữ, không hiện số đôi
+// Mẫu tương tự: cùng kiểu, giá gần, cùng hãng, có size khách đang chọn → tối đa 8 mẫu
+function tuongTu(p){
+  const sz = pick[p.id], mu = laMu(p);
+  return P.filter(q => q.id!==p.id && q.img && laMu(q)===mu).map(q => {
+    const d = Math.abs(q.price - p.price);
+    const diem = (kieu(q)===kieu(p)?3:0) + (q.brand===p.brand?2:0) + (d<=20000?3:d<=50000?2:d<=100000?1:0)
+      + (sz ? (q.sizes.includes(sz)?3:-5) : (q.sizes.some(x=>p.sizes.includes(x))?1:0)) + (q.tag==='Hot'?1:0);
+    return [q, diem + Math.random()*0.5];
+  }).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0]);
+}
 function openProduct(p){
   const imgs = p.imgs;
   const gal = imgs.length ? `<div class="gal"><div class="slides" id="slides">${imgs.map((u,i)=>`<img src="${esc(u)}" alt="${esc(p.name)} ảnh ${i+1}" ${i?'loading="lazy"':''}>`).join('')}</div>
@@ -704,14 +719,16 @@ function openProduct(p){
       ${imgs.length>1?`<div class="thumbs" id="thumbs">${imgs.map((u,i)=>`<button class="${i?'':'on'}" data-t="${i}" aria-label="Ảnh ${i+1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>`:''}`
     : `<div class="photo" style="cursor:default">${imgOr(p)}</div>`;
   openSheet(head(esc(p.name)) + gal + `<div class="pinfo">
-      <div class="row2"><span class="price">${vnd(p.price)}</span><span class="brand">${esc(p.brand)}</span>${p.tag?`<span class="tag" data-t="${esc(p.tag)}">${esc(p.tag)}</span>`:''}</div>
+      <div class="row2"><span class="price">${vnd(p.price)}</span><span class="brand">${esc(p.brand)}</span>${p.tag?`<span class="tag" data-t="${esc(p.tag)}">${esc(tagTxt(p.tag))}</span>`:''}</div>
       ${p.desc?`<p class="desc">${esc(p.desc)}</p>`:''}
       ${laMu(p) ? '' : `<button type="button" class="reset" data-sizechart style="justify-self:start;padding:0">📏 Không biết size? Xem size giày đang đi hoặc bảng size</button>`}
       <div class="sz-lbl" id="pzl">${pick[p.id] ? 'Size đã chọn: '+pick[p.id] : 'Chọn size'}</div>
       <div class="sizes" id="psz">${p.sizes.map(s=>`<button class="sz ${s===pick[p.id]?'on':''}" data-sz="${s}">${s}</button>`).join('')}</div>
       <div class="btns" style="margin-top:0"><button class="btn" id="pbuy" style="background:var(--espresso)">⚡ Mua ngay</button><button class="btn" id="padd">Thêm vào giỏ</button></div>
       ${zaloLink||msgLink?`<a class="btn soft" href="${esc(zaloLink||msgLink)}" target="_blank" rel="noopener">Nhắn shop xem thêm ảnh, video</a>`:''}
-    </div>`, 'product');
+    </div>` + (L => L.length ? `<div class="ttu"><h4>👀 Mẫu tương tự${pick[p.id]&&!laMu(p)?` có size ${pick[p.id]}`:''}</h4><div class="mkrow">${L.map(q=>`<button type="button" class="mk" data-tt="${esc(q.id)}">
+      <img src="${esc(q.img)}" alt="${esc(q.name)}" loading="lazy"><small>${esc(q.name)}</small><b>${vnd(q.price)}</b></button>`).join('')}</div></div>` : '')(tuongTu(p)), 'product');
+  sheet.querySelectorAll('[data-tt]').forEach(b => b.onclick = () => openProduct(byId(b.dataset.tt)));
   const sl = $('#slides');
   if (sl && imgs.length>1){
     const step = () => sl.clientWidth + 10;

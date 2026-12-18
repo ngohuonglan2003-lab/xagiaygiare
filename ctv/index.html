@@ -744,7 +744,7 @@ function render(){
   { const mu = L.filter(laMu), giay = L.filter(p => !laMu(p)); L.splice(0, L.length, ...mu.slice(0, 4), ...giay, ...mu.slice(4)); }   // 4 mũ đầu hiện trước giày, mũ còn lại xếp cuối
   $('#count').textContent = P.length ? `${L.length} mẫu${st.size ? ' có size ' + st.size : ''}` : '';
   $('#grid').innerHTML = L.length ? L.map(p => `<article class="card" data-id="${esc(p.id)}">
-      <div class="ph">${p.imgs[0] ? im(p.imgs[0], 400, `alt="${esc(p.name)}" loading="lazy"`) : ''}${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ''}${p.onlyCtv ? '<span class="tag only">Chỉ CTV</span>' : ''}${p.imgs.length > 1 ? `<span class="nphoto">📷 ${p.imgs.length} ảnh</span>` : ''}</div>
+      <div class="ph">${p.imgs[0] ? im(p.imgs[0], 400, `alt="${esc(p.name)}" loading="lazy"`) : ''}${p.tag ? `<span class="tag">${esc(p.tag === 'Hot' ? '🔥 Bán chạy' : p.tag)}</span>` : ''}${p.onlyCtv ? '<span class="tag only">Chỉ CTV</span>' : ''}${p.imgs.length > 1 ? `<span class="nphoto">📷 ${p.imgs.length} ảnh</span>` : ''}</div>
       <div class="bd"><h3>${esc(p.name)}</h3><div class="price disp"><small>${giaLbl()}</small>${vnd(gia(p))}</div><div class="sz">${szHtml(p, 6)}</div></div></article>`).join('')
     : `<div class="empty" style="grid-column:1/-1">${P.length ? 'Không có mẫu phù hợp. Thử bỏ bớt bộ lọc nhé.' : '<span class="spin dark"></span><br>Đang tải kho hàng…'}</div>`;
 }
