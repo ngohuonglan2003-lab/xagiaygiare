@@ -347,6 +347,19 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
 .iguide h4{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:15px;font-weight:500}
 .iguide h4 em{flex:none;width:26px;height:26px;border-radius:50%;background:var(--pink);color:#fff;font-style:normal;font-weight:800;display:grid;place-items:center}
 .iguide .info{background:#fff7ed;border-radius:12px;padding:10px 12px;font-size:14px}
+.mysz{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:10px 12px;margin:0 0 10px}
+.mysz .lb{display:block;font-weight:800;font-size:15px;margin-bottom:8px}
+.mysz .szr{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}.mysz .szr::-webkit-scrollbar{display:none}
+.mysz button{flex:none;min-width:46px;height:42px;border-radius:12px;border:2px solid var(--line);background:#fff;font:inherit;font-weight:800;font-size:16px;color:var(--ink);cursor:pointer}
+.mysz button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.mysz small{display:block;margin-top:8px;color:var(--ink2);font-size:13px}
+.recent{margin:4px 0 14px}
+.recent .rh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.recent .rh b{font-size:15px}
+.recent .rc{flex:0 0 96px;display:flex;flex-direction:column;gap:3px;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.recent .rc img{width:96px;height:96px;object-fit:cover;border-radius:12px;background:#eee}
+.recent .rc small{font-size:12px;line-height:1.25;height:2.5em;overflow:hidden;color:var(--ink2)}
+.recent .rc b{font-size:13px;color:var(--pink)}
 </style>
 </head>
 <body>
@@ -395,6 +408,7 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
         <span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f2457a" stroke-width="2" stroke-linejoin="round"><path d="M3 8l9-4 9 4v8l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v8"/></svg>New full box</span>
       </div>
       <div class="filters">
+        <div class="mysz" id="mysz" aria-label="Chọn size của bạn"></div>
         <div class="chips" id="brands" aria-label="Lọc theo hãng"></div>
         <div class="selrow">
           <input class="search" id="q" type="search" placeholder="Tìm mẫu giày..." autocomplete="off" aria-label="Tìm mẫu giày">
@@ -412,6 +426,7 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
         </div>
         <div class="selrow"><span class="count" id="count"></span><button class="reset" id="reset" hidden>Xoá lọc</button><button class="reset" type="button" data-sizechart style="margin-left:auto">📏 Bảng size</button></div>
       </div>
+      <div class="recent" id="recent" hidden></div>
       <div class="grid" id="grid"></div>
     </div>
   </section>
@@ -524,7 +539,7 @@ if (S.contact.zaloGroup){ $('#grpLink').href = S.contact.zaloGroup; } else { $('
 $('#socials').innerHTML = soc;
 
 /* ---------- filters ---------- */
-const st = { brand:'', size:'', sort:'new', q:'', type:'', price:'' };
+const st = { brand:'', size:String(store.get('mySize','') || ''), sort:'new', q:'', type:'', price:'' };   // size khách chọn được nhớ cho lần sau
 // Mũ: tên bắt đầu bằng "Mũ" hoặc hãng = "Mũ"; size "Freesize"; cọc 10K/cái
 const laMu = p => /^mũ(\s|$)/i.test(String(p.name||'').trim()) || /^mũ$/i.test(String(p.brand||'').trim());
 const szv = v => /^\d+(\.5)?$/.test(String(v)) ? +v : String(v);
@@ -588,6 +603,7 @@ function applyCatalog(list){
   $('#fan').innerHTML = [moi[1], moi[0], moi[2]].filter((p,i,a) => p && a.indexOf(p)===i).map(p => `<figure><img src="${esc(p.img)}" alt="${esc(p.name)}"></figure>`).join('');
   const sizes = [...new Set(P.flatMap(p => p.sizes))].filter(s => typeof s === 'number').sort((a,b)=>a-b);
   $('#size').innerHTML = `<option value="">Mọi size</option>` + sizes.map(s => `<option value="${s}" ${String(s)===st.size?'selected':''}>Size ${s}</option>`).join('');
+  szList = sizes; if (st.size && !sizes.includes(+st.size)) st.size = ''; renderMySize(); if (st.size) chonSize(st.size);
   cart = cart.filter(i => { const p = byId(i.id); return p && p.sizes.includes(i.size); });
   store.set('cart_v2', cart);
   renderBrands(); syncCart();
@@ -597,18 +613,30 @@ function renderBrands(){
   $('#brands').innerHTML = all.map(([v,l,c]) => `<button class="chip ${st.brand===v?'on':''}" data-b="${esc(v)}" aria-pressed="${st.brand===v}">${esc(l)}<small>${c}</small></button>`).join('');
 }
 $('#brands').onclick = e => { const b = e.target.closest('.chip'); if(!b) return; st.brand = b.dataset.b; renderBrands(); render(); };
-$('#size').onchange = e => { st.size = e.target.value; if (st.size) P.forEach(p => { if (p.sizes.includes(+st.size)) pick[p.id] = +st.size; }); render(); };
+$('#size').onchange = e => { chonSize(e.target.value); render(); };
+/* ---------- size của bạn: bấm 1 lần, web nhớ, chỉ hiện mẫu còn size đó ---------- */
+var szList = [];
+function chonSize(v){
+  st.size = String(v || ''); store.set('mySize', st.size); $('#size').value = st.size;
+  if (st.size) P.forEach(p => { if (p.sizes.includes(+st.size)) pick[p.id] = +st.size; });
+  renderMySize();
+}
+function renderMySize(){
+  $('#mysz').innerHTML = `<span class="lb">👟 Size của bạn</span><div class="szr">` + szList.map(s => `<button type="button" class="${String(s)===st.size?'on':''}" data-my="${s}" aria-pressed="${String(s)===st.size}">${s}</button>`).join('') + `</div>`
+    + (st.size ? `<small>Đang hiện mẫu còn size <b>${esc(st.size)}</b> · bấm lại để xem tất cả</small>` : '');
+}
+$('#mysz').onclick = e => { const b = e.target.closest('[data-my]'); if (!b) return; chonSize(b.dataset.my === st.size ? '' : b.dataset.my); render(); };
 $('#sort').onchange = e => { st.sort = e.target.value; render(); };
 $('#type').onchange = e => { st.type = e.target.value; render(); };
 $('#priceF').onchange = e => { st.price = e.target.value; render(); };
 $('#q').oninput = e => { st.q = e.target.value.trim(); render(); };
-$('#reset').onclick = () => { Object.assign(st,{brand:'',size:'',q:'',type:'',price:''}); $('#size').value=''; $('#q').value=''; $('#type').value=''; $('#priceF').value=''; renderBrands(); render(); };
+$('#reset').onclick = () => { Object.assign(st,{brand:'',size:'',q:'',type:'',price:''}); store.set('mySize',''); renderMySize(); $('#size').value=''; $('#q').value=''; $('#type').value=''; $('#priceF').value=''; renderBrands(); render(); };
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d');
 function list(){
   const by = { new:(a,b)=>(!a.img - !b.img)||((b.tag==='Hàng mới về')-(a.tag==='Hàng mới về'))||(b.added||'').localeCompare(a.added||''), asc:(a,b)=>a.price-b.price, hot:(a,b)=>((b.tag==='Hot')-(a.tag==='Hot'))||(b.added||'').localeCompare(a.added||''), desc:(a,b)=>b.price-a.price,
     name:(a,b)=>a.name.localeCompare(b.name,'vi'), brand:(a,b)=>a.brand.localeCompare(b.brand,'vi')||a.price-b.price }[st.sort];
   const [pa, pb] = st.price ? st.price.split('-').map(Number) : [0, Infinity];
-  const L = P.filter(p => (!st.brand || p.brand===st.brand) && (!st.size || p.sizes.includes(+st.size)) && (!st.type || kieu(p)===st.type) && p.price >= pa && p.price < pb && (!st.q || norm(p.name+' '+p.brand).includes(norm(st.q)))).sort(by);
+  const L = P.filter(p => (!st.brand || p.brand===st.brand) && (!st.size || laMu(p) || p.sizes.includes(+st.size)) && (!st.type || kieu(p)===st.type) && p.price >= pa && p.price < pb && (!st.q || norm(p.name+' '+p.brand).includes(norm(st.q)))).sort(by);
   const mu = L.filter(laMu), giay = L.filter(p => !laMu(p));
   return [...mu.slice(0, 4), ...giay, ...mu.slice(4)];   // 4 mũ đầu hiện trước giày cho khách biết shop có mũ, mũ còn lại xếp cuối
 }
@@ -638,7 +666,8 @@ function syncCart(){
 const imgOr = p => p.img ? `<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy">` : `<div class="noimg">Ảnh đang cập nhật<br>nhắn shop xem ảnh thật</div>`;
 function render(){
   const L = list();
-  $('#count').textContent = `${L.length} mẫu`;
+  $('#count').textContent = `${L.length} mẫu${st.size ? ' còn size ' + st.size : ''}`;
+  renderRecent();
   $('#reset').hidden = !(st.brand||st.size||st.q||st.type||st.price);
   $('#grid').innerHTML = L.length ? L.map(p => {
     const sz = pick[p.id], l = sz && lineOf(p.id, sz), inCart = cart.some(i=>i.id===p.id);
@@ -721,6 +750,16 @@ function sumHtml(t){ return `<div class="sum">
 
 const tagTxt = t => t==='Hot' ? '🔥 Bán chạy' : t;   // nhãn Hot (Apps Script tự gắn cho mẫu bán chạy) hiện chữ, không hiện số đôi
 // Mẫu tương tự: cùng kiểu, giá gần, cùng hãng, có size khách đang chọn → tối đa 8 mẫu
+/* ---------- bạn vừa xem ---------- */
+function renderRecent(){
+  const L = store.get('seen_v1', []).map(byId).filter(p => p && p.img).slice(0, 10), el = $('#recent');
+  el.hidden = !L.length;
+  el.innerHTML = L.length ? `<div class="rh"><b>🕘 Bạn vừa xem</b><button type="button" class="reset" data-clrseen>Xoá</button></div><div class="mkrow">${L.map(p => `<button type="button" class="rc" data-seen="${esc(p.id)}"><img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy"><small>${esc(p.name)}</small><b>${vnd(p.price)}</b></button>`).join('')}</div>` : '';
+}
+$('#recent').onclick = e => {
+  if (e.target.closest('[data-clrseen]')){ store.set('seen_v1', []); renderRecent(); return; }
+  const b = e.target.closest('[data-seen]'); if (b) openProduct(byId(b.dataset.seen));
+};
 function tuongTu(p){
   const sz = pick[p.id], mu = laMu(p);
   return P.filter(q => q.id!==p.id && q.img && laMu(q)===mu).map(q => {
@@ -731,6 +770,7 @@ function tuongTu(p){
   }).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0]);
 }
 function openProduct(p){
+  store.set('seen_v1', [p.id, ...store.get('seen_v1', []).filter(x => x !== p.id)].slice(0, 12));
   const imgs = p.imgs;
   const gal = imgs.length ? `<div class="gal"><div class="slides" id="slides">${imgs.map((u,i)=>`<img src="${esc(u)}" alt="${esc(p.name)} ảnh ${i+1}" ${i?'loading="lazy"':''}>`).join('')}</div>
       ${imgs.length>1?`<button class="gnav l" data-g="-1" aria-label="Ảnh trước">‹</button><button class="gnav r" data-g="1" aria-label="Ảnh sau">›</button><span class="gcount" id="gcount">1/${imgs.length}</span>`:''}</div>
