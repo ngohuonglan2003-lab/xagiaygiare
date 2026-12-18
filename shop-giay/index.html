@@ -319,6 +319,13 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
   .bar .t b{font-size:21px}
   .bar .go{padding:0 18px;font-size:18px}
 }
+.mukem{margin:14px 0 4px;padding:12px;border-radius:14px;background:#fff7ed;border:1px dashed #fdba74}
+.mukem h4{margin:0 0 8px;font-size:15px}
+.mkrow{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.mkrow::-webkit-scrollbar{display:none}
+.mk{flex:0 0 112px;display:flex;flex-direction:column;gap:4px}
+.mk img{width:112px;height:112px;object-fit:cover;border-radius:10px;background:#eee}
+.mk small{font-size:12px;line-height:1.25;height:2.5em;overflow:hidden;color:var(--ink2)}
+.mk button{border:0;border-radius:999px;padding:7px 6px;font:inherit;font-size:12.5px;font-weight:700;background:#ea580c;color:#fff;cursor:pointer}
 </style>
 </head>
 <body>
@@ -681,11 +688,12 @@ function openSizeChart(){
   };
 }
 const head = t => `<div class="hrow"><h3 id="sheetTitle">${t}</h3><button class="x" data-close aria-label="Đóng">×</button></div>`;
+const soMon = () => { const m = cart.reduce((s,i)=>s+(laMu(byId(i.id))?i.qty:0),0), g = pairs()-m; return [g?g+' đôi':'', m?m+' mũ':''].filter(Boolean).join(' + '); };
 function sumHtml(t){ return `<div class="sum">
-  <div class="row"><span>Tiền giày (${t.n} đôi)</span><b>${vnd(t.sub)}</b></div>
+  <div class="row"><span>Tiền hàng (${soMon()})</span><b>${vnd(t.sub)}</b></div>
   <div class="row"><span>Ship COD GHTK đồng giá</span><b>${vnd(t.ship)}</b></div>
   <div class="row tot"><span>Tổng</span><span>${vnd(t.total)}</span></div>
-  <div class="row dep"><span>Cọc trước (${t.n} đôi)</span><span>${vnd(t.dep)}</span></div>
+  <div class="row dep"><span>Cọc trước (${soMon()})</span><span>${vnd(t.dep)}</span></div>
   <div class="row"><span>Trả shipper khi nhận</span><b>${vnd(t.cod)}</b></div></div>
   <div class="ship-tip">🚚 Lấy thêm đôi nữa <b>vẫn chỉ ${vnd(S.shipFee)} ship</b> · mua 2 đôi tiết kiệm ${vnd(S.shipFee)} so với đặt 2 lần</div>`; }
 
@@ -723,6 +731,15 @@ function buyNow(p){
   if (!lineOf(p.id, pick[p.id])) setQty(p.id, pick[p.id], 1);
   openCheckout();
 }
+// Gợi ý mua kèm mũ: giỏ có giày thì hiện vài mẫu mũ chưa có trong giỏ, bấm 1 lần là thêm
+function muKem(){
+  if (!cart.some(i => !laMu(byId(i.id)))) return '';
+  const co = new Set(cart.map(i => i.id)), L = P.filter(p => laMu(p) && p.img && !co.has(p.id) && p.sizes.includes('Freesize')).slice(0, 8);
+  if (!L.length) return '';
+  return `<div class="mukem"><h4>🧢 Mua kèm mũ chỉ ${vnd(L[0].price)}?</h4><div class="mkrow">` + L.map(p => `<div class="mk">
+    <img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy"><small>${esc(p.name.replace(/^Mũ (lưỡi trai )?/i,''))}</small>
+    <button type="button" data-mu="${esc(p.id)}">+ Thêm</button></div>`).join('') + `</div></div>`;
+}
 function openCart(){
   if (!cart.length){ openSheet(head('Giỏ hàng') + `<p style="color:var(--ink2)">Giỏ đang trống. Chọn size trên thẻ giày rồi bấm Thêm nhé.</p><button class="btn" data-close>Xem giày</button>`, 'cart'); return; }
   const t = totals();
@@ -730,9 +747,10 @@ function openCart(){
       <div class="im">${p.img?`<img src="${esc(p.img)}" alt="">`:''}</div>
       <div><h4>${esc(p.name)}</h4><small>Size ${i.size} · ${vnd(p.price)}</small></div>
       <div class="stepper"><button data-k="${k}" data-v="-1" aria-label="Bớt">−</button><span>${i.qty}</span><button class="plus" data-k="${k}" data-v="1" aria-label="Thêm">+</button></div></div>`; }).join('')
-    + sumHtml(t) + `<div class="btns"><button class="btn" id="toInfo">Đặt hàng</button>${zaloLink||msgLink?`<a class="btn soft" href="${esc(zaloLink||msgLink)}" target="_blank" rel="noopener">Nhắn shop tư vấn size</a>`:''}</div>`, 'cart');
+    + muKem() + sumHtml(t) + `<div class="btns"><button class="btn" id="toInfo">Đặt hàng</button>${zaloLink||msgLink?`<a class="btn soft" href="${esc(zaloLink||msgLink)}" target="_blank" rel="noopener">Nhắn shop tư vấn size</a>`:''}</div>`, 'cart');
   sheet.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const i = cart[+b.dataset.k]; setQty(i.id, i.size, +b.dataset.v); });
   $('#toInfo').onclick = openCheckout;
+  sheet.querySelectorAll('[data-mu]').forEach(b => b.onclick = () => { setQty(b.dataset.mu, 'Freesize', 1); toast('Đã thêm mũ vào giỏ 🧢'); });
 }
 $('#openCart').onclick = openCart; $('#barGo').onclick = openCart;
 
