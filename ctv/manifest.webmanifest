@@ -1,0 +1,17 @@
+{
+  "name": "Kênh CTV · Xả Giày Giá Rẻ",
+  "short_name": "CTV Xả Giày",
+  "description": "Kênh cộng tác viên Xả Giày Giá Rẻ: lên đơn, xem đơn và lãi.",
+  "lang": "vi",
+  "start_url": "./?app=1",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef6f4",
+  "theme_color": "#0f766e",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

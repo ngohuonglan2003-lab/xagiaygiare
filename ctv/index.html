@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CTV Xả Giày"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Kênh CTV · Xả Giày Giá Rẻ</title>
 <meta name="description" content="Kênh cộng tác viên Xả Giày Giá Rẻ: lấy giá gốc, tự đặt giá bán, shop đóng gói ship GHTK tận tay khách. Đăng ký mã CTV miễn phí.">
 <meta property="og:title" content="Kênh CTV · Xả Giày Giá Rẻ — Bán giày cùng shop, không cần ôm hàng">
@@ -180,6 +185,19 @@
   .stat.main small{color:#ccfbf1}
   .stat.main b{font-size:34px}
   .stat .note2{font-size:12px;opacity:.85;display:block;margin-top:2px}
+  .dot.red{background:#ef4444;color:#fff}
+  .ord.new{box-shadow:0 0 0 2px #f59e0b,0 2px 10px rgba(15,60,55,.07)}
+  .ord .news{background:#fef3c7;border-radius:12px;padding:8px 10px;margin:0 0 8px;font-size:14px;font-weight:700;color:#78350f}
+  .ord .news div+div{margin-top:3px}
+  .newsbox{background:#fff7ed;border:2px solid #f59e0b;border-radius:16px;padding:10px 12px;margin:0 0 12px;font-size:14px}
+  .newsbox b{display:block;font-size:15px;margin-bottom:4px;color:#9a3412}
+  .newsbox p{margin:3px 0}
+  .inst-ban{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--pri);border-radius:16px;padding:10px 12px;margin:0 0 12px;box-shadow:var(--sh)}
+  .inst-ban img{width:44px;height:44px;border-radius:12px;flex:none}
+  .inst-ban div{flex:1;font-size:13px;color:var(--ink2)}
+  .inst-ban div b{display:block;font-size:15px;color:var(--ink)}
+  .inst-ban .go{border:0;background:var(--pri);color:#fff;font-weight:800;border-radius:999px;padding:9px 14px;cursor:pointer;flex:none}
+  .inst-ban .no{border:0;background:none;font-size:22px;color:var(--ink2);cursor:pointer;padding:0 2px;flex:none}
   .ord{background:#fff;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px rgba(15,60,55,.07)}
   .ord .h{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--ink2);font-weight:600}
   .ord .k{font-weight:800;font-size:16px;color:var(--ink);margin:4px 0 2px}
@@ -299,6 +317,7 @@
   <main class="wrap">
     <!-- Kho hàng -->
     <section id="tab-shop">
+      <div class="inst-ban" id="installBan" hidden><img src="icon-192.png" alt=""><div><b>Cài web như app</b>Bấm 1 chạm là vào, khỏi tìm link</div><button class="go" type="button" id="banGo">Cài</button><button class="no" type="button" id="banNo" aria-label="Ẩn">×</button></div>
       <div class="tools">
         <div class="search">
           <input id="q" type="search" placeholder="Tìm mẫu: AF1, MLB, Samba…" aria-label="Tìm mẫu">
@@ -324,6 +343,7 @@
 
     <!-- Đơn của tôi -->
     <section id="tab-orders" hidden>
+      <div id="onews"></div>
       <div class="stats" id="stats"></div>
       <div class="chips" id="ofilter"></div>
       <div id="olist" style="margin-top:10px"></div>
@@ -339,6 +359,7 @@
     <!-- Tài khoản -->
     <section id="tab-me" hidden>
       <div class="me" id="meCard"></div>
+      <div class="me" id="installBox" hidden></div>
       <div class="me">
         <h3 style="margin:0 0 8px">Cách tính lãi</h3>
         <p style="margin:0 0 6px;font-size:15px"><b>Lãi = Tiền thu của khách − Giá gốc − 30K ship</b></p>
@@ -360,7 +381,7 @@
   <nav class="tabs"><div class="wrap">
     <button type="button" data-tab="shop" class="on"><i>🏬</i>Kho hàng</button>
     <button type="button" id="cartBtn"><i>🛒</i>Giỏ đơn<span class="dot" id="cartDot" hidden></span></button>
-    <button type="button" data-tab="orders"><i>📦</i>Đơn của tôi</button>
+    <button type="button" data-tab="orders"><i>📦</i>Đơn của tôi<span class="dot red" id="ordDot" hidden></span></button>
     <button type="button" data-tab="track"><i>🔎</i>Tra đơn</button>
     <button type="button" data-tab="me"><i>👤</i>Tôi</button>
   </div></nav>
@@ -568,7 +589,7 @@ function login(c){
 }
 function logout(){
   if (!confirm('Đăng xuất khỏi máy này?')) return;
-  store.set('auth', null); me = null; location.reload();
+  store.set('auth', null); store.set('news', {}); me = null; location.reload();
 }
 $('#logout').onclick = logout;
 $('#sendMe').onclick = () => openRegCard(me, false);
@@ -643,6 +664,7 @@ function renderMe(){
 /* ================= TAB ================= */
 let tab = 'shop';
 function showTab(t){
+  if (tab === 'orders' && t !== 'orders') clearNews();
   tab = t;
   ['shop', 'orders', 'track', 'me'].forEach(x => $('#tab-' + x).hidden = x !== t);
   document.querySelectorAll('nav.tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
@@ -1198,7 +1220,10 @@ function renderOrders(){
   const cnt = k => ORD.orders.filter(o => k === 'all' || kind(o) === k).length;
   $('#ofilter').innerHTML = FILTERS.map(([k, l]) => `<button class="chip ${ofilter === k ? 'on' : ''}" data-f="${k}">${l}<small>${cnt(k)}</small></button>`).join('') + `<button class="chip" id="reload">↻ Làm mới</button>`;
   const L = ORD.orders.filter(o => ofilter === 'all' || kind(o) === ofilter);
-  $('#olist').innerHTML = (ORD.stale ? `<p class="info">Đang hiện số liệu lần trước. ${esc(ORD.stale)}</p>` : '') + (L.length ? L.map(o => `<div class="ord">
+  const NW = store.get('news', {}), nk = Object.keys(NW).filter(k => ORD.orders.some(o => o.maDon === k));
+  $('#onews').innerHTML = nk.length ? `<div class="newsbox"><b>🔔 ${nk.length} đơn có cập nhật mới</b>${nk.map(k => { const o = ORD.orders.find(x => x.maDon === k); return `<p>${esc(o.khach)}: ${NW[k].map(esc).join(' · ')}</p>`; }).join('')}</div>` : '';
+  $('#olist').innerHTML = (ORD.stale ? `<p class="info">Đang hiện số liệu lần trước. ${esc(ORD.stale)}</p>` : '') + (L.length ? L.map(o => `<div class="ord${NW[o.maDon] ? ' new' : ''}">
+      ${NW[o.maDon] ? `<div class="news">${NW[o.maDon].map(m => `<div>${esc(m)}</div>`).join('')}</div>` : ''}
       <div class="h"><span>Mã nội bộ ${esc(o.maDon)}</span><span>${o.time ? esc(new Date(o.time).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })) : ''}</span></div>
       <div class="k">${esc(o.khach)} · ${esc(o.sdt)}</div>
       <div class="it">${esc(itemsText(o))}</div>
@@ -1216,13 +1241,83 @@ async function loadOrders(){
   if (!me || loadingOrders) return;
   loadingOrders = true; renderOrders();
   if (ORD) $('#olist').insertAdjacentHTML('afterbegin', '<p class="hint" id="oLoading" style="text-align:center"><span class="spin dark"></span> Đang cập nhật trạng thái GHTK…</p>');
-  try { const j = await api('orders', { ma: me.ma, sdt: me.sdt }, true); ORD = { sum: j.sum, orders: j.orders }; store.set('orders', ORD); if (j.ctv){ me = Object.assign(me, j.ctv); store.set('auth', me); renderMe(); } }
+  try { const j = await api('orders', { ma: me.ma, sdt: me.sdt }, true); ORD = { sum: j.sum, orders: j.orders }; store.set('orders', ORD); diffOrders(); lastCheck = Date.now(); if (j.ctv){ me = Object.assign(me, j.ctv); store.set('auth', me); renderMe(); } }
   catch(x){
     if (/Sai mã|khoá/i.test(x.message)){ alert(x.message); store.set('auth', null); location.reload(); return; }
     ORD = ORD ? Object.assign({}, ORD, { stale: 'Chưa cập nhật được: ' + x.message }) : { sum: {}, orders: [], stale: x.message };
   }
   loadingOrders = false; renderOrders();
 }
+
+/* ================= BÁO ĐƠN ĐỔI TRẠNG THÁI ================= */
+let lastCheck = 0;
+const sig = o => ({ d: !!o.duyet, l: o.label || '', t: !!o.tc, b: kind(o) === 'bad', p: !!(o.tc && o.daTra) });
+function diffOrders(){
+  const key = 'seen_' + me.ma, seen = store.get(key, null), cur = {};
+  ORD.orders.forEach(o => cur[o.maDon] = sig(o));
+  store.set(key, cur);
+  if (!seen) return;                                   // lần đầu: chỉ ghi nhận, không báo
+  const NW = store.get('news', {});
+  ORD.orders.forEach(o => {
+    const a = seen[o.maDon] || { d: false, l: '', t: false, b: false, p: false }, b = cur[o.maDon], m = [];
+    if (!a.b && b.b) m.push('↩ ' + (o.status || 'Đơn huỷ / hoàn'));
+    else {
+      if (!a.d && b.d && !b.l) m.push('✔️ Shop đã duyệt đơn');
+      if (!a.l && b.l) m.push('📦 Có mã vận đơn ' + b.l + ' (gửi khách)');
+      if (!a.t && b.t) m.push('✅ Giao thành công · lãi ' + vnd(o.lai));
+      if (!a.p && b.p) m.push('💰 Shop đã trả lãi ' + vnd(o.lai));
+    }
+    if (m.length) NW[o.maDon] = (NW[o.maDon] || []).concat(m);
+  });
+  store.set('news', NW); updBadge();
+}
+function clearNews(){ store.set('news', {}); updBadge(); }
+function updBadge(){
+  const n = Object.keys(store.get('news', {})).length, d = $('#ordDot');
+  d.hidden = !n; d.textContent = n;
+  document.title = (n ? `(${n}) ` : '') + 'Kênh CTV · Xả Giày Giá Rẻ';
+  try { n ? navigator.setAppBadge && navigator.setAppBadge(n) : navigator.clearAppBadge && navigator.clearAppBadge(); } catch(x){}
+}
+/* tự hỏi đơn mới: lúc mở web, mỗi 10 phút, và khi quay lại web sau ≥ 3 phút */
+function checkNews(minGap){ if (me && me.ma && C.apiUrl && !loadingOrders && Date.now() - lastCheck > minGap) loadOrders(); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNews(3 * 60e3); });
+setInterval(() => { if (!document.hidden) checkNews(9 * 60e3); }, 10 * 60e3);
+
+/* ================= CÀI NHƯ APP ================= */
+const isApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const UA = navigator.userAgent, isIOS = /iphone|ipad|ipod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const inApp = /Zalo|FBAN|FBAV|FB_IAB|Instagram|Messenger/i.test(UA);
+let installEv = null;
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; renderInstall(); });
+addEventListener('appinstalled', () => { installEv = null; store.set('installed', true); renderInstall(); });
+function renderInstall(){
+  const box = $('#installBox'), ban = $('#installBan');
+  if (isApp){ box.hidden = ban.hidden = true; return; }
+  box.hidden = false;
+  box.innerHTML = `<h3 style="margin:0 0 6px">📲 Cài web như app</h3><p class="hint" style="margin:0 0 10px">Thêm biểu tượng <b>CTV Xả Giày</b> ra màn hình điện thoại. Lần sau bấm 1 chạm là vào, khỏi tìm link.</p><button class="btn" type="button" id="instBtn">Cài lên màn hình chính</button>`;
+  $('#instBtn').onclick = openInstall;
+  ban.hidden = !!(store.get('installed', false) || store.get('banOff', false));
+}
+function openInstall(){
+  if (installEv && !inApp){
+    installEv.prompt();
+    installEv.userChoice.then(c => { if (c.outcome === 'accepted') store.set('installed', true); installEv = null; renderInstall(); });
+    return;
+  }
+  const step = (n, t) => `<h3><em>${n}</em><span>${t}</span></h3>`;
+  const viaBrowser = inApp ? `<p class="info">Bạn đang mở web trong <b>${/Zalo/i.test(UA) ? 'Zalo' : 'Facebook/Messenger'}</b>. Bấm <b>⋯</b> (hoặc ⋮) góc trên phải → <b>Mở bằng trình duyệt</b>${isIOS ? ' (Safari)' : ' (Chrome)'}, rồi làm các bước dưới.</p>` : '';
+  const steps = isIOS
+    ? step(1, 'Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên ↑) ở thanh dưới Safari') + step(2, 'Kéo xuống, chọn <b>Thêm vào MH chính</b>') + step(3, 'Bấm <b>Thêm</b> ở góc trên phải')
+    : step(1, 'Bấm <b>⋮</b> góc trên phải Chrome') + step(2, 'Chọn <b>Thêm vào màn hình chính</b> (hoặc <b>Cài đặt ứng dụng</b>)') + step(3, 'Bấm <b>Cài đặt</b> / <b>Thêm</b>');
+  openSheet(head('📲 Cài web như app') + `<div class="guide">${viaBrowser}${steps}
+    <p class="hint" style="margin-top:12px">Xong sẽ có biểu tượng <img src="icon-192.png" alt="" style="display:inline-block;width:22px;height:22px;border-radius:6px;vertical-align:middle"> <b>CTV Xả Giày</b> trên màn hình. Lần đầu mở app${isIOS ? ' trên iPhone' : ''} có thể phải đăng nhập lại 1 lần (mã CTV + SĐT).</p></div>
+    <button class="btn" type="button" id="iOk" style="margin-top:14px">Đã hiểu</button>`);
+  $('#iOk').onclick = () => { store.set('installed', true); closeSheet(); renderInstall(); };
+}
+$('#banGo').onclick = openInstall;
+$('#banNo').onclick = () => { store.set('banOff', true); $('#installBan').hidden = true; };
+renderInstall();
 
 /* ================= KHỞI ĐỘNG ================= */
 function loadCatalog(){
@@ -1234,7 +1329,7 @@ function loadCatalog(){
 applyCatalog(store.get('catalog', []));
 loadCatalog();
 if (me && me.ma){
-  login(me);
+  login(me); updBadge(); setTimeout(() => checkNews(0), 1500);
   if (C.apiUrl) api('login', { ma: me.ma, sdt: me.sdt }).then(j => { me = Object.assign(me, j.ctv); store.set('auth', me); renderMe(); render(); $('#whoTen').textContent = me.ten; })
     .catch(x => { if (/Sai mã|khoá/i.test(x.message)){ alert(x.message); store.set('auth', null); location.reload(); } });
 }
