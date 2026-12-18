@@ -11,6 +11,12 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:type" content="website">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#f2457a">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Xả Giày"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -332,6 +338,15 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
 .ttu h4{margin:0 0 8px;font-size:15px}
 .ttu .mk{border:0;background:none;padding:0;text-align:left;font:inherit;cursor:pointer;color:inherit}
 .ttu .mk b{font-size:13.5px;color:var(--pink)}
+.inst-ban{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--pink);border-radius:16px;padding:10px 12px;margin:0 0 14px;box-shadow:0 4px 14px rgba(58,28,23,.08)}
+.inst-ban img{width:44px;height:44px;border-radius:12px;flex:none}
+.inst-ban div{flex:1;font-size:13px;color:var(--ink2);line-height:1.35}
+.inst-ban div b{display:block;font-size:15px;color:var(--ink)}
+.inst-ban .go{border:0;background:var(--pink);color:#fff;font:inherit;font-weight:800;border-radius:999px;padding:9px 16px;cursor:pointer;flex:none}
+.inst-ban .no{border:0;background:none;font-size:22px;color:var(--ink2);cursor:pointer;padding:0 2px;flex:none}
+.iguide h4{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:15px;font-weight:500}
+.iguide h4 em{flex:none;width:26px;height:26px;border-radius:50%;background:var(--pink);color:#fff;font-style:normal;font-weight:800;display:grid;place-items:center}
+.iguide .info{background:#fff7ed;border-radius:12px;padding:10px 12px;font-size:14px}
 </style>
 </head>
 <body>
@@ -371,6 +386,7 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
 
   <section id="chon-giay">
     <div class="wrap">
+      <div class="inst-ban" id="installBan" hidden><img src="icon-192.png" alt=""><div><b>Cài web như app</b>Lần sau 1 chạm là vào xem giày, khỏi tìm link</div><button class="go" type="button" id="banGo">Cài</button><button class="no" type="button" id="banNo" aria-label="Ẩn">×</button></div>
       <p class="eyebrow" id="eyebrow">Chọn giày · ship 30.000đ đồng giá</p>
       <h2 class="big sec-h">GIÀY XẢ KHO</h2>
       <div class="perks">
@@ -1109,6 +1125,37 @@ function openOrders(mode){
   };
 }
 $('#openOrders').onclick = () => openOrders('mine');
+
+/* ---------- cài web như app ---------- */
+const isApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const UA = navigator.userAgent, isIOS = /iphone|ipad|ipod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const inApp = /Zalo|FBAN|FBAV|FB_IAB|Instagram|Messenger/i.test(UA), isMobile = /android|iphone|ipad|ipod/i.test(UA) || isIOS;
+let installEv = null;
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; renderInstall(); });
+addEventListener('appinstalled', () => { installEv = null; store.set('installed', true); renderInstall(); });
+function renderInstall(){
+  $('#installBan').hidden = isApp || !/^https?:/.test(location.protocol) || !(isMobile || installEv) || store.get('installed', false) || store.get('banOff', false);
+}
+function openInstall(){
+  if (installEv && !inApp){
+    installEv.prompt();
+    installEv.userChoice.then(c => { if (c.outcome === 'accepted') store.set('installed', true); installEv = null; renderInstall(); });
+    return;
+  }
+  const step = (n, t) => `<h4><em>${n}</em><span>${t}</span></h4>`;
+  const via = inApp ? `<p class="info">Bạn đang mở web trong <b>${/Zalo/i.test(UA) ? 'Zalo' : 'Facebook/Messenger'}</b>. Bấm <b>⋯</b> (hoặc ⋮) góc trên phải → <b>Mở bằng trình duyệt</b>${isIOS ? ' (Safari)' : ' (Chrome)'} rồi làm tiếp các bước dưới.</p>` : '';
+  const steps = isIOS
+    ? step(1, 'Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên ↑) ở thanh dưới Safari') + step(2, 'Kéo xuống, chọn <b>Thêm vào MH chính</b>') + step(3, 'Bấm <b>Thêm</b> ở góc trên phải')
+    : step(1, 'Bấm <b>⋮</b> góc trên phải Chrome') + step(2, 'Chọn <b>Thêm vào màn hình chính</b> (hoặc <b>Cài đặt ứng dụng</b>)') + step(3, 'Bấm <b>Cài đặt</b> / <b>Thêm</b>');
+  openSheet(head('📲 Cài web như app') + `<div class="iguide">${via}${steps}
+    <p style="color:var(--ink2);margin-top:12px">Xong sẽ có biểu tượng <img src="icon-192.png" alt="" style="display:inline-block;width:22px;height:22px;border-radius:6px;vertical-align:middle"> <b>Xả Giày</b> trên màn hình điện thoại.</p></div>
+    <button class="btn" type="button" id="iOk" style="margin-top:14px">Đã hiểu</button>`, 'install');
+  $('#iOk').onclick = () => { store.set('installed', true); closeSheet(); renderInstall(); };
+}
+$('#banGo').onclick = openInstall;
+$('#banNo').onclick = () => { store.set('banOff', true); $('#installBan').hidden = true; };
+renderInstall();
 
 function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),1800); }
 
