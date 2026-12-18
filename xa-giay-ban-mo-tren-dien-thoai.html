@@ -12,8 +12,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:type" content="website">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
 <meta name="theme-color" content="#f2457a">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Xả Giày"><meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -386,7 +386,7 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
 
   <section id="chon-giay">
     <div class="wrap">
-      <div class="inst-ban" id="installBan" hidden><img src="icon-192.png" alt=""><div><b>Cài web như app</b>Lần sau 1 chạm là vào xem giày, khỏi tìm link</div><button class="go" type="button" id="banGo">Cài</button><button class="no" type="button" id="banNo" aria-label="Ẩn">×</button></div>
+      <div class="inst-ban" id="installBan" hidden><img src="icon-192.png?v=2" alt=""><div><b>Cài web như app</b>Lần sau 1 chạm là vào xem giày, khỏi tìm link</div><button class="go" type="button" id="banGo">Cài</button><button class="no" type="button" id="banNo" aria-label="Ẩn">×</button></div>
       <p class="eyebrow" id="eyebrow">Chọn giày · ship 30.000đ đồng giá</p>
       <h2 class="big sec-h">GIÀY XẢ KHO</h2>
       <div class="perks">
@@ -1349,7 +1349,7 @@ function openInstall(){
     ? step(1, 'Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên ↑) ở thanh dưới Safari') + step(2, 'Kéo xuống, chọn <b>Thêm vào MH chính</b>') + step(3, 'Bấm <b>Thêm</b> ở góc trên phải')
     : step(1, 'Bấm <b>⋮</b> góc trên phải Chrome') + step(2, 'Chọn <b>Thêm vào màn hình chính</b> (hoặc <b>Cài đặt ứng dụng</b>)') + step(3, 'Bấm <b>Cài đặt</b> / <b>Thêm</b>');
   openSheet(head('📲 Cài web như app') + `<div class="iguide">${via}${steps}
-    <p style="color:var(--ink2);margin-top:12px">Xong sẽ có biểu tượng <img src="icon-192.png" alt="" style="display:inline-block;width:22px;height:22px;border-radius:6px;vertical-align:middle"> <b>Xả Giày</b> trên màn hình điện thoại.</p></div>
+    <p style="color:var(--ink2);margin-top:12px">Xong sẽ có biểu tượng <img src="icon-192.png?v=2" alt="" style="display:inline-block;width:22px;height:22px;border-radius:6px;vertical-align:middle"> <b>Xả Giày</b> trên màn hình điện thoại.</p></div>
     <button class="btn" type="button" id="iOk" style="margin-top:14px">Đã hiểu</button>`, 'install');
   $('#iOk').onclick = () => { store.set('installed', true); closeSheet(); renderInstall(); };
 }
