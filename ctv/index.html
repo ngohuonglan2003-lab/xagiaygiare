@@ -137,6 +137,11 @@
   .thumbs button{flex:none;width:62px;height:62px;border-radius:14px;overflow:hidden;border:3px solid transparent;padding:0;background:var(--bg);cursor:pointer}
   .thumbs button.on{border-color:var(--pri)}
   .thumbs img{width:100%;height:100%;object-fit:cover}
+  .fav{position:absolute;left:8px;bottom:8px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:19px;line-height:38px;padding:0;cursor:pointer}
+  .fav.on{background:#fff1f2}
+  .favbtn{border:2px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-weight:800;font-size:14px;cursor:pointer;color:var(--ink)}
+  .favbtn.on{border-color:#fda4af;background:#fff1f2;color:#be123c}
+  .chip.favc.on{background:#e11d48;border-color:#e11d48}
   .nphoto{position:absolute;right:8px;bottom:8px;background:rgba(15,42,40,.75);color:#fff;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
   .szpick{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
   .szpick button{border:2px solid var(--line);background:#fff;border-radius:12px;min-width:74px;padding:6px 8px;cursor:pointer;text-align:center;line-height:1.15}
@@ -584,7 +589,7 @@ function login(c){
   me = c; store.set('auth', c);
   document.body.classList.remove('auth'); $('#authView').hidden = true; $('#appView').hidden = false;
   $('#whoMa').textContent = c.ma; $('#whoTen').textContent = c.ten;
-  renderMe(); showTab('shop'); render();
+  renderMe(); showTab('shop'); drawChips(); render();
   setTimeout(() => { if (!sheet.classList.contains('show')) firstTour(); }, 400);
 }
 function logout(){
@@ -726,18 +731,32 @@ function fromSheet(csv){
 }
 let P = [], cart = store.get('cart', []);
 const st = { brand: '', size: '', q: '', sort: store.get('sort', 'new') };
+/* ❤️ mẫu yêu thích: lưu trên máy, theo từng mã CTV */
+const favKey = () => 'fav_' + ((me && me.ma) || '');
+const favs = () => new Set(store.get(favKey(), []));
+const isFav = id => favs().has(id);
+function toggleFav(id){
+  const f = favs(); f.has(id) ? f.delete(id) : f.add(id); store.set(favKey(), [...f]);
+  toast(f.has(id) ? '❤️ Đã lưu vào Yêu thích' : 'Đã bỏ khỏi Yêu thích');
+  drawChips(); render();
+  return f.has(id);
+}
 const byId = id => P.find(p => p.id === id);
 const giam = () => Math.max(0, +(me && me.giam) || 0);                 // CTV được shop giảm giá gốc mỗi đôi (mũ không được giảm)
 const laMu = p => !!p && (/^mũ(\s|$)/i.test(String(p.name || '').trim()) || /^mũ$/i.test(String(p.brand || '').trim()));
 const gia = p => (p && p.price) || 0;                                 // web hiện giá gốc bình thường; ưu đãi chỉ trừ lúc thanh toán
 const giaLbl = () => 'Giá gốc CTV';
 const stockOf = (p, size) => { const x = p && p.sizes.find(z => z.s === String(size)); return x ? x.n : 0; };   // null = không đếm
+function drawChips(){
+  const brands = [...new Set(P.map(p => p.brand))], f = favs();
+  const all = [['', 'Tất cả', P.length], ['__fav', '❤️ Yêu thích', P.filter(p => f.has(p.id)).length], ...brands.map(b => [b, b, P.filter(p => p.brand === b).length])];
+  $('#brands').innerHTML = all.map(([v, l, c]) => `<button class="chip ${v === '__fav' ? 'favc ' : ''}${st.brand === v ? 'on' : ''}" data-b="${esc(v)}">${esc(l)}<small>${c}</small></button>`).join('');
+}
 function applyCatalog(list){
   P = list || [];
   const brands = [...new Set(P.map(p => p.brand))];
-  if (st.brand && !brands.includes(st.brand)) st.brand = '';
-  const all = [['', 'Tất cả', P.length], ...brands.map(b => [b, b, P.filter(p => p.brand === b).length])];
-  $('#brands').innerHTML = all.map(([v, l, c]) => `<button class="chip ${st.brand === v ? 'on' : ''}" data-b="${esc(v)}">${esc(l)}<small>${c}</small></button>`).join('');
+  if (st.brand && st.brand !== '__fav' && !brands.includes(st.brand)) st.brand = '';
+  drawChips();
   const sizes = [...new Set(P.flatMap(p => p.sizes.map(z => z.s)))].filter(s => /^\d/.test(s)).sort((a, b) => a - b);
   $('#size').innerHTML = `<option value="">Mọi size</option>` + sizes.map(s => `<option value="${s}" ${s === st.size ? 'selected' : ''}>Size ${s}</option>`).join('');
   // giỏ: bỏ món hết hàng, giảm số lượng nếu vượt tồn
@@ -766,16 +785,16 @@ const SORTS = {
 };
 function render(){
   const q = norm(st.q);
-  const L = P.filter(p => (!st.brand || p.brand === st.brand) && (!st.size || p.sizes.some(z => z.s === st.size)) && (!q || norm(p.name + ' ' + p.brand).includes(q)))
+  const F = favs(), L = P.filter(p => (!st.brand || (st.brand === '__fav' ? F.has(p.id) : p.brand === st.brand)) && (!st.size || p.sizes.some(z => z.s === st.size)) && (!q || norm(p.name + ' ' + p.brand).includes(q)))
     .sort(SORTS[st.sort] || SORTS.new);
   { const mu = L.filter(laMu), giay = L.filter(p => !laMu(p)); L.splice(0, L.length, ...mu.slice(0, 4), ...giay, ...mu.slice(4)); }   // 4 mũ đầu hiện trước giày, mũ còn lại xếp cuối
   $('#count').textContent = P.length ? `${L.length} mẫu${st.size ? ' có size ' + st.size : ''}` : '';
   $('#grid').innerHTML = L.length ? L.map(p => `<article class="card" data-id="${esc(p.id)}">
-      <div class="ph">${p.imgs[0] ? im(p.imgs[0], 400, `alt="${esc(p.name)}" loading="lazy"`) : ''}${p.tag ? `<span class="tag">${esc(p.tag === 'Hot' ? '🔥 Bán chạy' : p.tag)}</span>` : ''}${p.onlyCtv ? '<span class="tag only">Chỉ CTV</span>' : ''}${p.imgs.length > 1 ? `<span class="nphoto">📷 ${p.imgs.length} ảnh</span>` : ''}</div>
+      <div class="ph">${p.imgs[0] ? im(p.imgs[0], 400, `alt="${esc(p.name)}" loading="lazy"`) : ''}${p.tag ? `<span class="tag">${esc(p.tag === 'Hot' ? '🔥 Bán chạy' : p.tag)}</span>` : ''}${p.onlyCtv ? '<span class="tag only">Chỉ CTV</span>' : ''}${p.imgs.length > 1 ? `<span class="nphoto">📷 ${p.imgs.length} ảnh</span>` : ''}<button type="button" class="fav ${F.has(p.id) ? 'on' : ''}" data-fav="${esc(p.id)}" aria-label="Yêu thích">${F.has(p.id) ? '❤️' : '🤍'}</button></div>
       <div class="bd"><h3>${esc(p.name)}</h3><div class="price disp"><small>${giaLbl()}</small>${vnd(gia(p))}</div><div class="sz">${szHtml(p, 6)}</div></div></article>`).join('')
-    : `<div class="empty" style="grid-column:1/-1">${P.length ? 'Không có mẫu phù hợp. Thử bỏ bớt bộ lọc nhé.' : '<span class="spin dark"></span><br>Đang tải kho hàng…'}</div>`;
+    : `<div class="empty" style="grid-column:1/-1">${P.length && st.brand === '__fav' && !F.size ? 'Chưa có mẫu yêu thích.<br>Bấm 🤍 trên ảnh mẫu hay bán để lưu lại, lần sau vào đây tìm cho nhanh.' : P.length ? 'Không có mẫu phù hợp. Thử bỏ bớt bộ lọc nhé.' : '<span class="spin dark"></span><br>Đang tải kho hàng…'}</div>`;
 }
-$('#grid').onclick = e => { const c = e.target.closest('.card'); if (c) openProduct(byId(c.dataset.id)); };
+$('#grid').onclick = e => { const h = e.target.closest('[data-fav]'); if (h) return toggleFav(h.dataset.fav); const c = e.target.closest('.card'); if (c) openProduct(byId(c.dataset.id)); };
 
 /* ---------- ảnh nhẹ: thu nhỏ + nén WebP qua CDN ảnh (wsrv.nl), lỗi thì tự dùng ảnh gốc ---------- */
 function thumb(u, w){
@@ -810,6 +829,7 @@ function openProduct(p){
         ${p.giaLe && p.giaLe !== gia(p) ? `<div style="font-size:13px;color:var(--ink2);text-align:right">Giá lẻ web khách<br><b>${vnd(p.giaLe)}</b></div>` : ''}
       </div>
       ${p.desc ? `<p style="margin:4px 0;color:var(--ink2);font-size:14px">${esc(p.desc)}</p>` : ''}
+      <button type="button" class="favbtn ${isFav(p.id) ? 'on' : ''}" id="pFav" style="margin-top:6px">${isFav(p.id) ? '❤️ Đã lưu yêu thích' : '🤍 Lưu vào Yêu thích'}</button>
       <div class="lbl" style="margin-top:10px">Chọn size</div>
       <div class="szpick">${p.sizes.map(z => `<button type="button" data-s="${z.s}" class="${z.s === size ? 'on' : ''}"><b>${z.s}</b><small>${z.n != null ? 'còn ' + z.n : 'có hàng'}</small></button>`).join('')}</div>
       <div style="display:flex;align-items:center;gap:12px;margin:12px 0">
@@ -840,6 +860,7 @@ function openProduct(p){
       if (it) it.qty += qty; else cart.push({ id: p.id, size, qty });
       syncCart(); return true;
     };
+    $('#pFav').onclick = e => { const on = toggleFav(p.id), b = e.currentTarget; b.classList.toggle('on', on); b.textContent = on ? '❤️ Đã lưu yêu thích' : '🤍 Lưu vào Yêu thích'; };
     $('#addC').onclick = () => { if (add()){ closeSheet(); toast('Đã thêm vào giỏ đơn'); } };
     $('#buyNow').onclick = () => { if (add()) openCheckout(); };
     if ($('#dlImg')) $('#dlImg').onclick = () => downloadImages(p);
