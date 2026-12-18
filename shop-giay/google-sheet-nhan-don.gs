@@ -93,8 +93,8 @@ function doPost(e) {
     try { items = JSON.parse(p.items || '[]'); } catch (err) { items = []; }
     var moTa = items.map(function (it, k) { return (k + 1) + ') ' + it.name + ' | size ' + it.size + ' | SL ' + it.qty; }).join('\n');
     var soDoi = items.reduce(function (s, it) { return s + (+it.qty || 0); }, 0);
-    // Tiền cọc: Crocs 20K/đôi, giày khác 30K/đôi
-    var tienCoc = items.reduce(function (s, it) { return s + (+it.qty || 0) * (/crocs/i.test(it.name || '') ? 20000 : 30000); }, 0);
+    // Tiền cọc: mũ 10K/cái, Crocs 20K/đôi, giày khác 30K/đôi
+    var tienCoc = items.reduce(function (s, it) { return s + (+it.qty || 0) * (/^\s*mũ(\s|$)/i.test(it.name || '') || /^mũ$/i.test(String(it.brand || '').trim()) ? 10000 : /crocs/i.test(it.name || '') ? 20000 : 30000); }, 0);
     // Mỗi đôi 1 cột ảnh (Ảnh 1, Ảnh 2, ...) theo đúng thứ tự trong cột Sản phẩm
     var anh = [];
     items.forEach(function (it) { for (var q = 0; q < (+it.qty || 1); q++) anh.push(it.img || ''); });
@@ -126,7 +126,7 @@ function doPost(e) {
     [COT.duyet, COT.hinhThuc, COT.ckFull, COT.freeShip].forEach(function (col) { if (col) sh.getRange(r, col).insertCheckboxes(); });
     if (p.pay === 'Đã cọc') sh.getRange(r, COT.hinhThuc).setValue(true);
     if (p.pay === 'CK full' && COT.ckFull) sh.getRange(r, COT.ckFull).setValue(true);
-    // Cọc: tick "CK full" → = Tổng (COD 0đ); tick "Đã cọc" → Crocs 20K/đôi, giày khác 30K/đôi; không tick → 0
+    // Cọc: tick "CK full" → = Tổng (COD 0đ); tick "Đã cọc" → mũ 10K/cái, Crocs 20K/đôi, giày khác 30K/đôi; không tick → 0
     var L = function (k) { return chu_(COT[k]) + r; };
     // Freeship: tick ô "Freeship" → Ship = 0đ, Tổng / Cọc (CK full) / Thu COD tự giảm theo
     if (COT.freeShip && COT.tienGiay) {
@@ -547,7 +547,7 @@ function capNhatHot() {
     var soSize = (String(d[j][cSize]).match(/\d{2}/g) || []).length, range = String(d[j][cSize]).match(/(\d{2})\s*-\s*(\d{2})/);
     if (range) soSize = +range[2] - +range[1] + 1;
     if (hot.indexOf(ten2) >= 0) { if (nhan === '' || nhan === 'Sắp hết' || nhan === 'Hot') moi = 'Hot'; }
-    else if (nhan === 'Hot') moi = soSize <= 2 ? 'Sắp hết' : '';
+    else if (nhan === 'Hot') moi = soSize <= 2 && !/^mũ(\s|$)/i.test(ten2) ? 'Sắp hết' : '';
     if (moi !== nhan) kho.getRange(j + 1, cNhan + 1).setValue(moi);
   }
 }

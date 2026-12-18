@@ -101,6 +101,7 @@ function sizes_(v) {
     if (a) { for (var x = +a; x <= +b && x - a < 30; x++) if (out.indexOf(x) < 0) out.push(x); } else if (out.indexOf(+c) < 0) out.push(+c);
     return m;
   });
+  if (!out.length && /free/i.test(String(v || ''))) out.push('Freesize');
   return out;
 }
 /** "38:1, 40:2" → {38:1, 40:2}; ô trống → null (không đếm số lượng) */
@@ -234,7 +235,7 @@ function datDon_(p) {
       for (var i = 0; i < cu.length; i++) if (String(he[i][0]).indexOf('uid:' + p.uid) >= 0) return { ok: true, maDon: String(cu[i][0]), trung: true };
     }
     // Giá gốc + ảnh lấy từ Kho giày (không tin giá web gửi lên)
-    var kh = kho_(), goc = 0, soDoi = 0;
+    var kh = kho_(), goc = 0, soDoi = 0, soGiay = 0;
     items = items.map(function (it) {
       var qty = Math.max(1, Math.floor(+it.qty || 1)), r = -1;
       for (var i = 1; i < kh.v.length; i++) {
@@ -244,12 +245,13 @@ function datDon_(p) {
       if (r < 0) throw new Error((it.name || it.id) + ' không còn trong kho. Tải lại trang nhé.');
       var row = kh.v[r], gia = giaSo_(kh.giaCtv >= 0 && row[kh.giaCtv] !== '' ? row[kh.giaCtv] : row[kh.gia]);
       var sl = kh.sl >= 0 ? slMap_(row[kh.sl]) : null;
-      if (!sl && sizes_(row[kh.size]).indexOf(+it.size) < 0) throw new Error(row[kh.ten] + ' không có size ' + it.size);
+      if (!sl && sizes_(row[kh.size]).map(String).indexOf(String(it.size)) < 0) throw new Error(row[kh.ten] + ' không có size ' + it.size);
       goc += gia * qty; soDoi += qty;
+      if (!/^mũ(\s|$)/i.test(String(row[kh.ten]).trim())) soGiay += qty;   // mũ không được ưu đãi CTV lâu năm
       return { id: kh.ma >= 0 ? String(row[kh.ma]).trim() : '', name: String(row[kh.ten]).trim(), size: String(it.size), qty: qty, price: gia, img: anhUrl_(row[kh.anh]) };
     });
-    // Ưu đãi riêng CTV (cột "Giảm giá gốc/đôi" tab CTV): trừ vào tổng giá gốc lúc thanh toán
-    var uuDai = Math.min(goc, (c.giam || 0) * soDoi); goc -= uuDai;
+    // Ưu đãi riêng CTV (cột "Giảm giá gốc/đôi" tab CTV): trừ vào tổng giá gốc lúc thanh toán — chỉ tính đôi giày, không tính mũ
+    var uuDai = Math.min(goc, (c.giam || 0) * soGiay); goc -= uuDai;
     if (thu < goc + PHI_SHIP) throw new Error('Tiền thu khách phải từ ' + (goc + PHI_SHIP).toLocaleString('vi-VN') + 'đ trở lên (giá gốc + 30K ship) để lãi không bị âm.');
     var loi = capNhatSL_(items, -1);
     if (loi) throw new Error('Hết hàng:\n' + loi + '\nTải lại trang để xem số lượng mới nhé.');

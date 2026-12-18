@@ -370,7 +370,7 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
         <div class="selrow">
           <input class="search" id="q" type="search" placeholder="Tìm mẫu giày..." autocomplete="off" aria-label="Tìm mẫu giày">
           <select class="sel" id="size" aria-label="Lọc theo size"><option value="">Mọi size</option></select>
-          <select class="sel" id="type" aria-label="Lọc theo kiểu giày"><option value="">Mọi kiểu</option><option>Thể thao</option><option>Cao cổ</option><option>Sục · Dép</option></select>
+          <select class="sel" id="type" aria-label="Lọc theo kiểu giày"><option value="">Mọi kiểu</option><option>Thể thao</option><option>Cao cổ</option><option>Sục · Dép</option><option>Mũ</option></select>
           <select class="sel" id="priceF" aria-label="Lọc theo giá"><option value="">Mọi giá</option><option value="0-100000">Dưới 100K</option><option value="100000-130000">100K – 120K</option><option value="130000-999999999">Từ 130K</option></select>
           <select class="sel" id="sort" aria-label="Sắp xếp">
             <option value="new">Mới nhất</option>
@@ -417,12 +417,12 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
         <h2 class="big sec-h" style="position:relative">ĐẶT HÀNG TRONG 3 BƯỚC</h2>
         <div class="steps">
           <div class="step"><div class="n">01</div><h4>Chọn giày & size</h4><p>Bấm size ngay trên thẻ giày rồi bấm Thêm. Chưa chắc size thì nhắn shop tư vấn.</p></div>
-          <div class="step"><div class="n">02</div><h4>Điền thông tin, cọc</h4><p>Họ tên, số điện thoại, địa chỉ. Quét QR chuyển cọc để giữ hàng (30K/đôi, Crocs 20K/đôi).</p></div>
+          <div class="step"><div class="n">02</div><h4>Điền thông tin, cọc</h4><p>Họ tên, số điện thoại, địa chỉ. Quét QR chuyển cọc để giữ hàng (30K/đôi, Crocs 20K/đôi, mũ 10K/cái).</p></div>
           <div class="step"><div class="n">03</div><h4>Nhận hàng, trả COD</h4><p>Shop gửi Giao Hàng Tiết Kiệm. Tra mã vận đơn trên web bằng số điện thoại, nhận giày rồi trả phần còn lại cho shipper.</p></div>
         </div>
         <div class="policy">
           <div><b>30K ship đồng giá</b><span>GHTK toàn quốc, lấy bao nhiêu đôi cũng 30K</span></div>
-          <div><b>Cọc 30K/đôi (Crocs 20K/đôi)</b><span>Chuyển khoản giữ hàng, còn lại trả khi nhận</span></div>
+          <div><b>Cọc 30K/đôi (Crocs 20K/đôi, mũ 10K/cái)</b><span>Chuyển khoản giữ hàng, còn lại trả khi nhận</span></div>
           <div><b>New full box</b><span>Ảnh shop tự chụp, hàng như hình</span></div>
         </div>
       </div>
@@ -441,7 +441,7 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
         <button class="lnk" data-orders="lookup">Tra cứu mã vận đơn bằng số điện thoại</button>
       </div>
       <div><h5>Chuyển cọc</h5><p id="fbank"></p></div>
-      <div><h5>Vận chuyển</h5><p>Ship COD GHTK toàn quốc 30.000đ đồng giá.<br>Cọc giữ hàng 30.000đ/đôi (Crocs 20.000đ/đôi).</p></div>
+      <div><h5>Vận chuyển</h5><p>Ship COD GHTK toàn quốc 30.000đ đồng giá.<br>Cọc giữ hàng 30.000đ/đôi (Crocs 20.000đ/đôi, mũ 10.000đ/cái).</p></div>
     </div>
     <p class="wordmark" id="wordmark">Xả Giày Giá Rẻ</p>
     <p class="copy">© <span id="yr"></span> <span id="cname">Xả Giày Giá Rẻ</span></p>
@@ -496,7 +496,10 @@ $('#socials').innerHTML = soc;
 
 /* ---------- filters ---------- */
 const st = { brand:'', size:'', sort:'new', q:'', type:'', price:'' };
-const kieu = p => /sục|crocs|dép|slip-on|mule/i.test(p.name) ? 'Sục · Dép' : /cao cổ|jordan 4|1970s cao/i.test(p.name) ? 'Cao cổ' : 'Thể thao';
+// Mũ: tên bắt đầu bằng "Mũ" hoặc hãng = "Mũ"; size "Freesize"; cọc 10K/cái
+const laMu = p => /^mũ(\s|$)/i.test(String(p.name||'').trim()) || /^mũ$/i.test(String(p.brand||'').trim());
+const szv = v => /^\d+(\.5)?$/.test(String(v)) ? +v : String(v);
+const kieu = p => laMu(p) ? 'Mũ' : /sục|crocs|dép|slip-on|mule/i.test(p.name) ? 'Sục · Dép' : /cao cổ|jordan 4|1970s cao/i.test(p.name) ? 'Cao cổ' : 'Thể thao';
 const pick = {}; // product id -> chosen size
 
 /* ---------- catalog: Google Sheet "Kho giày" -> fallback products.js ---------- */
@@ -507,8 +510,8 @@ function driveUrl(u){
 }
 function normalize(p){
   const imgs = (p.imgs || (p.img ? [p.img] : [])).map(driveUrl).filter(Boolean);
-  const sizes = (p.sizes||[]).map(Number).filter(n=>n>0);
-  return Object.assign({}, p, { imgs, img: imgs[0] || '', sizes, tag: p.tag || (sizes.length && sizes.length <= 2 ? 'Sắp hết' : '') });
+  const sizes = (p.sizes||[]).map(szv).filter(n=>n==='Freesize'||n>0);
+  return Object.assign({}, p, { imgs, img: imgs[0] || '', sizes, tag: p.tag || (!laMu(p) && sizes.length && sizes.length <= 2 ? 'Sắp hết' : '') });
 }
 function parseCSV(t){
   const rows=[]; let row=[], f='', q=false;
@@ -522,6 +525,7 @@ function parseCSV(t){
 }
 function parseSizes(v){
   const out=new Set(); String(v).replace(/(\d{2})\s*(?:-|–|→|->|đến|den)\s*(\d{2})|(\d{2})/g,(m,a,b,c)=>{ if (a){ for(let x=+a;x<=+b&&x-a<30;x++) out.add(x); } else out.add(+c); return m; });
+  if (!out.size && /free/i.test(String(v))) return ['Freesize'];
   return [...out].sort((a,b)=>a-b);
 }
 function parsePrice(v){ const t=String(v).toLowerCase().replace(/\s/g,''); const n=parseFloat(t.replace(/[^\d,.]/g,'').replace(/[.,](?=\d{3}\b)/g,'').replace(',', '.'))||0; return /k$|k\b|nghìn|ngàn/.test(t) ? Math.round(n*1000) : Math.round(n); }
@@ -543,17 +547,17 @@ function applyCatalog(list){
   P = list.map(normalize);
   brands = [...new Set(P.map(p => p.brand))];
   if (st.brand && !brands.includes(st.brand)) st.brand = '';
-  const minP = P.length ? Math.min(...P.map(p=>p.price)) : 0;
+  const giayP = P.filter(p => !laMu(p)), minP = giayP.length ? Math.min(...giayP.map(p=>p.price)) : 0;
   $('#minPrice').textContent = vnd(minP);
   $('#eyebrow').textContent = `Chọn giày · từ ${vnd(minP)} / đôi`;
-  const withImg = P.filter(p => p.img);
+  const withImg = P.filter(p => p.img && !laMu(p));   // ảnh đầu trang chỉ lấy giày, không lấy mũ
   // 3 ảnh đầu trang = 3 mẫu BÁN CHẠY NHẤT (cột "Đã bán (30 ngày)" trong Kho giày, Apps Script tự cập nhật mỗi giờ).
   // Thiếu số liệu thì lấy mẫu "Hàng mới về" lên gần nhất. Mẫu bán chạy nhất ở giữa.
   const moi = withImg.map((p,i) => [p,i]).sort((a,b) => String(b[0].added||'').localeCompare(String(a[0].added||'')) || b[1]-a[1]).map(x => x[0]);
   moi.sort((a,b) => (/mới về/i.test(b.tag||'')) - (/mới về/i.test(a.tag||'')));
   moi.sort((a,b) => (b.sold||0) - (a.sold||0));
   $('#fan').innerHTML = [moi[1], moi[0], moi[2]].filter((p,i,a) => p && a.indexOf(p)===i).map(p => `<figure><img src="${esc(p.img)}" alt="${esc(p.name)}"></figure>`).join('');
-  const sizes = [...new Set(P.flatMap(p => p.sizes))].sort((a,b)=>a-b);
+  const sizes = [...new Set(P.flatMap(p => p.sizes))].filter(s => typeof s === 'number').sort((a,b)=>a-b);
   $('#size').innerHTML = `<option value="">Mọi size</option>` + sizes.map(s => `<option value="${s}" ${String(s)===st.size?'selected':''}>Size ${s}</option>`).join('');
   cart = cart.filter(i => { const p = byId(i.id); return p && p.sizes.includes(i.size); });
   store.set('cart_v2', cart);
@@ -581,7 +585,7 @@ function list(){
 /* ---------- cart ---------- */
 let cart = store.get('cart_v2', []);
 const pairs = () => cart.reduce((s,i)=>s+i.qty,0);
-const depOf = p => /crocs/i.test(p.name) ? 20000 : S.depositPerPair;
+const depOf = p => laMu(p) ? 10000 : /crocs/i.test(p.name) ? 20000 : S.depositPerPair;
 const totals = () => { const sub = cart.reduce((s,i)=>s+i.qty*byId(i.id).price,0), n = pairs(), ship = n ? S.shipFee : 0, dep = cart.reduce((d,i)=>d+i.qty*depOf(byId(i.id)),0); return {sub,n,ship,total:sub+ship,dep,cod:sub+ship-dep}; };
 const lineOf = (id,size) => cart.find(i => i.id===id && i.size===size);
 function setQty(id,size,d){
@@ -622,7 +626,7 @@ $('#grid').addEventListener('click', e => {
   const card = e.target.closest('.card'); if (!card) return;
   const p = byId(card.dataset.id);
   const szb = e.target.closest('[data-sz]');
-  if (szb){ pick[p.id] = +szb.dataset.sz; render(); return; }
+  if (szb){ pick[p.id] = szv(szb.dataset.sz); render(); return; }
   if (e.target.closest('[data-add]')){
     if (!pick[p.id]){ const lb = card.querySelector('[data-lbl]'); lb.textContent='Bạn chọn size trước nhé'; lb.classList.remove('warn'); void lb.offsetWidth; lb.classList.add('warn'); return; }
     setQty(p.id, pick[p.id], 1); toast(`Đã thêm vào giỏ · size ${pick[p.id]}`); return;
@@ -692,7 +696,7 @@ function openProduct(p){
   openSheet(head(esc(p.name)) + gal + `<div class="pinfo">
       <div class="row2"><span class="price">${vnd(p.price)}</span><span class="brand">${esc(p.brand)}</span>${p.tag?`<span class="tag" data-t="${esc(p.tag)}">${esc(p.tag)}</span>`:''}</div>
       ${p.desc?`<p class="desc">${esc(p.desc)}</p>`:''}
-      <button type="button" class="reset" data-sizechart style="justify-self:start;padding:0">📏 Không biết size? Xem size giày đang đi hoặc bảng size</button>
+      ${laMu(p) ? '' : `<button type="button" class="reset" data-sizechart style="justify-self:start;padding:0">📏 Không biết size? Xem size giày đang đi hoặc bảng size</button>`}
       <div class="sz-lbl" id="pzl">${pick[p.id] ? 'Size đã chọn: '+pick[p.id] : 'Chọn size'}</div>
       <div class="sizes" id="psz">${p.sizes.map(s=>`<button class="sz ${s===pick[p.id]?'on':''}" data-sz="${s}">${s}</button>`).join('')}</div>
       <div class="btns" style="margin-top:0"><button class="btn" id="pbuy" style="background:var(--espresso)">⚡ Mua ngay</button><button class="btn" id="padd">Thêm vào giỏ</button></div>
@@ -707,7 +711,7 @@ function openProduct(p){
     sheet.querySelectorAll('[data-g]').forEach(b => b.onclick = () => go(Math.max(0, Math.min(imgs.length-1, cur() + +b.dataset.g))));
     sheet.querySelectorAll('[data-t]').forEach(b => b.onclick = () => go(+b.dataset.t));
   }
-  $('#psz').onclick = e => { const b = e.target.closest('[data-sz]'); if(!b) return; pick[p.id] = +b.dataset.sz; sheet.querySelectorAll('#psz .sz').forEach(x=>x.classList.toggle('on', x===b)); $('#pzl').textContent = 'Size đã chọn: ' + pick[p.id]; render(); };
+  $('#psz').onclick = e => { const b = e.target.closest('[data-sz]'); if(!b) return; pick[p.id] = szv(b.dataset.sz); sheet.querySelectorAll('#psz .sz').forEach(x=>x.classList.toggle('on', x===b)); $('#pzl').textContent = 'Size đã chọn: ' + pick[p.id]; render(); };
   $('#pbuy').onclick = () => { if (!pick[p.id]){ const l=$('#pzl'); l.textContent='Bạn chọn size trước nhé'; l.classList.remove('warn'); void l.offsetWidth; l.classList.add('warn'); return; } buyNow(p); };
   $('#padd').onclick = () => { if (!pick[p.id]){ const l=$('#pzl'); l.textContent='Bạn chọn size trước nhé'; l.classList.remove('warn'); void l.offsetWidth; l.classList.add('warn'); return; } setQty(p.id, pick[p.id], 1); closeSheet(); toast(`Đã thêm vào giỏ · size ${pick[p.id]}`); };
 }
@@ -752,7 +756,7 @@ function openCheckout(){
     <div class="f"><label for="cno">Ghi chú</label><input id="cno" name="note" value="${esc(c.note)}" placeholder="Gọi trước khi giao, đổi size nếu không vừa..."></div>
     <div class="lbl" style="margin:4px 0 8px">Cách thanh toán</div>
     <div class="opts">
-      <label class="opt on"><input type="radio" name="pay" value="coc" checked><span><b>Cọc giữ hàng ${vnd(t.dep)}</b><small>Crocs 20K/đôi, giày khác 30K/đôi · còn ${vnd(t.cod)} trả shipper khi nhận</small></span></label>
+      <label class="opt on"><input type="radio" name="pay" value="coc" checked><span><b>Cọc giữ hàng ${vnd(t.dep)}</b><small>Crocs 20K/đôi, mũ 10K/cái, giày khác 30K/đôi · còn ${vnd(t.cod)} trả shipper khi nhận</small></span></label>
       <label class="opt"><input type="radio" name="pay" value="full"><span><b>Chuyển khoản hết ${vnd(t.total)}</b><small>Nhận hàng không phải trả thêm (COD 0đ)</small></span></label>
       <label class="opt"><input type="radio" name="pay" value="tuvan"><span><b>Nhắn shop tư vấn trước</b><small>Chưa cần chuyển khoản, shop gọi tư vấn size</small></span></label>
     </div>
