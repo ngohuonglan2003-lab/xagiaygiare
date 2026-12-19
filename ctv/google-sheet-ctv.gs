@@ -96,6 +96,8 @@ function giaSo_(x) {
   return /k/.test(t) ? Math.round(n * 1000) : Math.round(n);
 }
 function sizes_(v) {
+  var ma = String(v || '').match(/\bM\d{1,3}\b/gi);   // mũ gộp 1 dòng: mã M1, M2…
+  if (ma) return ma.map(function (x) { return x.toUpperCase(); }).filter(function (x, i, a) { return a.indexOf(x) === i; });
   var out = [];
   String(v || '').replace(/(\d{2})\s*(?:-|–|→|->|đến)\s*(\d{2})|(\d{2})/g, function (m, a, b, c) {
     if (a) { for (var x = +a; x <= +b && x - a < 30; x++) if (out.indexOf(x) < 0) out.push(x); } else if (out.indexOf(+c) < 0) out.push(+c);

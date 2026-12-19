@@ -554,7 +554,7 @@ function driveUrl(u){
 }
 function normalize(p){
   const imgs = (p.imgs || (p.img ? [p.img] : [])).map(driveUrl).filter(Boolean);
-  const sizes = (p.sizes||[]).map(szv).filter(n=>n==='Freesize'||n>0);
+  const sizes = (p.sizes||[]).map(szv).filter(n=>n==='Freesize'||/^M\d+$/.test(n)||n>0);
   return Object.assign({}, p, { imgs, img: imgs[0] || '', sizes, tag: p.tag || (!laMu(p) && sizes.length && sizes.length <= 2 ? 'Sắp hết' : '') });
 }
 function parseCSV(t){
@@ -568,6 +568,7 @@ function parseCSV(t){
   return rows;
 }
 function parseSizes(v){
+  const ma = String(v).match(/\bM\d{1,3}\b/gi); if (ma) return [...new Set(ma.map(x => x.toUpperCase()))];   // mũ: mã M1, M2…
   const out=new Set(); String(v).replace(/(\d{2})\s*(?:-|–|→|->|đến|den)\s*(\d{2})|(\d{2})/g,(m,a,b,c)=>{ if (a){ for(let x=+a;x<=+b&&x-a<30;x++) out.add(x); } else out.add(+c); return m; });
   if (!out.size && /free/i.test(String(v))) return ['Freesize'];
   return [...out].sort((a,b)=>a-b);
@@ -663,7 +664,11 @@ function syncCart(){
 }
 
 /* ---------- grid ---------- */
-const imgOr = p => p.img ? `<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy">` : `<div class="noimg">Ảnh đang cập nhật<br>nhắn shop xem ảnh thật</div>`;
+// Mũ gộp 1 bài: size = mã (M1, M2…), ảnh 0 = ảnh ghép, ảnh k = mã Mk
+const laMa = p => laMu(p) && p.sizes.some(x => /^M\d+$/.test(x));
+const imgFor = (p, sz) => (laMa(p) && sz && p.imgs[p.sizes.indexOf(sz) + 1]) || p.img;
+const szWord = p => laMa(p) ? 'mã' : 'size';
+const imgOr = (p, src) => (src = src || p.img) ? `<img src="${esc(src)}" alt="${esc(p.name)}" loading="lazy">` : `<div class="noimg">Ảnh đang cập nhật<br>nhắn shop xem ảnh thật</div>`;
 function render(){
   const L = list();
   $('#count').textContent = `${L.length} mẫu${st.size ? ' còn size ' + st.size : ''}`;
@@ -675,10 +680,10 @@ function render(){
       <div class="top"><span class="brand">${esc(p.brand)}</span>${p.tag?`<span class="tag" data-t="${esc(p.tag)}">${esc(tagTxt(p.tag))}</span>`:''}</div>
       <h3>${esc(p.name)}</h3>
       <span class="price">${vnd(p.price)}</span>
-      <div class="photo" data-zoom role="button" aria-label="Xem ảnh chi tiết ${esc(p.name)}">${imgOr(p)}${p.imgs.length>1?`<span class="nphoto"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-8 7"/></svg>${p.imgs.length} ảnh</span>`:''}</div>
-      <div class="sz-lbl" data-lbl>${sz ? 'Size đã chọn: '+sz : 'Chọn size'}</div>
+      <div class="photo" data-zoom role="button" aria-label="Xem ảnh chi tiết ${esc(p.name)}">${imgOr(p, imgFor(p, sz))}${p.imgs.length>1?`<span class="nphoto"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-8 7"/></svg>${p.imgs.length} ảnh</span>`:''}</div>
+      <div class="sz-lbl" data-lbl>${laMa(p) ? (sz ? 'Mã đã chọn: '+sz : 'Chọn mã mũ (xem ảnh ghép)') : sz ? 'Size đã chọn: '+sz : 'Chọn size'}</div>
       <div class="sizes">${p.sizes.map(s=>`<button class="sz ${s===sz?'on':''}" data-sz="${s}" aria-pressed="${s===sz}">${s}</button>`).join('')}</div>
-      <div class="acts">${l ? `<div class="stepper"><button data-d="-1" aria-label="Bớt">−</button><span>${l.qty}<small>size ${sz}</small></span><button class="plus" data-d="1" aria-label="Thêm">+</button></div>`
+      <div class="acts">${l ? `<div class="stepper"><button data-d="-1" aria-label="Bớt">−</button><span>${l.qty}<small>${szWord(p)} ${sz}</small></span><button class="plus" data-d="1" aria-label="Thêm">+</button></div>`
           : `<button class="add" data-add><svg width="20" height="20" viewBox="0 0 24 24" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Thêm</button>`}<button class="buy" data-buy>⚡ Mua ngay</button></div>
     </article>`; }).join('') : `<div class="empty">Không có mẫu phù hợp.<br>Bỏ bớt bộ lọc hoặc nhắn shop hỏi mẫu nhé.</div>`;
 }
@@ -688,11 +693,11 @@ $('#grid').addEventListener('click', e => {
   const szb = e.target.closest('[data-sz]');
   if (szb){ pick[p.id] = szv(szb.dataset.sz); render(); return; }
   if (e.target.closest('[data-add]')){
-    if (!pick[p.id]){ const lb = card.querySelector('[data-lbl]'); lb.textContent='Bạn chọn size trước nhé'; lb.classList.remove('warn'); void lb.offsetWidth; lb.classList.add('warn'); return; }
-    setQty(p.id, pick[p.id], 1); toast(`Đã thêm vào giỏ · size ${pick[p.id]}`); return;
+    if (!pick[p.id]){ const lb = card.querySelector('[data-lbl]'); lb.textContent=laMa(p)?'Bạn chọn mã mũ trước nhé':'Bạn chọn size trước nhé'; lb.classList.remove('warn'); void lb.offsetWidth; lb.classList.add('warn'); return; }
+    setQty(p.id, pick[p.id], 1); toast(`Đã thêm vào giỏ · ${szWord(p)} ${pick[p.id]}`); return;
   }
   if (e.target.closest('[data-buy]')){
-    if (!pick[p.id]){ const lb = card.querySelector('[data-lbl]'); lb.textContent='Bạn chọn size trước nhé'; lb.classList.remove('warn'); void lb.offsetWidth; lb.classList.add('warn'); return; }
+    if (!pick[p.id]){ const lb = card.querySelector('[data-lbl]'); lb.textContent=laMa(p)?'Bạn chọn mã mũ trước nhé':'Bạn chọn size trước nhé'; lb.classList.remove('warn'); void lb.offsetWidth; lb.classList.add('warn'); return; }
     buyNow(p); return;
   }
   const d = e.target.closest('[data-d]'); if (d){ setQty(p.id, pick[p.id], +d.dataset.d); return; }
@@ -780,7 +785,7 @@ function openProduct(p){
       <div class="row2"><span class="price">${vnd(p.price)}</span><span class="brand">${esc(p.brand)}</span>${p.tag?`<span class="tag" data-t="${esc(p.tag)}">${esc(tagTxt(p.tag))}</span>`:''}</div>
       ${p.desc?`<p class="desc">${esc(p.desc)}</p>`:''}
       ${laMu(p) ? '' : `<button type="button" class="reset" data-sizechart style="justify-self:start;padding:0">📏 Không biết size? Xem size giày đang đi hoặc bảng size</button>`}
-      <div class="sz-lbl" id="pzl">${pick[p.id] ? 'Size đã chọn: '+pick[p.id] : 'Chọn size'}</div>
+      <div class="sz-lbl" id="pzl">${laMa(p) ? (pick[p.id] ? 'Mã đã chọn: '+pick[p.id] : 'Chọn mã mũ, bấm mã nào hiện ảnh mã đó') : pick[p.id] ? 'Size đã chọn: '+pick[p.id] : 'Chọn size'}</div>
       <div class="sizes" id="psz">${p.sizes.map(s=>`<button class="sz ${s===pick[p.id]?'on':''}" data-sz="${s}">${s}</button>`).join('')}</div>
       <div class="btns" style="margin-top:0"><button class="btn" id="pbuy" style="background:var(--espresso)">⚡ Mua ngay</button><button class="btn" id="padd">Thêm vào giỏ</button></div>
       ${zaloLink||msgLink?`<a class="btn soft" href="${esc(zaloLink||msgLink)}" target="_blank" rel="noopener">Nhắn shop xem thêm ảnh, video</a>`:''}
@@ -796,9 +801,11 @@ function openProduct(p){
     sheet.querySelectorAll('[data-g]').forEach(b => b.onclick = () => go(Math.max(0, Math.min(imgs.length-1, cur() + +b.dataset.g))));
     sheet.querySelectorAll('[data-t]').forEach(b => b.onclick = () => go(+b.dataset.t));
   }
-  $('#psz').onclick = e => { const b = e.target.closest('[data-sz]'); if(!b) return; pick[p.id] = szv(b.dataset.sz); sheet.querySelectorAll('#psz .sz').forEach(x=>x.classList.toggle('on', x===b)); $('#pzl').textContent = 'Size đã chọn: ' + pick[p.id]; render(); };
-  $('#pbuy').onclick = () => { if (!pick[p.id]){ const l=$('#pzl'); l.textContent='Bạn chọn size trước nhé'; l.classList.remove('warn'); void l.offsetWidth; l.classList.add('warn'); return; } buyNow(p); };
-  $('#padd').onclick = () => { if (!pick[p.id]){ const l=$('#pzl'); l.textContent='Bạn chọn size trước nhé'; l.classList.remove('warn'); void l.offsetWidth; l.classList.add('warn'); return; } setQty(p.id, pick[p.id], 1); closeSheet(); toast(`Đã thêm vào giỏ · size ${pick[p.id]}`); };
+  const xemMa = () => { const s2 = $('#slides'), i = p.sizes.indexOf(pick[p.id]) + 1; if (s2 && i > 0) s2.scrollTo({left: (s2.clientWidth + 10) * i, behavior: 'smooth'}); };
+  if (laMa(p) && pick[p.id]) setTimeout(() => { const s2 = $('#slides'), i = p.sizes.indexOf(pick[p.id]) + 1; if (s2 && i > 0) s2.scrollLeft = (s2.clientWidth + 10) * i; }, 50);
+  $('#psz').onclick = e => { const b = e.target.closest('[data-sz]'); if(!b) return; pick[p.id] = szv(b.dataset.sz); sheet.querySelectorAll('#psz .sz').forEach(x=>x.classList.toggle('on', x===b)); $('#pzl').textContent = (laMa(p) ? 'Mã đã chọn: ' : 'Size đã chọn: ') + pick[p.id]; render(); if (laMa(p)) xemMa(); };
+  $('#pbuy').onclick = () => { if (!pick[p.id]){ const l=$('#pzl'); l.textContent=laMa(p)?'Bạn chọn mã mũ trước nhé':'Bạn chọn size trước nhé'; l.classList.remove('warn'); void l.offsetWidth; l.classList.add('warn'); return; } buyNow(p); };
+  $('#padd').onclick = () => { if (!pick[p.id]){ const l=$('#pzl'); l.textContent=laMa(p)?'Bạn chọn mã mũ trước nhé':'Bạn chọn size trước nhé'; l.classList.remove('warn'); void l.offsetWidth; l.classList.add('warn'); return; } setQty(p.id, pick[p.id], 1); closeSheet(); toast(`Đã thêm vào giỏ · ${szWord(p)} ${pick[p.id]}`); };
 }
 
 /* Mua ngay: cho đôi đang chọn vào giỏ (nếu chưa có) rồi mở thẳng bước điền thông tin nhận hàng */
@@ -809,23 +816,24 @@ function buyNow(p){
 // Gợi ý mua kèm mũ: giỏ có giày thì hiện vài mẫu mũ chưa có trong giỏ, bấm 1 lần là thêm
 function muKem(){
   if (!cart.some(i => !laMu(byId(i.id)))) return '';
-  const co = new Set(cart.map(i => i.id)), L = P.filter(p => laMu(p) && p.img && !co.has(p.id) && p.sizes.includes('Freesize')).slice(0, 8);
+  const L = P.filter(p => laMu(p) && p.img).flatMap(p => laMa(p) ? p.sizes.map(z => ({p, z, img: imgFor(p, z), t: 'Mã ' + z})) : [{p, z: 'Freesize', img: p.img, t: p.name.replace(/^Mũ (lưỡi trai )?/i,'')}])
+    .filter(x => !lineOf(x.p.id, x.z) && x.p.sizes.includes(x.z)).slice(0, 10);
   if (!L.length) return '';
-  return `<div class="mukem"><h4>🧢 Mua kèm mũ chỉ ${vnd(L[0].price)}?</h4><div class="mkrow">` + L.map(p => `<div class="mk">
-    <img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy"><small>${esc(p.name.replace(/^Mũ (lưỡi trai )?/i,''))}</small>
-    <button type="button" data-mu="${esc(p.id)}">+ Thêm</button></div>`).join('') + `</div></div>`;
+  return `<div class="mukem"><h4>🧢 Mua kèm mũ chỉ ${vnd(L[0].p.price)}?</h4><div class="mkrow">` + L.map(x => `<div class="mk">
+    <img src="${esc(x.img)}" alt="${esc(x.p.name)}" loading="lazy"><small>${esc(x.t)}</small>
+    <button type="button" data-mu="${esc(x.p.id)}" data-muz="${esc(x.z)}">+ Thêm</button></div>`).join('') + `</div></div>`;
 }
 function openCart(){
   if (!cart.length){ openSheet(head('Giỏ hàng') + `<p style="color:var(--ink2)">Giỏ đang trống. Chọn size trên thẻ giày rồi bấm Thêm nhé.</p><button class="btn" data-close>Xem giày</button>`, 'cart'); return; }
   const t = totals();
   openSheet(head('Giỏ hàng') + cart.map((i,k) => { const p = byId(i.id); return `<div class="line">
-      <div class="im">${p.img?`<img src="${esc(p.img)}" alt="">`:''}</div>
-      <div><h4>${esc(p.name)}</h4><small>Size ${i.size} · ${vnd(p.price)}</small></div>
+      <div class="im">${p.img?`<img src="${esc(imgFor(p, i.size))}" alt="">`:''}</div>
+      <div><h4>${esc(p.name)}</h4><small>${laMa(p) ? 'Mã' : 'Size'} ${i.size} · ${vnd(p.price)}</small></div>
       <div class="stepper"><button data-k="${k}" data-v="-1" aria-label="Bớt">−</button><span>${i.qty}</span><button class="plus" data-k="${k}" data-v="1" aria-label="Thêm">+</button></div></div>`; }).join('')
     + muKem() + sumHtml(t) + `<div class="btns"><button class="btn" id="toInfo">Đặt hàng</button>${zaloLink||msgLink?`<a class="btn soft" href="${esc(zaloLink||msgLink)}" target="_blank" rel="noopener">Nhắn shop tư vấn size</a>`:''}</div>`, 'cart');
   sheet.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const i = cart[+b.dataset.k]; setQty(i.id, i.size, +b.dataset.v); });
   $('#toInfo').onclick = openCheckout;
-  sheet.querySelectorAll('[data-mu]').forEach(b => b.onclick = () => { setQty(b.dataset.mu, 'Freesize', 1); toast('Đã thêm mũ vào giỏ 🧢'); });
+  sheet.querySelectorAll('[data-mu]').forEach(b => b.onclick = () => { setQty(b.dataset.mu, b.dataset.muz || 'Freesize', 1); toast('Đã thêm mũ vào giỏ 🧢'); });
 }
 $('#openCart').onclick = openCart; $('#barGo').onclick = openCart;
 
