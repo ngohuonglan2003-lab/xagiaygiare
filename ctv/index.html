@@ -912,7 +912,6 @@ function openProduct(p){
       ${n > 1 ? `<div class="thumbs" id="thumbs">${p.imgs.map((u, i) => `<button type="button" class="${i === gi ? 'on' : ''}" data-t="${i}" aria-label="Ảnh ${i + 1}">${im(u, 150, 'alt="" loading="lazy"')}</button>`).join('')}</div>` : ''}
       <div style="display:flex;align-items:flex-end;justify-content:space-between;margin:12px 0 4px">
         <div class="price disp" style="font-size:28px"><small>${giaLbl()}</small>${vnd(gia(p))}</div>
-        ${p.giaLe && p.giaLe !== gia(p) ? `<div style="font-size:13px;color:var(--ink2);text-align:right">Giá lẻ web khách<br><b>${vnd(p.giaLe)}</b></div>` : ''}
       </div>
       ${p.desc ? `<p style="margin:4px 0;color:var(--ink2);font-size:14px">${esc(p.desc)}</p>` : ''}
       <button type="button" class="favbtn ${isFav(p.id) ? 'on' : ''}" id="pFav" style="margin-top:6px">${isFav(p.id) ? '❤️ Đã lưu yêu thích' : '🤍 Lưu vào Yêu thích'}</button>
