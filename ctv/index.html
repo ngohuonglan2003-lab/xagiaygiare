@@ -884,7 +884,10 @@ function thumb(u, w){
   if (!/^https?:\/\//.test(u)) return u;
   return `https://wsrv.nl/?url=${encodeURIComponent(u.replace(/^https?:\/\//, ''))}&w=${w}&q=72&output=webp&we`;
 }
-const im = (u, w, attrs) => `<img src="${esc(thumb(u, w))}" data-orig="${esc(u)}" decoding="async" ${attrs || ''}>`;
+/* ảnh riêng cho CTV (chỉ để xem trên web; "Tải ảnh mẫu" vẫn lấy ảnh gốc giá lẻ để đăng cho khách) */
+const CTV_IMG = { 'mu-luoi-trai.jpg': 'mu-luoi-trai-ctv.jpg' };
+const ctvImg = u => { const f = String(u || '').split(/[?#]/)[0].split('/').pop(); return CTV_IMG[f] || u; };
+const im = (u, w, attrs) => { u = ctvImg(u); return `<img src="${esc(thumb(u, w))}" data-orig="${esc(u)}" decoding="async" ${attrs || ''}>`; };
 document.addEventListener('error', e => { const t = e.target; if (t.tagName === 'IMG' && t.dataset.orig && t.src !== t.dataset.orig){ t.src = t.dataset.orig; } }, true);
 
 /* ---------- sheet ---------- */
