@@ -968,15 +968,17 @@ const hopTu = (p, t) => (ALIASW.has(t) || (t.length <= 2 && /^[a-z]+$/.test(t)))
 function list(){
   const by = { new:(a,b)=>(!a.img - !b.img)||((b.tag==='Hàng mới về')-(a.tag==='Hàng mới về'))||(b.added||'').localeCompare(a.added||''), asc:(a,b)=>a.price-b.price, hot:(a,b)=>((b.tag==='Hot')-(a.tag==='Hot'))||(b.added||'').localeCompare(a.added||''), desc:(a,b)=>b.price-a.price,
     name:(a,b)=>a.name.localeCompare(b.name,'vi'), brand:(a,b)=>a.brand.localeCompare(b.brand,'vi')||a.price-b.price }[st.sort];
-  // Bấm phong cách (đang xếp Mới nhất): hàng mới về lên trước, rồi bán chạy (đã bán 30 ngày, nhãn 🔥)
+  // Khách bấm lọc (phong cách, hãng, màu, giá, size, kiểu) mà để Sắp xếp mặc định: đôi đáng mua nhất lên đầu
+  // = hàng mới về → bán chạy (đã bán 30 ngày, nhãn 🔥) → còn nhiều size → mới lên. Chưa lọc gì thì giữ thứ tự mặc định.
   const moiVe = p => /mới về/i.test(p.tag||'') ? 1 : 0, banChay = p => (p.sold||0) + (p.tag==='Hot' ? 1000 : 0);
-  const byVibe = (a,b) => (moiVe(b)-moiVe(a)) || (banChay(b)-banChay(a)) || (b.added||'').localeCompare(a.added||'');
+  const byVibe = (a,b) => (!a.img - !b.img) || (moiVe(b)-moiVe(a)) || (banChay(b)-banChay(a)) || (b.sizes.length-a.sizes.length) || (b.added||'').localeCompare(a.added||'');
+  const dangLoc = st.vibe || st.color || st.price || st.size || st.type || (st.brand && st.brand !== '__fav');
   const [pa, pb] = st.price ? st.price.split('-').map(Number) : [0, Infinity];
   const toks = norm(st.q).replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean);
-  const L = P.filter(p => hopVibe(p) && hopHang(p) && (!st.color || colorsOf(p).includes(st.color)) && (!st.size || laMu(p) || p.sizes.includes(+st.size)) && (!st.type || kieu(p)===st.type) && p.price >= pa && p.price < pb && (!toks.length || toks.every(t => hopTu(p, t)))).sort(st.vibe && st.sort==='new' ? byVibe : by);
+  const L = P.filter(p => hopVibe(p) && hopHang(p) && (!st.color || colorsOf(p).includes(st.color)) && (!st.size || laMu(p) || p.sizes.includes(+st.size)) && (!st.type || kieu(p)===st.type) && p.price >= pa && p.price < pb && (!toks.length || toks.every(t => hopTu(p, t)))).sort(dangLoc && st.sort==='new' ? byVibe : by);
   // Mũ không hiện ở danh sách chính (chỉ gợi ý mua kèm ở giỏ hàng). Khách tìm "mũ", chọn hãng Mũ hoặc xem Yêu thích thì mới hiện.
   const timMu = st.brand === 'Mũ' || st.brand === '__fav' || /^mu|mu\b|non\b|cap\b/.test(norm(st.q));
-  return timMu ? L : L.filter(p => !laMu(p));   // 4 mũ đầu hiện trước giày cho khách biết shop có mũ, mũ còn lại xếp cuối
+  return timMu ? L : L.filter(p => !laMu(p));
 }
 
 /* ---------- cart ---------- */
