@@ -834,21 +834,26 @@ function drawColors(){
 $('#colors').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; st.color = st.color === b.dataset.c ? '' : b.dataset.c; drawColors(); render(); };
 
 /* ---------- 🔎 tìm kiếm thông minh: gõ tắt, lộn thứ tự, size, giá ---------- */
-const ALIAS = [[/air ?force|af ?1/, 'af1 af airforce'], [/jordan/, 'jd jordan j1'], [/new ?balance/, 'nb newbalance'], [/louis ?vuitton|(^| )lv( |$)/, 'lv louisvuitton'],
-  [/adidas/, 'adidas ad das'], [/converse/, 'cv converse'], [/nike/, 'nk nike'], [/balenciaga/, 'bal balen'], [/mc ?queen/, 'mcq mc'], [/onitsuka/, 'oni tiger'],
-  [/(^| )vans( |$)/, 'van'], [/crocs/, 'croc dep'], [/(^| )mu( |$)/, 'non hat'], [/stan ?smith/, 'stansmith ss'], [/samba/, 'samba'], [/gucci/, 'gc']];
+const ALIAS = [[/air ?force|af ?1/, 'af1 af airforce'], [/jordan/, 'jd jordan j1 jodan'], [/new ?balance/, 'nb newbalance niu'], [/louis ?vuitton|(^| )lv( |$)/, 'lv louisvuitton'],
+  [/adidas/, 'adidas ad das adidat'], [/converse/, 'cv converse conver cdg'], [/nike/, 'nk nike naiki'], [/balenciaga/, 'bal balen'], [/mc ?queen/, 'mcq mc'], [/onitsuka/, 'oni tiger ot'],
+  [/(^| )vans( |$)/, 'van vn'], [/old ?skool/, 'os oldskool'], [/slip ?on/, 'slipon'], [/crocs/, 'croc dep sandal'], [/(^| )mu( |$)/, 'non hat cap'], [/stan ?smith/, 'stansmith ss'], [/samba/, 'samba'], [/gucci/, 'gc gg guci'],
+  [/(^| )sb( |$)|dunk/, 'sb dunk'], [/(^| )ny( |$)|mlb/, 'mlb ny'], [/yeezy/, 'yz yeezy'], [/fear of god/, 'fog essentials'], [/chuck|1970/, '1970s chuck cv'], [/mule|suc( |$)/, 'mule suc dep dap got'],
+  [/superstar/, 'ss sst'], [/campus/, 'campus'], [/puma/, 'puma'], [/dior/, 'dior cd b27'], [/amiri/, 'amiri']];
 function hay(p){
   if (p._h) return p._h;
   let h = norm([p.name, p.brand, p.id, p.tag, p.desc].join(' ')).replace(/[^a-z0-9]+/g, ' ');
   ALIAS.forEach(([re, add]) => { if (re.test(h)) h += ' ' + add; });
   return (p._h = ' ' + h + ' ' + h.replace(/ /g, '') + ' ');
 }
+// Từ viết tắt ngắn (van, os, gc, ny…) phải khớp nguyên từ, tránh "van" ra "vàng", "os" ra "swoosh"
+const ALIASW = new Set(ALIAS.flatMap(a => a[1].split(' ')));
+const hopTu = (p, t) => (ALIASW.has(t) || (t.length <= 2 && /^[a-z]+$/.test(t))) ? hay(p).includes(' ' + t + ' ') : hay(p).includes(t);
 function matchQ(p, toks){
   return toks.every(t => {
     let m;
     if ((m = t.match(/^(\d{2,3})k$/)) || (m = t.match(/^(\d{2,3})000$/))) return Math.abs(gia(p) - m[1] * 1000) <= 5000 || hay(p).includes(t);
     if (/^\d{2}$/.test(t) && +t >= 30 && +t <= 47) return p.sizes.some(z => z.s === t && z.n !== 0) || hay(p).includes(' ' + t);
-    return hay(p).includes(t);
+    return hopTu(p, t);
   });
 }
 

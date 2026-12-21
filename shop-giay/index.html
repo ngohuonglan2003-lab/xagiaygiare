@@ -760,6 +760,21 @@ $('#priceF').onchange = e => { st.price = e.target.value; render(); };
 $('#q').oninput = e => { st.q = e.target.value.trim(); render(); };
 $('#reset').onclick = () => { Object.assign(st,{brand:'',size:'',q:'',type:'',price:'',vibe:'',color:''}); renderVibes(); store.set('mySize',''); renderMySize(); $('#size').value=''; $('#q').value=''; $('#type').value=''; $('#priceF').value=''; renderBrands(); render(); };
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d');
+// Từ viết tắt / gõ sai khách hay dùng khi tìm (nb = New Balance, van = Vans, sb = Nike SB Dunk…). Thêm từ mới vào đây.
+const ALIAS = [[/air ?force|af ?1/, 'af1 af airforce'], [/jordan/, 'jd jordan j1 jodan'], [/new ?balance/, 'nb newbalance niu'], [/louis ?vuitton|(^| )lv( |$)/, 'lv louisvuitton'],
+  [/adidas/, 'adidas ad das adidat'], [/converse/, 'cv converse conver cdg'], [/nike/, 'nk nike naiki'], [/balenciaga/, 'bal balen'], [/mc ?queen/, 'mcq mc'], [/onitsuka/, 'oni tiger ot'],
+  [/(^| )vans( |$)/, 'van vn'], [/old ?skool/, 'os oldskool'], [/slip ?on/, 'slipon'], [/crocs/, 'croc dep sandal'], [/(^| )mu( |$)/, 'non hat cap'], [/stan ?smith/, 'stansmith ss'], [/samba/, 'samba'], [/gucci/, 'gc gg guci'],
+  [/(^| )sb( |$)|dunk/, 'sb dunk'], [/(^| )ny( |$)|mlb/, 'mlb ny'], [/yeezy/, 'yz yeezy'], [/fear of god/, 'fog essentials'], [/chuck|1970/, '1970s chuck cv'], [/mule|suc( |$)/, 'mule suc dep dap got'],
+  [/superstar/, 'ss sst'], [/campus/, 'campus'], [/puma/, 'puma'], [/dior/, 'dior cd b27'], [/amiri/, 'amiri']];
+function hay(p){
+  if (p._h) return p._h;
+  let h = norm([p.name, p.brand, p.id, p.tag, p.desc].join(' ')).replace(/[^a-z0-9]+/g, ' ');
+  ALIAS.forEach(([re, add]) => { if (re.test(h)) h += ' ' + add; });
+  return (p._h = ' ' + h + ' ' + h.replace(/ /g, '') + ' ');
+}
+// Từ viết tắt ngắn (van, os, gc, ny…) phải khớp nguyên từ, tránh "van" ra "vàng", "os" ra "swoosh"
+const ALIASW = new Set(ALIAS.flatMap(a => a[1].split(' ')));
+const hopTu = (p, t) => (ALIASW.has(t) || (t.length <= 2 && /^[a-z]+$/.test(t))) ? hay(p).includes(' ' + t + ' ') : hay(p).includes(t);
 function list(){
   const by = { new:(a,b)=>(!a.img - !b.img)||((b.tag==='Hàng mới về')-(a.tag==='Hàng mới về'))||(b.added||'').localeCompare(a.added||''), asc:(a,b)=>a.price-b.price, hot:(a,b)=>((b.tag==='Hot')-(a.tag==='Hot'))||(b.added||'').localeCompare(a.added||''), desc:(a,b)=>b.price-a.price,
     name:(a,b)=>a.name.localeCompare(b.name,'vi'), brand:(a,b)=>a.brand.localeCompare(b.brand,'vi')||a.price-b.price }[st.sort];
@@ -767,7 +782,8 @@ function list(){
   const moiVe = p => /mới về/i.test(p.tag||'') ? 1 : 0, banChay = p => (p.sold||0) + (p.tag==='Hot' ? 1000 : 0);
   const byVibe = (a,b) => (moiVe(b)-moiVe(a)) || (banChay(b)-banChay(a)) || (b.added||'').localeCompare(a.added||'');
   const [pa, pb] = st.price ? st.price.split('-').map(Number) : [0, Infinity];
-  const L = P.filter(p => hopVibe(p) && hopHang(p) && (!st.color || colorsOf(p).includes(st.color)) && (!st.size || laMu(p) || p.sizes.includes(+st.size)) && (!st.type || kieu(p)===st.type) && p.price >= pa && p.price < pb && (!st.q || norm(p.name+' '+p.brand).includes(norm(st.q)))).sort(st.vibe && st.sort==='new' ? byVibe : by);
+  const toks = norm(st.q).replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean);
+  const L = P.filter(p => hopVibe(p) && hopHang(p) && (!st.color || colorsOf(p).includes(st.color)) && (!st.size || laMu(p) || p.sizes.includes(+st.size)) && (!st.type || kieu(p)===st.type) && p.price >= pa && p.price < pb && (!toks.length || toks.every(t => hopTu(p, t)))).sort(st.vibe && st.sort==='new' ? byVibe : by);
   // Mũ không hiện ở danh sách chính (chỉ gợi ý mua kèm ở giỏ hàng). Khách tìm "mũ", chọn hãng Mũ hoặc xem Yêu thích thì mới hiện.
   const timMu = st.brand === 'Mũ' || st.brand === '__fav' || /^mu|mu\b|non\b|cap\b/.test(norm(st.q));
   return timMu ? L : L.filter(p => !laMu(p));   // 4 mũ đầu hiện trước giày cho khách biết shop có mũ, mũ còn lại xếp cuối
