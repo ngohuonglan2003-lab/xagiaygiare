@@ -65,9 +65,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .tabs a.on{background:var(--pink);border-color:var(--pink);color:#fff}
 
 /* Hero */
-.hero{position:relative;text-align:center;padding:40px 0 10px;overflow:hidden}
-.hero h1{font-size:clamp(56px,15vw,120px);color:var(--espresso)}
-.hero .slogan{display:inline-block;margin:16px auto 0;background:var(--pink);color:#fff;font-weight:800;font-size:clamp(16px,4.2vw,20px);padding:6px 16px;border-radius:999px;transform:rotate(-2deg)}
+.hero{position:relative;text-align:center;padding:14px 0 2px;overflow:hidden}
+.hero h1{font-size:clamp(34px,9.5vw,64px);color:var(--espresso)}
+.hero .slogan{display:inline-block;margin:8px auto 0;background:var(--pink);color:#fff;font-weight:800;font-size:clamp(14px,3.8vw,18px);padding:5px 14px;border-radius:999px;transform:rotate(-1.5deg)}
 .hero p.sub{font-size:clamp(17px,4.2vw,20px);color:var(--ink2);max-width:30ch;margin:14px auto 64px;line-height:1.5}
 .cta-row{position:relative;display:inline-block}
 .cta{display:inline-flex;align-items:center;gap:16px;background:var(--espresso);color:#fff;text-decoration:none;border-radius:999px;padding:10px 10px 10px 30px;font-family:var(--display);font-weight:700;font-size:22px;box-shadow:0 14px 30px rgba(58,28,23,.25)}
@@ -90,13 +90,19 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .selrow2{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px}.selrow2::-webkit-scrollbar{display:none}
 .selrow2 .sel{flex:0 0 auto;height:40px;font-size:15px;padding:0 28px 0 13px;background-position:right 10px center;max-width:34%}
 .selrow2 .sel.on{border-color:var(--pink);color:var(--pink)}
-.mysz[hidden]{display:none!important}
+.mysz[hidden],.vibes[hidden]{display:none!important}
+.chip .sw{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:6px;vertical-align:-2px;border:1px solid rgba(0,0,0,.18)}
+.chip.favc.on{background:#e11d48;border-color:#e11d48}
+.photo .fav{position:absolute;left:8px;bottom:8px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:19px;line-height:38px;padding:0;cursor:pointer;z-index:2}
+.favbtn{justify-self:start;border:2px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;color:var(--ink)}
+.favbtn.on{border-color:#fda4af;background:#fff1f2;color:#be123c}
 .perks{display:flex;gap:10px 22px;flex-wrap:wrap;margin:16px 0 4px;font-weight:600;font-size:16px}
 .perks span{display:inline-flex;align-items:center;gap:8px}
 .perks svg{flex:none}
 
 /* Shop section */
 section{padding:34px 0 10px}
+#chon-giay{padding-top:6px}
 .sec-h{font-size:clamp(34px,9vw,60px);color:var(--espresso)}
 .filters{display:flex;flex-direction:column;gap:8px;margin:12px 0 10px}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
@@ -456,30 +462,21 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
   <section class="hero">
     <div class="bubbles" id="bubbles"></div>
     <div class="wrap" style="position:relative">
-      <h1 class="big">XẢ GIÀY<br>GIÁ RẺ</h1>
-      <p class="slogan">Phong cách không cần đắt tiền ✨</p>
-      <p class="sub">Lên đồ chuẩn trend, tự tin xuống phố mà ví vẫn khoẻ. Ảnh shop tự chụp, new full box, ship COD toàn quốc.</p>
-      <div class="cta-row">
-        <a class="cta" href="#chon-giay">Chọn giày ngay <b><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></b></a>
-        <div class="sticker"><small>CHỈ TỪ</small><strong id="minPrice">99.000đ</strong></div>
-      </div>
-      <div><button type="button" class="grpbtn" data-tiktok style="background:#111;border:0;font:inherit;font-weight:700;cursor:pointer">🔥 Quẹt chọn giày kiểu Tinder</button></div>
-      <div><a class="grpbtn" id="heroGroup" href="#nhom-zalo">👥 Vào nhóm Zalo xem thêm mẫu</a></div>
-      <div class="fan" id="fan"></div>
+      <h1 class="big">XẢ GIÀY GIÁ RẺ</h1>
+      <p class="slogan">Phong cách không cần đắt tiền ✨ từ <b id="minPrice">69K</b></p>
+      <a id="heroGroup" hidden></a><div class="fan" id="fan" hidden></div>
     </div>
   </section>
 
   <section id="chon-giay">
     <div class="wrap">
       <div class="inst-ban" id="installBan" hidden><img src="icon-192.png?v=3" alt=""><div><b>Cài web như app</b>Lần sau 1 chạm là vào xem giày, khỏi tìm link</div><button class="go" type="button" id="banGo">Cài</button><button class="no" type="button" id="banNo" aria-label="Ẩn">×</button></div>
-      <p class="eyebrow" id="eyebrow">Chọn giày · ship 30.000đ đồng giá</p>
-      <h2 class="big sec-h">GIÀY XẢ KHO</h2>
-      <p class="perks1">🚚 Ship COD 30K · 📦 Full box · ✅ Kiểm hàng trước khi trả</p>
+      <p class="eyebrow" id="eyebrow" hidden></p>
+      <p class="perks1">🚚 Ship 30K · 📦 Full box · ✅ Kiểm hàng rồi trả tiền</p>
       <div class="filters">
         <input class="search" id="q" type="search" placeholder="🔍 Tìm mẫu giày (vd: AF1, Samba…)" autocomplete="off" aria-label="Tìm mẫu giày">
         <div class="selrow2">
           <select class="sel" id="size" aria-label="Lọc theo size"><option value="">Size</option></select>
-          <select class="sel" id="brands" aria-label="Lọc theo hãng"><option value="">Hãng</option></select>
           <select class="sel" id="priceF" aria-label="Lọc theo giá"><option value="">Giá</option><option value="0-100000">Dưới 100K</option><option value="100000-130000">100K – 120K</option><option value="130000-999999999">Từ 130K</option></select>
           <select class="sel" id="sort" aria-label="Sắp xếp">
             <option value="new">Mới nhất</option>
@@ -491,7 +488,9 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
           </select>
           <select class="sel" id="type" aria-label="Lọc theo kiểu giày" hidden><option value=""></option><option>Thể thao</option><option>Cao cổ</option><option>Sục · Dép</option><option>Mũ</option></select>
         </div>
-        <div class="vibes" id="vibes" aria-label="Chọn phong cách"></div>
+        <div class="chips" id="brands" aria-label="Lọc theo hãng"></div>
+        <div class="chips" id="colors" aria-label="Lọc theo màu"></div>
+        <div class="vibes" id="vibes" hidden></div>
         <div class="mysz" id="mysz" hidden></div>
         <div class="selrow"><span class="count" id="count"></span><button class="reset" id="reset" hidden>Xoá lọc</button><button class="reset" type="button" data-sizechart style="margin-left:auto">📏 Bảng size</button></div>
       </div>
@@ -571,7 +570,7 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
   </div>
 </div>
 
-<div class="ttw" id="ttw" role="dialog" aria-label="Quẹt giày"><div class="top"><button type="button" class="x" data-ttclose aria-label="Đóng">×</button><span>Quẹt chọn giày</span><button type="button" class="lk" data-likes>❤️ Đã thích <b data-lkn>0</b></button></div><div class="tdk" id="tdk"></div><div class="hint" id="tthint">👉 Quẹt phải: thích · 👈 Quẹt trái: bỏ qua</div><div class="tdb"><button type="button" class="sm" data-tdundo aria-label="Quay lại đôi trước">↺</button><button type="button" class="bg no" data-tdno aria-label="Bỏ qua">✕</button><button type="button" class="bg yes" data-tdyes aria-label="Thích">❤</button><button type="button" class="sm" data-tdinfo aria-label="Xem chi tiết, chọn size">🔍</button></div></div>
+<div class="ttw" id="ttw" role="dialog" aria-label="Quẹt giày"><div class="top"><button type="button" class="x" data-ttclose aria-label="Đóng">×</button><span>Quẹt chọn giày</span><button type="button" class="lk" data-likes>❤️ Yêu thích <b data-lkn>0</b></button></div><div class="tdk" id="tdk"></div><div class="hint" id="tthint">👉 Quẹt phải: thích · 👈 Quẹt trái: bỏ qua</div><div class="tdb"><button type="button" class="sm" data-tdundo aria-label="Quay lại đôi trước">↺</button><button type="button" class="bg no" data-tdno aria-label="Bỏ qua">✕</button><button type="button" class="bg yes" data-tdyes aria-label="Thích">❤</button><button type="button" class="sm" data-tdinfo aria-label="Xem chi tiết, chọn size">🔍</button></div></div>
 <div class="ov" id="ov"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div>
 <div class="toast" id="toast" role="status"></div>
@@ -799,7 +798,7 @@ if (S.contact.zaloGroup){ $('#grpLink').href = S.contact.zaloGroup; } else { $('
 $('#socials').innerHTML = soc;
 
 /* ---------- filters ---------- */
-const st = { brand:'', size:String(store.get('mySize','') || ''), sort:'new', q:'', type:'', price:'', vibe:'' };   // size khách chọn được nhớ cho lần sau
+const st = { brand:'', size:String(store.get('mySize','') || ''), sort:'new', q:'', type:'', price:'', vibe:'', color:'' };   // size khách chọn được nhớ cho lần sau
 // Mũ: tên bắt đầu bằng "Mũ" hoặc hãng = "Mũ"; size "Freesize"; cọc 10K/cái
 const laMu = p => /^mũ(\s|$)/i.test(String(p.name||'').trim()) || /^mũ$/i.test(String(p.brand||'').trim());
 const szv = v => /^\d+(\.5)?$/.test(String(v)) ? +v : String(v);
@@ -877,7 +876,7 @@ function applyCatalog(list){
   brands = [...new Set(P.map(p => p.brand))];
   if (st.brand && !brands.includes(st.brand)) st.brand = '';
   const giayP = P.filter(p => !laMu(p)), minP = giayP.length ? Math.min(...giayP.map(p=>p.price)) : 0;
-  $('#minPrice').textContent = vnd(minP);
+  $('#minPrice').textContent = Math.round(minP / 1000) + 'K';
   $('#eyebrow').textContent = `Chọn giày · từ ${vnd(minP)} / đôi`;
   const withImg = P.filter(p => p.img && !laMu(p));   // ảnh đầu trang chỉ lấy giày, không lấy mũ
   // 3 ảnh đầu trang = 3 mẫu BÁN CHẠY NHẤT (cột "Đã bán (30 ngày)" trong Kho giày, Apps Script tự cập nhật mỗi giờ).
@@ -895,9 +894,40 @@ function applyCatalog(list){
 }
 function renderBrands(){
   const all = [['','Tất cả',P.length], ...brands.map(b => [b,b,P.filter(p=>p.brand===b).length])];
-  $('#brands').innerHTML = all.map(([v,l,c]) => `<option value="${esc(v)}" ${st.brand===v?'selected':''}>${v ? esc(l) + ' (' + c + ')' : 'Hãng'}</option>`).join('');
+  const F = favSet(); all.splice(1, 0, ['__fav', '❤️ Yêu thích', P.filter(p => F.has(p.id)).length]);
+  $('#brands').innerHTML = all.map(([v,l,c]) => `<button type="button" class="chip ${v==='__fav'?'favc ':''}${st.brand===v?'on':''}" data-b="${esc(v)}" aria-pressed="${st.brand===v}">${esc(l)}<small>${c}</small></button>`).join('');
+  drawColors();
 }
-$('#brands').onchange = e => { st.brand = e.target.value; render(); };
+$('#brands').onclick = e => { const b = e.target.closest('[data-b]'); if (!b) return; st.brand = b.dataset.b; renderBrands(); render(); };
+/* ---------- ❤️ yêu thích (dùng chung với quẹt Tinder) + 🎨 màu đọc từ tên mẫu (giống web CTV) ---------- */
+function favSet(){ return new Set(store.get('thich_v1', [])); }
+function toggleFav(id){
+  const f = favSet(), on = !f.has(id); on ? f.add(id) : f.delete(id);
+  store.set('thich_v1', on ? [id, ...[...f].filter(x => x !== id)] : [...f]);
+  toast(on ? '❤️ Đã lưu vào Yêu thích' : 'Đã bỏ khỏi Yêu thích');
+  document.querySelectorAll('[data-lkn]').forEach(x => x.textContent = f.size);
+  renderBrands(); render(); return on;
+}
+const COLORS = [
+  ['trang','Trắng','#ffffff',['trắng','white']], ['den','Đen','#111111',['đen','black']], ['hong','Hồng','#f9a8d4',['hồng','pink']],
+  ['be','Be / Kem','#e8d5b5',['be','kem','beige','cream']], ['xam','Xám / Ghi','#9ca3af',['xám','ghi','grey','gray']],
+  ['nau','Nâu','#92400e',['nâu','brown','mocha']], ['xanh','Xanh','#2563eb',['xanh','navy','blue','green','mint']],
+  ['do','Đỏ','#dc2626',['đỏ','red']], ['vang','Vàng','#facc15',['vàng','yellow','gold']], ['tim','Tím','#8b5cf6',['tím','purple']],
+  ['cam','Cam','#f97316',['cam','orange']], ['bac','Bạc','linear-gradient(135deg,#e5e7eb,#9ca3af)',['bạc','silver']]
+];
+function colorsOf(p){
+  if (p._c) return p._c;
+  const w = String(p.name || '').toLowerCase().normalize('NFC').split(/[^\p{L}\p{N}]+/u);
+  return (p._c = COLORS.filter(c => c[3].some(k => w.includes(k))).map(c => c[0]));
+}
+const hopHang = p => !st.brand || (st.brand === '__fav' ? favSet().has(p.id) : p.brand === st.brand);
+function drawColors(){
+  const base = P.filter(p => !laMu(p) && hopHang(p));
+  const L = COLORS.map(c => [c, base.filter(p => colorsOf(p).includes(c[0])).length]).filter(x => x[1]);
+  if (st.color && !L.some(x => x[0][0] === st.color)) st.color = '';
+  $('#colors').innerHTML = L.length ? `<button type="button" class="chip ${!st.color?'on':''}" data-c="">🎨 Mọi màu</button>` + L.map(([c,n]) => `<button type="button" class="chip ${st.color===c[0]?'on':''}" data-c="${c[0]}"><i class="sw" style="background:${c[2]}"></i>${c[1]}<small>${n}</small></button>`).join('') : '';
+}
+$('#colors').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; st.color = st.color === b.dataset.c ? '' : b.dataset.c; drawColors(); render(); };
 $('#size').onchange = e => { chonSize(e.target.value); render(); };
 /* ---------- size của bạn: bấm 1 lần, web nhớ, chỉ hiện mẫu còn size đó ---------- */
 var szList = [];
@@ -916,13 +946,13 @@ $('#sort').onchange = e => { st.sort = e.target.value; render(); };
 $('#type').onchange = e => { st.type = e.target.value; render(); };
 $('#priceF').onchange = e => { st.price = e.target.value; render(); };
 $('#q').oninput = e => { st.q = e.target.value.trim(); render(); };
-$('#reset').onclick = () => { Object.assign(st,{brand:'',size:'',q:'',type:'',price:'',vibe:''}); renderVibes(); store.set('mySize',''); renderMySize(); $('#size').value=''; $('#q').value=''; $('#type').value=''; $('#priceF').value=''; renderBrands(); render(); };
+$('#reset').onclick = () => { Object.assign(st,{brand:'',size:'',q:'',type:'',price:'',vibe:'',color:''}); renderVibes(); store.set('mySize',''); renderMySize(); $('#size').value=''; $('#q').value=''; $('#type').value=''; $('#priceF').value=''; renderBrands(); render(); };
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d');
 function list(){
   const by = { new:(a,b)=>(!a.img - !b.img)||((b.tag==='Hàng mới về')-(a.tag==='Hàng mới về'))||(b.added||'').localeCompare(a.added||''), asc:(a,b)=>a.price-b.price, hot:(a,b)=>((b.tag==='Hot')-(a.tag==='Hot'))||(b.added||'').localeCompare(a.added||''), desc:(a,b)=>b.price-a.price,
     name:(a,b)=>a.name.localeCompare(b.name,'vi'), brand:(a,b)=>a.brand.localeCompare(b.brand,'vi')||a.price-b.price }[st.sort];
   const [pa, pb] = st.price ? st.price.split('-').map(Number) : [0, Infinity];
-  const L = P.filter(p => hopVibe(p) && (!st.brand || p.brand===st.brand) && (!st.size || laMu(p) || p.sizes.includes(+st.size)) && (!st.type || kieu(p)===st.type) && p.price >= pa && p.price < pb && (!st.q || norm(p.name+' '+p.brand).includes(norm(st.q)))).sort(by);
+  const L = P.filter(p => hopVibe(p) && hopHang(p) && (!st.color || colorsOf(p).includes(st.color)) && (!st.size || laMu(p) || p.sizes.includes(+st.size)) && (!st.type || kieu(p)===st.type) && p.price >= pa && p.price < pb && (!st.q || norm(p.name+' '+p.brand).includes(norm(st.q)))).sort(by);
   const mu = L.filter(laMu), giay = L.filter(p => !laMu(p));
   return [...mu.slice(0, 4), ...giay, ...mu.slice(4)];   // 4 mũ đầu hiện trước giày cho khách biết shop có mũ, mũ còn lại xếp cuối
 }
@@ -955,17 +985,17 @@ const imgFor = (p, sz) => (laMa(p) && sz && p.imgs[p.sizes.indexOf(sz) + 1]) || 
 const szWord = p => laMa(p) ? 'mã' : 'size';
 const imgOr = (p, src) => (src = src || p.img) ? `<img src="${esc(src)}" alt="${esc(p.name)}" loading="lazy">` : `<div class="noimg">Ảnh đang cập nhật<br>nhắn shop xem ảnh thật</div>`;
 function render(){
-  const L = list();
+  const L = list(), FV = favSet();
   $('#count').textContent = `${L.length} mẫu${st.size ? ' còn size ' + st.size : ''}`;
-  renderRecent(); renderDTT(); [['#size',st.size],['#brands',st.brand],['#priceF',st.price]].forEach(([k,v]) => $(k).classList.toggle('on', !!v));
-  $('#reset').hidden = !(st.brand||st.size||st.q||st.type||st.price||st.vibe);
+  renderRecent(); renderDTT(); [['#size',st.size],['#priceF',st.price]].forEach(([k,v]) => $(k).classList.toggle('on', !!v));
+  $('#reset').hidden = !(st.brand||st.size||st.q||st.type||st.price||st.vibe||st.color);
   $('#grid').innerHTML = L.length ? L.map(p => {
     const sz = pick[p.id], l = sz && lineOf(p.id, sz), inCart = cart.some(i=>i.id===p.id);
     return `<article class="card ${inCart?'inCart':''}" style="background:${tint(p.brand)}" data-id="${esc(p.id)}">
       <div class="top"><span class="brand">${esc(p.brand)}</span>${p.tag?`<span class="tag" data-t="${esc(p.tag)}">${esc(tagTxt(p.tag))}</span>`:''}</div>
       <h3>${esc(p.name)}</h3>
       <span class="price">${vnd(p.price)}</span>
-      <div class="photo" data-zoom role="button" aria-label="Xem ảnh chi tiết ${esc(p.name)}">${imgOr(p, imgFor(p, sz))}${p.imgs.length>1?`<span class="nphoto"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-8 7"/></svg>${p.imgs.length} ảnh</span>`:''}</div>
+      <div class="photo" data-zoom role="button" aria-label="Xem ảnh chi tiết ${esc(p.name)}">${imgOr(p, imgFor(p, sz))}${p.imgs.length>1?`<span class="nphoto"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-8 7"/></svg>${p.imgs.length} ảnh</span>`:''}<button type="button" class="fav" data-fav="${esc(p.id)}" aria-label="Yêu thích">${FV.has(p.id)?'❤️':'🤍'}</button></div>
       <div class="sz-lbl" data-lbl>${laMa(p) ? (sz ? 'Mã đã chọn: '+sz : 'Chọn mã mũ (xem ảnh ghép)') : sz ? 'Size đã chọn: '+sz : 'Chọn size'}</div>
       <div class="sizes">${p.sizes.map(s=>`<button class="sz ${s===sz?'on':''}" data-sz="${s}" aria-pressed="${s===sz}">${s}</button>`).join('')}</div>
       <div class="acts">${l ? `<div class="stepper"><button data-d="-1" aria-label="Bớt">−</button><span>${l.qty}<small>${szWord(p)} ${sz}</small></span><button class="plus" data-d="1" aria-label="Thêm">+</button></div>`
@@ -973,6 +1003,7 @@ function render(){
     </article>`; }).join('') : `<div class="empty">Không có mẫu phù hợp.<br>Bỏ bớt bộ lọc hoặc nhắn shop hỏi mẫu nhé.</div>`;
 }
 $('#grid').addEventListener('click', e => {
+  const hv = e.target.closest('[data-fav]'); if (hv){ toggleFav(hv.dataset.fav); return; }
   const card = e.target.closest('.card'); if (!card) return;
   const p = byId(card.dataset.id);
   const szb = e.target.closest('[data-sz]');
@@ -1045,7 +1076,7 @@ const tagTxt = t => t==='Hot' ? '🔥 Bán chạy' : t;   // nhãn Hot (Apps Scr
 const CAMKET = `<div class="camket">✅<span>Được <b>kiểm tra hàng trước</b> rồi mới trả tiền còn lại cho shipper</span></div>`;
 const moiNgay = gia => (Math.round(gia / 30 / 100) * 100).toLocaleString('vi-VN') + 'đ';
 function renderDTT(){
-  const el = $('#dtt'), loc = st.brand || st.q || st.type || st.price || st.vibe;
+  const el = $('#dtt'), loc = st.brand || st.q || st.type || st.price || st.vibe || st.color;
   const de = (VIBES.find(v => v[0] === 'toigian') || [])[3] || (() => false);
   const ok = p => p.img && !laMu(p) && !/^giày lẻ/i.test(p.name) && (!st.size || p.sizes.includes(+st.size));
   const moiVe = P.filter(p => ok(p) && /mới về/i.test(p.tag||''));   // còn hàng mới về → chỉ đẩy hàng mới về; hết nhãn thì tự chuyển sang "đáng tiền nhất"
@@ -1089,6 +1120,7 @@ function openProduct(p){
       ${laMu(p) ? '' : `<button type="button" class="reset" data-sizechart style="justify-self:start;padding:0">📏 Không biết size? Xem size giày đang đi hoặc bảng size</button>`}
       <div class="sz-lbl" id="pzl">${laMa(p) ? (pick[p.id] ? 'Mã đã chọn: '+pick[p.id] : 'Chọn mã mũ, bấm mã nào hiện ảnh mã đó') : pick[p.id] ? 'Size đã chọn: '+pick[p.id] : 'Chọn size'}</div>
       <div class="sizes" id="psz">${p.sizes.map(s=>`<button class="sz ${s===pick[p.id]?'on':''}" data-sz="${s}">${s}</button>`).join('')}</div>
+      <button type="button" class="favbtn ${favSet().has(p.id)?'on':''}" id="pFav">${favSet().has(p.id)?'❤️ Đã lưu yêu thích':'🤍 Lưu vào Yêu thích'}</button>
       ${p.form?`<div class="formnote">📏 ${esc(p.form)}</div>`:''}
       ${CAMKET}
       <div class="btns" style="margin-top:0"><button class="btn" id="pbuy" style="background:var(--espresso)">⚡ Mua ngay</button><button class="btn" id="padd">Thêm vào giỏ</button></div>
@@ -1096,6 +1128,7 @@ function openProduct(p){
     </div>` + (L => L.length ? `<div class="ttu"><h4>👀 Mẫu tương tự${pick[p.id]&&!laMu(p)?` có size ${pick[p.id]}`:''}</h4><div class="mkrow">${L.map(q=>`<button type="button" class="mk" data-tt="${esc(q.id)}">
       <img src="${esc(q.img)}" alt="${esc(q.name)}" loading="lazy"><small>${esc(q.name)}</small><b>${vnd(q.price)}</b></button>`).join('')}</div></div>` : '')(tuongTu(p)), 'product');
   sheet.querySelectorAll('[data-tt]').forEach(b => b.onclick = () => openProduct(byId(b.dataset.tt)));
+  $('#pFav').onclick = e => { const on = toggleFav(p.id), b = e.currentTarget; b.classList.toggle('on', on); b.textContent = on ? '❤️ Đã lưu yêu thích' : '🤍 Lưu vào Yêu thích'; };
   const sl = $('#slides');
   if (sl && imgs.length>1){
     const step = () => sl.clientWidth + 10;
@@ -1163,7 +1196,7 @@ function tdSwipe(dir){
   c.classList.remove('ret'); c.classList.add('fly'); c.style.transform = `translate(${dir*150}vw,40px) rotate(${dir*30}deg)`;
   c.querySelector(dir > 0 ? '.stp.y' : '.stp.n').style.opacity = 1;
   const daThich = likes().includes(p.id);
-  if (dir > 0 && !daThich){ setLikes([p.id, ...likes()]); toast('❤️ Đã lưu – chọn size ở mục Đã thích'); }
+  if (dir > 0 && !daThich){ setLikes([p.id, ...likes()]); toast('❤️ Đã lưu vào Yêu thích'); }
   tdHist.push({ i: tdI, added: dir > 0 && !daThich });
   tdI++; setTimeout(tdRender, 280);
 }
@@ -1175,12 +1208,12 @@ function openTikTok(){
 }
 function closeTikTok(back){
   if (!$('#ttw').classList.contains('show')) return;
-  $('#ttw').classList.remove('show'); document.body.style.overflow = ''; render();
+  $('#ttw').classList.remove('show'); document.body.style.overflow = ''; renderBrands(); render();
   if (back !== false) try { if (history.state && history.state.tt) history.back(); } catch (e) {}
 }
 function openLikes(){
   const L = likes().map(byId), y = sheet.classList.contains('show') && sheetView==='likes' ? sheet.scrollTop : 0;
-  openSheet(head('❤️ Đôi bạn đã thích') + (L.length ? `<p style="margin:0 0 4px;color:var(--ink2)">Chọn size rồi bấm Thêm giỏ. Lấy thêm đôi vẫn chỉ ${vnd(S.shipFee)} ship.</p>` + L.map(p => `<div class="lkit" data-lk="${esc(p.id)}">
+  openSheet(head('❤️ Mẫu yêu thích') + (L.length ? `<p style="margin:0 0 4px;color:var(--ink2)">Chọn size rồi bấm Thêm giỏ. Lấy thêm đôi vẫn chỉ ${vnd(S.shipFee)} ship.</p>` + L.map(p => `<div class="lkit" data-lk="${esc(p.id)}">
       <img src="${esc(imgFor(p, pick[p.id]))}" alt="" loading="lazy"><div><b>${esc(p.name)}</b><span class="pr">${vnd(p.price)}</span>
       <div class="szs">${p.sizes.map(z => `<button type="button" class="${z===pick[p.id]?'on':''}" data-lkz="${z}">${z}</button>`).join('')}</div>
       <button type="button" class="ad" data-lkadd>${lineOf(p.id, pick[p.id]) ? '✓ Đã thêm · thêm nữa' : '+ Thêm giỏ'}</button></div>
