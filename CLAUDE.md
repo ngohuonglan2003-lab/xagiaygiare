@@ -8,6 +8,7 @@ Chủ shop không rành kỹ thuật: luôn trả lời **tiếng Việt**, ng�
   xoay đúng chiều, xoá EXIF/GPS; PNG/HEIC/WebP đổi sang .jpg). Báo lại chủ shop dung lượng trước → sau.
   Ảnh chụp màn hình gửi để hỏi/báo lỗi thì không cần nén, không commit.
   Chỉ nén file .jpg (`shop-giay/img/*.jpg`), KHÔNG chạy lên cả thư mục có ảnh PNG như mã QR `zalo-nhom-qr.png` (script đổi PNG sang JPG sẽ làm hỏng QR).
+- Khách chủ yếu là **nam** (giày nam nhiều hơn nữ): chữ quảng cáo/mô tả viết hợp cho nam hoặc trung tính, tránh "xinh", "váy"…
 - Liên hệ shop trên web CTV: chỉ nút **Zalo Nhân** / **Zalo Lan**, không hiện số điện thoại, không nút gọi.
 
 ## Cấu trúc

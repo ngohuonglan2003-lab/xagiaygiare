@@ -554,20 +554,20 @@ const laMu = p => /^mũ(\s|$)/i.test(String(p.name||'').trim()) || /^mũ$/i.test
 const szv = v => /^\d+(\.5)?$/.test(String(v)) ? +v : String(v);
 /* ---------- khơi gợi phong cách: mỗi mẫu 1 câu "mang lên trông thế nào" + lọc theo phong cách ---------- */
 const VIBE_TXT = [
-  [/^mũ/i, 'Chốt hạ cả set đồ – che nắng mà vẫn chất, chụp ảnh lên hình xinh hơn hẳn'],
-  [/af1.*trắng full/i, 'Đôi quốc dân – phối quần gì cũng đẹp, mang lên là gọn gàng, sáng sủa, ai nhìn cũng thấy "có gu"'],
-  [/sục|mule|crocs|slip-on|playball/i, 'Xỏ vào là đi – thoải mái cả ngày mà vẫn có gu, đi cà phê, đi chơi đều xinh'],
-  [/chunky|đế độn|yeezy|disrupt/i, 'Đế cao hack dáng – mặc váy hay quần ống rộng đều tôn chân dài, trông cao ráo hẳn'],
+  [/^mũ/i, 'Chốt hạ cả set đồ – che nắng mà vẫn chất, lên ảnh ngầu hơn hẳn'],
+  [/af1.*trắng full/i, 'Đôi quốc dân – phối quần gì cũng đẹp, mang lên là gọn gàng, sáng sủa, ai nhìn cũng thấy anh em "có gu"'],
+  [/sục|mule|crocs|slip-on|playball/i, 'Xỏ vào là đi – thoải mái cả ngày mà vẫn có gu, đi cà phê, đá banh xong đi chơi đều chất'],
+  [/chunky|đế độn|yeezy|disrupt/i, 'Đế cao hack dáng – thêm vài phân chiều cao, mặc jean hay jogger đều trông cao ráo, phong độ'],
   [/dunk|jordan|amiri|paint|paisley|stussy|lv|fear of god|vệt|hoa cúc/i, 'Phối màu nổi bật – kiểu đôi khiến người khác phải nhìn xuống chân bạn, chất streetwear cực ngầu'],
   [/samba|campus|onitsuka|palermo|rivalry|hoops|superstar|champion|style 36|old skool|era|authentic|1970s|converse|breaknet/i, 'Chất vintage đang hot – mặc đơn giản vẫn lên ảnh cực tây, đúng kiểu "biết ăn mặc"'],
-  [/stan smith|veja|ace|screener|rhyton|b27|trainer|new balance|blazer|af1|sneaker/i, 'Tối giản mà sang – đi học, đi làm hay hẹn hò đều lịch sự, nhìn là thấy người chỉn chu'],
+  [/stan smith|veja|ace|screener|rhyton|b27|trainer|new balance|blazer|af1|sneaker/i, 'Tối giản mà sang – đi học, đi làm hay đi date đều lịch sự, nhìn là thấy người chỉn chu'],
 ];
 const vibeTxt = p => { if (/^giày lẻ/i.test(p.name)) return ''; const v = VIBE_TXT.find(([r]) => r.test(p.name)); return v ? v[1] : 'Thêm một đôi chất – thêm một lý do để tự tin ra đường'; };
 const VIBES = [
-  ['toigian', '🤍 Tối giản sang', 'Đi học, đi làm, hẹn hò – nhìn chỉn chu, có gu', p => /trắng full|stan smith|veja|ace|screener|rhyton|b27|trainer|new balance|blazer|undefeated|kem swoosh navy|kem đế|utility|authentic trắng|superstar trắng sọc (bạc|đen)|af1 vải bố|af1 kem|sneaker da/i.test(p.name)],
-  ['catinh', '😎 Cá tính, nổi bật', 'Phối màu chất, ai nhìn cũng phải để ý', p => /dunk|jordan (1|4)|amiri|paint|paisley|stussy|lv|fear of god|vệt|hoa cúc|hologram|đỏ|gold|vàng/i.test(p.name) && !/sục|mule/i.test(p.name)],
+  ['toigian', '🤍 Tối giản sang', 'Đi học, đi làm, đi date – nhìn chỉn chu, có gu', p => /trắng full|stan smith|veja|ace|screener|rhyton|b27|trainer|new balance|blazer|undefeated|kem swoosh navy|kem đế|utility|authentic trắng|superstar trắng sọc (bạc|đen)|af1 vải bố|af1 kem|sneaker da/i.test(p.name)],
+  ['catinh', '😎 Cá tính, nổi bật', 'Phối màu chất, streetwear cực ngầu, ai nhìn cũng phải để ý', p => /dunk|jordan (1|4)|amiri|paint|paisley|stussy|lv|fear of god|vệt|hoa cúc|hologram|đỏ|gold|vàng/i.test(p.name) && !/sục|mule/i.test(p.name)],
   ['vintage', '📸 Vintage lên ảnh', 'Đang hot trên mạng, chụp ảnh cực tây', p => /samba|campus|onitsuka|palermo|rivalry|hoops|superstar|champion|style 36|old skool|era|1970s|breaknet|550|327|crt300/i.test(p.name) && !/sục/i.test(p.name)],
-  ['hackdang', '🦵 Hack dáng, tôn chân', 'Đế cao, mặc váy hay quần ống rộng đều đẹp', p => /chunky|đế độn|yeezy|disrupt|1970s cao|amiri|550/i.test(p.name)],
+  ['hackdang', '📏 Hack chiều cao', 'Đế cao thêm vài phân, mặc jean hay jogger đều phong độ', p => /chunky|đế độn|yeezy|disrupt|1970s cao|amiri|550/i.test(p.name)],
   ['thoaimai', '🩴 Thoải mái đi chơi', 'Xỏ vào là đi, nhẹ chân cả ngày', p => /sục|mule|crocs|slip-on|playball/i.test(p.name)],
 ];
 const hopVibe = p => { const v = VIBES.find(x => x[0] === st.vibe); return !v || laMu(p) || v[3](p); };
