@@ -370,6 +370,41 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
 .dtt .it b{font-size:14px;color:var(--pink)}
 .dtt .it em{font-style:normal;font-size:11.5px;font-weight:700;color:#15803d}
 .dtt .it i{position:absolute;top:10px;left:10px;font-style:normal;background:#facc15;color:#3b1d17;font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px}
+.ttbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 12px;border:0;border-radius:18px;padding:14px;background:linear-gradient(90deg,#111,#3a1c17);color:#fff;font:inherit;font-weight:800;font-size:17px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.ttbtn small{font-weight:600;opacity:.75;font-size:13px}
+.ttw{position:fixed;inset:0;z-index:66;background:#000;color:#fff;display:none}
+.ttw.show{display:block}
+.ttv{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}.ttv::-webkit-scrollbar{display:none}
+.ts{position:relative;height:100vh;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#111}
+.ts .tg{position:absolute;left:0;right:0;top:calc(62px + env(safe-area-inset-top,0px));bottom:calc(300px + env(safe-area-inset-bottom,0px));display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.ts .tg::-webkit-scrollbar{display:none}
+.ts .tg img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:start}
+.ts .shade{display:none}
+.ts .info{position:absolute;left:14px;right:78px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:7px}
+.ts .info .tg2{display:flex;gap:6px;flex-wrap:wrap}
+.ts .info .tg2 span{background:var(--pink);font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px}
+.ts .info .tg2 span.br{background:rgba(255,255,255,.18)}
+.ts .info h3{margin:0;font-family:var(--display);font-size:24px;line-height:1.1;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.ts .info .pr{font-family:var(--display);font-weight:800;font-size:26px;color:#ffd23f;line-height:1}
+.ts .info .vb{margin:0;font-size:13.5px;line-height:1.35;opacity:.92;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ts .info .szs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}.ts .info .szs::-webkit-scrollbar{display:none}
+.ts .info .szs button{flex:none;min-width:42px;height:38px;border-radius:11px;border:1.5px solid rgba(255,255,255,.55);background:rgba(0,0,0,.35);color:#fff;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.ts .info .szs button.on{background:#fff;color:#111;border-color:#fff}
+.ts .info .lb{font-size:13px;font-weight:700;opacity:.9}.ts .info .lb.warn{color:#ffd23f;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.ts .info .bt{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin-top:2px}
+.ts .info .bt button{height:48px;border:0;border-radius:14px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.ts .info .bt .a{background:rgba(255,255,255,.2);color:#fff;border:1.5px solid rgba(255,255,255,.5)}
+.ts .info .bt .b{background:var(--pink);color:#fff}
+.ts .rail{position:absolute;right:10px;bottom:calc(160px + env(safe-area-inset-bottom,0px));display:grid;gap:16px;justify-items:center}
+.ts .rail button,.ts .rail a{display:grid;justify-items:center;gap:2px;border:0;background:none;color:#fff;font:inherit;font-size:11.5px;font-weight:700;text-decoration:none;cursor:pointer;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.ts .rail i{font-style:normal;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:rgba(0,0,0,.4);font-size:24px;position:relative}
+.ts .rail i b{position:absolute;top:-2px;right:-2px;background:var(--pink);font-size:11px;min-width:20px;height:20px;border-radius:999px;display:grid;place-items:center;padding:0 5px}
+.ts .cnt{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;background:rgba(0,0,0,.45);font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px}
+.ttw .top{position:absolute;z-index:2;top:calc(10px + env(safe-area-inset-top,0px));left:10px;display:flex;align-items:center;gap:8px;pointer-events:none}
+.ttw .top button{pointer-events:auto;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:24px;cursor:pointer}
+.ttw .top span{font-weight:800;font-size:16px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.ttw .hint{position:absolute;z-index:2;left:50%;top:calc(66px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:rgba(0,0,0,.6);padding:10px 16px;border-radius:999px;font-weight:800;font-size:14px;pointer-events:none;animation:up 1.4s ease-in-out infinite;white-space:nowrap}
+@keyframes up{50%{transform:translate(-50%,-10px)}}
 .camket{display:flex;gap:8px;margin:0 0 12px;align-items:flex-start;background:#ecfdf5;border:1.5px solid #86efac;color:#14532d;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.4;font-weight:600}
 .camket b{font-weight:800}
 .formnote{background:#fef9c3;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:700;color:#713f12}
@@ -412,6 +447,7 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
         <a class="cta" href="#chon-giay">Chọn giày ngay <b><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></b></a>
         <div class="sticker"><small>CHỈ TỪ</small><strong id="minPrice">99.000đ</strong></div>
       </div>
+      <div><button type="button" class="grpbtn" data-tiktok style="background:#111;border:0;font:inherit;font-weight:700;cursor:pointer">📱 Lướt giày kiểu TikTok</button></div>
       <div><a class="grpbtn" id="heroGroup" href="#nhom-zalo">👥 Vào nhóm Zalo xem thêm mẫu</a></div>
       <div class="fan" id="fan"></div>
     </div>
@@ -448,6 +484,7 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
         </div>
         <div class="selrow"><span class="count" id="count"></span><button class="reset" id="reset" hidden>Xoá lọc</button><button class="reset" type="button" data-sizechart style="margin-left:auto">📏 Bảng size</button></div>
       </div>
+      <button type="button" class="ttbtn" data-tiktok>📱 Lướt giày kiểu TikTok</button>
       <div class="dtt" id="dtt" hidden></div>
       <div class="recent" id="recent" hidden></div>
       <div class="grid" id="grid"></div>
@@ -523,6 +560,7 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
   </div>
 </div>
 
+<div class="ttw" id="ttw" role="dialog" aria-label="Lướt giày"><div class="top"><button type="button" data-ttclose aria-label="Đóng">×</button><span>Lướt giày</span></div><div class="ttv" id="ttv"></div><div class="hint" id="tthint">↑ Vuốt lên xem đôi tiếp</div></div>
 <div class="ov" id="ov"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div>
 <div class="toast" id="toast" role="status"></div>
@@ -810,11 +848,14 @@ const moiNgay = gia => (Math.round(gia / 30 / 100) * 100).toLocaleString('vi-VN'
 function renderDTT(){
   const el = $('#dtt'), loc = st.brand || st.q || st.type || st.price || st.vibe;
   const de = (VIBES.find(v => v[0] === 'toigian') || [])[3] || (() => false);
-  const L = loc ? [] : P.filter(p => p.img && !laMu(p) && !/^giày lẻ/i.test(p.name) && (!st.size || p.sizes.includes(+st.size))).map(p => [p,
+  const ok = p => p.img && !laMu(p) && !/^giày lẻ/i.test(p.name) && (!st.size || p.sizes.includes(+st.size));
+  const moiVe = P.filter(p => ok(p) && /mới về/i.test(p.tag||''));   // còn hàng mới về → chỉ đẩy hàng mới về; hết nhãn thì tự chuyển sang "đáng tiền nhất"
+  const coMoi = moiVe.length >= 3;
+  const L = loc ? [] : (coMoi ? moiVe : P.filter(ok)).map(p => [p,
     (p.sold||0)*3 + (p.tag==='Hot'?6:0) + (de(p)?2:0) + (p.price<=130000?2:0) + (p.sizes.length>=5?2:0) + (/sắp hết/i.test(p.tag||'')?-3:0)])
-    .sort((a,b) => b[1]-a[1]).slice(0, 8).map(x => x[0]);
+    .sort((a,b) => b[1]-a[1]).slice(0, coMoi ? 12 : 8).map(x => x[0]);
   el.hidden = L.length < 3;
-  el.innerHTML = L.length < 3 ? '' : `<h4>💎 Đôi đáng tiền nhất</h4><p>Bán chạy · đủ size · phối được nhiều đồ · tính ra mỗi ngày chỉ vài nghìn</p><div class="mkrow">${L.map((p,k) => `<button type="button" class="it" data-dtt="${esc(p.id)}">${k<3?`<i>TOP ${k+1}</i>`:''}<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy"><small>${esc(p.name)}</small><b>${vnd(p.price)}</b><em>≈ ${moiNgay(p.price)}/ngày trong 1 tháng</em></button>`).join('')}</div>`;
+  el.innerHTML = L.length < 3 ? '' : (coMoi ? `<h4>🆕 Hàng mới về – đáng tiền nhất</h4><p>Lô mới vừa về, đủ size, đẹp nhất shop · tính ra mỗi ngày chỉ vài nghìn</p>` : `<h4>💎 Đôi đáng tiền nhất</h4><p>Bán chạy · đủ size · phối được nhiều đồ · tính ra mỗi ngày chỉ vài nghìn</p>`) + `<div class="mkrow">${L.map((p,k) => `<button type="button" class="it" data-dtt="${esc(p.id)}">${k<3?`<i>TOP ${k+1}</i>`:''}<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy"><small>${esc(p.name)}</small><b>${vnd(p.price)}</b><em>≈ ${moiNgay(p.price)}/ngày trong 1 tháng</em></button>`).join('')}</div>`;
 }
 $('#dtt').onclick = e => { const b = e.target.closest('[data-dtt]'); if (b) openProduct(byId(b.dataset.dtt)); };
 function renderRecent(){
@@ -873,6 +914,62 @@ function openProduct(p){
 }
 
 /* Mua ngay: cho đôi đang chọn vào giỏ (nếu chưa có) rồi mở thẳng bước điền thông tin nhận hàng */
+/* ---------- chế độ lướt giày kiểu TikTok: hàng mới về lên trước ---------- */
+function ttList(){
+  const ok = P.filter(p => p.img && !/^giày lẻ/i.test(p.name) && (laMu(p) || !st.size || p.sizes.includes(+st.size)));
+  const diem = p => (/mới về/i.test(p.tag||'') ? 100 : 0) + (p.tag==='Hot' ? 20 : 0) + (p.sold||0) + Math.random()*5;
+  const g = ok.filter(p => !laMu(p)).sort((a,b) => diem(b) - diem(a)), mu = ok.filter(laMu);
+  if (mu.length) g.splice(Math.min(4, g.length), 0, mu[0]);   // chèn mũ ở đôi thứ 5 để khách biết có mũ mua kèm
+  return g;
+}
+let ttL = [];
+function ttSlide(p, k){
+  const sz = pick[p.id], imgs = p.imgs.length ? p.imgs : [p.img];
+  return `<section class="ts" data-ts="${esc(p.id)}">
+    <div class="tg">${imgs.map((u,i) => `<img src="${esc(u)}" alt="${esc(p.name)}" ${k>1||i?'loading="lazy"':''}>`).join('')}</div>
+    <div class="shade"></div>
+    <span class="cnt">${k+1}/${ttL.length}${imgs.length>1?` · ${imgs.length} ảnh ↔`:''}</span>
+    <div class="rail">
+      <button type="button" data-ttcart><i>🛒<b data-ttn>${pairs()}</b></i>Giỏ</button>
+      <button type="button" data-ttinfo><i>🔍</i>Chi tiết</button>
+      ${zaloLink?`<a href="${esc(zaloLink)}" target="_blank" rel="noopener"><i>💬</i>Zalo</a>`:''}
+    </div>
+    <div class="info">
+      <div class="tg2">${p.tag?`<span>${esc(tagTxt(p.tag))}</span>`:''}<span class="br">${esc(p.brand)}</span></div>
+      <h3>${esc(p.name)}</h3>
+      <span class="pr">${vnd(p.price)}</span>
+      ${vibeTxt(p)?`<p class="vb">${esc(vibeTxt(p))}</p>`:''}
+      <span class="lb" data-ttl>${laMa(p) ? (sz ? 'Mã đã chọn: '+sz : 'Chọn mã mũ') : sz ? 'Size đã chọn: '+sz : 'Chọn size'}</span>
+      <div class="szs">${p.sizes.map(s => `<button type="button" class="${s===sz?'on':''}" data-ttsz="${s}">${s}</button>`).join('')}</div>
+      <div class="bt"><button type="button" class="a" data-ttadd>+ Thêm giỏ</button><button type="button" class="b" data-ttbuy>⚡ Mua ngay</button></div>
+    </div></section>`;
+}
+function openTikTok(){
+  ttL = ttList(); if (!ttL.length) return toast('Chưa có mẫu phù hợp');
+  $('#ttv').innerHTML = ttL.map(ttSlide).join(''); $('#ttv').scrollTop = 0;
+  $('#ttw').classList.add('show'); document.body.style.overflow = 'hidden'; $('#tthint').hidden = false;
+  try { history.pushState({tt:1}, ''); } catch (e) {}
+}
+function closeTikTok(back){
+  if (!$('#ttw').classList.contains('show')) return;
+  $('#ttw').classList.remove('show'); document.body.style.overflow = ''; render();
+  if (back !== false) try { if (history.state && history.state.tt) history.back(); } catch (e) {}
+}
+window.addEventListener('popstate', () => { if ($('#ttw').classList.contains('show')) closeTikTok(false); });
+document.addEventListener('click', e => { if (e.target.closest('[data-tiktok]')) openTikTok(); if (e.target.closest('[data-ttclose]')) closeTikTok(); });
+$('#ttv').addEventListener('scroll', () => { if ($('#ttv').scrollTop > 40) $('#tthint').hidden = true; }, {passive:true});
+$('#ttv').addEventListener('click', e => {
+  const sl = e.target.closest('.ts'); if (!sl) return;
+  const p = byId(sl.dataset.ts), lb = sl.querySelector('[data-ttl]');
+  const canh = () => { lb.textContent = laMa(p) ? 'Bạn chọn mã mũ trước nhé' : 'Bạn chọn size trước nhé'; lb.classList.remove('warn'); void lb.offsetWidth; lb.classList.add('warn'); };
+  const b = e.target.closest('[data-ttsz]');
+  if (b){ pick[p.id] = szv(b.dataset.ttsz); sl.querySelectorAll('[data-ttsz]').forEach(x => x.classList.toggle('on', x === b)); lb.classList.remove('warn'); lb.textContent = (laMa(p) ? 'Mã đã chọn: ' : 'Size đã chọn: ') + pick[p.id];
+    if (laMa(p)){ const tg = sl.querySelector('.tg'), i = p.sizes.indexOf(pick[p.id]) + 1; if (tg.children[i]) tg.scrollTo({left: tg.clientWidth * i, behavior:'smooth'}); } return; }
+  if (e.target.closest('[data-ttadd]')){ if (!pick[p.id]) return canh(); setQty(p.id, pick[p.id], 1); document.querySelectorAll('[data-ttn]').forEach(x => x.textContent = pairs()); toast(`Đã thêm vào giỏ · ${szWord(p)} ${pick[p.id]}`); return; }
+  if (e.target.closest('[data-ttbuy]')){ if (!pick[p.id]) return canh(); buyNow(p); return; }
+  if (e.target.closest('[data-ttcart]')){ openCart(); return; }
+  if (e.target.closest('[data-ttinfo]')){ openProduct(p); return; }
+});
 function buyNow(p){
   if (!lineOf(p.id, pick[p.id])) setQty(p.id, pick[p.id], 1);
   openCheckout();
