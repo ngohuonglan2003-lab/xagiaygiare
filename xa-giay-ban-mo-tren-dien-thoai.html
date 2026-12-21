@@ -956,8 +956,9 @@ function list(){
   const byVibe = (a,b) => (moiVe(b)-moiVe(a)) || (banChay(b)-banChay(a)) || (b.added||'').localeCompare(a.added||'');
   const [pa, pb] = st.price ? st.price.split('-').map(Number) : [0, Infinity];
   const L = P.filter(p => hopVibe(p) && hopHang(p) && (!st.color || colorsOf(p).includes(st.color)) && (!st.size || laMu(p) || p.sizes.includes(+st.size)) && (!st.type || kieu(p)===st.type) && p.price >= pa && p.price < pb && (!st.q || norm(p.name+' '+p.brand).includes(norm(st.q)))).sort(st.vibe && st.sort==='new' ? byVibe : by);
-  const mu = L.filter(laMu), giay = L.filter(p => !laMu(p));
-  return [...mu.slice(0, 4), ...giay, ...mu.slice(4)];   // 4 mũ đầu hiện trước giày cho khách biết shop có mũ, mũ còn lại xếp cuối
+  // Mũ không hiện ở danh sách chính (chỉ gợi ý mua kèm ở giỏ hàng). Khách tìm "mũ", chọn hãng Mũ hoặc xem Yêu thích thì mới hiện.
+  const timMu = st.brand === 'Mũ' || st.brand === '__fav' || /^mu|mu\b|non\b|cap\b/.test(norm(st.q));
+  return timMu ? L : L.filter(p => !laMu(p));   // 4 mũ đầu hiện trước giày cho khách biết shop có mũ, mũ còn lại xếp cuối
 }
 
 /* ---------- cart ---------- */
@@ -1154,7 +1155,6 @@ function ttList(){
   const ok = P.filter(p => p.img && !/^giày lẻ/i.test(p.name) && (laMu(p) || !st.size || p.sizes.includes(+st.size)));
   const diem = p => (/mới về/i.test(p.tag||'') ? 100 : 0) + (p.tag==='Hot' ? 20 : 0) + (p.sold||0) + Math.random()*5;
   const g = ok.filter(p => !laMu(p)).sort((a,b) => diem(b) - diem(a)), mu = ok.filter(laMu);
-  if (mu.length) g.splice(Math.min(4, g.length), 0, mu[0]);   // mũ ở lá thứ 5 để khách biết có mũ mua kèm
   return g;
 }
 let tdL = [], tdI = 0, tdHist = [];
