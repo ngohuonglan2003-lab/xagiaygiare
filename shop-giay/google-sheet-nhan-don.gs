@@ -133,7 +133,10 @@ function doPost(e) {
       sh.getRange(r, COT.ship).setFormula('=IF(' + L('freeShip') + ';0;' + (+p.ship || 0) + ')');
       sh.getRange(r, COT.tong).setFormula('=' + L('tienGiay') + '+' + L('ship'));
     }
-    sh.getRange(r, COT.coc).setFormula('=IF(' + (COT.ckFull ? L('ckFull') : 'FALSE') + ';' + L('tong') + ';IF(' + L('hinhThuc') + ';' + tienCoc + ';0))');
+    // Cọc tự tính theo chữ trong ô Sản phẩm: mũ 10K/cái, Crocs 20K/đôi, giày khác 30K/đôi (sửa đơn là cọc tự đổi theo)
+    var I = L('sanPham'), dong = 'SPLIT(' + I + ';CHAR(10))';
+    var cocCT = 'SUMPRODUCT(IFERROR(VALUE(REGEXEXTRACT(' + dong + ';"SL\\s*(\\d+)"));0);IF(REGEXMATCH(LOWER(' + dong + ');"^\\s*(\\d+\\)\\s*)?mũ");10000;IF(REGEXMATCH(LOWER(' + dong + ');"crocs");20000;30000)))';
+    sh.getRange(r, COT.coc).setFormula('=IF(' + (COT.ckFull ? L('ckFull') : 'FALSE') + ';' + L('tong') + ';IF(' + L('hinhThuc') + ';IFERROR(' + cocCT + ';' + tienCoc + ');0))');
     sh.getRange(r, COT.thuCod).setFormula('=' + L('tong') + '-' + L('coc'));
     sh.setRowHeight(r, 110);
     SpreadsheetApp.flush();
