@@ -50,7 +50,7 @@
   const dep = d.h === 'coc' && +d.t > +d.c ? +d.t - +d.c : 0;
   const kk = n => (n % 1000 ? (n / 1000).toFixed(1).replace('.', ',') : n / 1000) + 'k';
   const depTxt = dep ? ` (đã cọc ${kk(dep)})` : '';
-  const text = `${d.n}\nSĐT: ${d.p}\nTHU COD: ${vnd(d.c)}${depTxt}\nĐịa chỉ: ${d.a}\n${kieu}${d.v ? ' · MÃ ĐƠN ' + d.v : ''}${d.g ? '\nGhi chú: ' + d.g : ''}`;
+  const text = `${d.n}${d.v ? ' - ' + d.v : ''}\nSĐT: ${d.p}\nTHU COD: ${vnd(d.c)}${depTxt}\nĐịa chỉ: ${d.a}\n${kieu}${d.g ? '\nGhi chú: ' + d.g : ''}`;   // sau tên: 6 số cuối mã vận đơn
   $('#txt').textContent = text;
 
   const loadImg = src => new Promise(res => { if (!src) return res(null); const im = new Image(); im.crossOrigin = 'anonymous';
