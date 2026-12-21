@@ -179,7 +179,7 @@ function thuGuiMail() {
 /* ---------------- Link ảnh đơn gửi người đóng ----------------
  * Cột "📷 Đơn gửi người đóng": bấm vào mở trang vẽ ảnh đơn (ảnh giày, size, tên, SĐT, địa chỉ, COD).
  * Dữ liệu nằm trong link (sau dấu #), không gửi lên máy chủ nào. Sửa dòng đơn → link tự cập nhật. */
-function ganLinkAnhDon_(row) {
+function ganLinkAnhDon_(row, doiAnh) {
   if (!COT.anhDon) return;
   var sh = sheet_(), v = sh.getRange(row, 1, 1, SO_COT).getValues()[0], cell = function (k) { return COT[k] ? v[COT[k] - 1] : ''; };
   if (!cell('hoTen')) return;
@@ -190,7 +190,7 @@ function ganLinkAnhDon_(row) {
   var items = String(cell('sanPham')).split('\n').map(function (d) {
     var m = d.replace(/^\s*(\d+\)|-)\s*/, '').match(/^(.+?)\s*\|\s*size\s*([^|]+?)\s*\|\s*SL\s*(\d+)/i); return m ? { name: m[1].trim(), size: m[2], qty: +m[3] } : null;
   }).filter(Boolean);
-  var khopGoc = items.length > 0 && goc.length > 0;
+  var docDuoc = items.length > 0, khopGoc = docDuoc && goc.length > 0;
   if (!items.length) items = goc;
   items.forEach(function (it) {
     var cung = function (x) { return String(x.name).trim() === it.name; };
@@ -208,26 +208,46 @@ function ganLinkAnhDon_(row) {
   // Ảnh từng mẫu: ảnh của đơn gốc (đúng tên mẫu) → ảnh chính trong Kho giày → cột Ảnh (đơn cũ chưa có ghi chú)
   var k = 0;
   d.ii = items.map(function (it) {
-    var u = it.img || anhKho_(it.name) || (!khopGoc ? anh[k] : '') || ''; k += (+it.qty || 1); return u;
+    var u = it.img || anhKho_(it.name, it.size) || (!khopGoc ? anh[k] : '') || ''; k += (+it.qty || 1); return u;
   });
+  // Shop sửa ô "Sản phẩm" → các cột Ảnh 1..6 đổi theo: mỗi đôi 1 ảnh, đúng thứ tự (thêm đôi thì thêm ảnh, bớt đôi thì xoá ảnh thừa)
+  if (doiAnh && docDuoc) {
+    var moi = [], kk = 0;
+    items.forEach(function (it, i) { for (var q = 0; q < (+it.qty || 1); q++) { moi.push(d.ii[i] || anh[kk] || ''); kk++; } });
+    if (moi.length) {
+      COT_ANH.forEach(function (c, j) {
+        var u = moi[j], o = sh.getRange(row, c);
+        if (u) { if (u !== anh[j]) o.setFormula('=IMAGE("' + String(u).replace(/"/g, '') + '")'); }
+        else if (j >= moi.length) o.clearContent();
+      });
+      // Số đôi theo SL trong ô Sản phẩm (nếu ô Số đôi không phải công thức)
+      if (COT.soDoi && !sh.getRange(row, COT.soDoi).getFormula()) sh.getRange(row, COT.soDoi).setValue(moi.length);
+    }
+  }
   var url = WEB_ANH_DON + '?d=' + Utilities.base64EncodeWebSafe(JSON.stringify(d), Utilities.Charset.UTF_8);
   sh.getRange(row, COT.anhDon).setFormula('=HYPERLINK("' + url + '";"📷 Mở ảnh đơn")');
 }
 var ANH_KHO_ = null;
-function anhKho_(ten) {
+function anhKho_(ten, size) {
   if (!ANH_KHO_) {
-    ANH_KHO_ = {};
+    ANH_KHO_ = {}; ANH_MU_ = {};
     try {
       var d = SpreadsheetApp.openById(KHO_GIAY_ID).getSheetByName('Kho giày').getDataRange().getValues(), H = d[0].map(String);
-      var cT = H.indexOf('Tên mẫu'), cA = H.findIndex(function (h) { return h.indexOf('Ảnh chính') === 0; });
+      var cT = H.indexOf('Tên mẫu'), cA = H.findIndex(function (h) { return h.indexOf('Ảnh chính') === 0; }), cC = H.findIndex(function (h) { return h.indexOf('Ảnh chi tiết') === 0; });
+      var gon = function (u) { u = String(u || '').trim(); var m = u.match(/drive\.google\.com\/file\/d\/([-\w]{20,})/); return m ? 'https://lh3.googleusercontent.com/d/' + m[1] + '=w600' : u; };
       for (var i = 1; i < d.length; i++) {
-        var u = String(d[i][cA] || ''), m = u.match(/drive\.google\.com\/file\/d\/([-\w]{20,})/);
-        ANH_KHO_[String(d[i][cT]).trim()] = m ? 'https://lh3.googleusercontent.com/d/' + m[1] + '=w600' : u;
+        var t = String(d[i][cT]).trim();
+        ANH_KHO_[t] = gon(d[i][cA]);
+        if (cC >= 0) ANH_MU_[t] = String(d[i][cC] || '').split('\n').map(gon).filter(String);   // mũ: ảnh chi tiết thứ k = mã Mk
       }
     } catch (e) {}
   }
-  return ANH_KHO_[String(ten).trim()] || '';
+  ten = String(ten).trim();
+  var mk = String(size || '').trim().match(/^M(\d+)$/i), ds = ANH_MU_[ten] || [];
+  if (mk && ds[+mk[1] - 1]) return ds[+mk[1] - 1];
+  return ANH_KHO_[ten] || '';
 }
+var ANH_MU_ = {};
 /** Chạy 1 lần sau khi dán code: tạo link ảnh đơn cho tất cả đơn đang có */
 function taoLinkTatCa() {
   layout_();
@@ -423,7 +443,8 @@ function khiSuaSheet(e) {
   if (r.getSheet().getName() !== TEN_TAB || r.getRow() < 2) return;
   layout_();
   // Sửa thông tin đơn (tên, địa chỉ, COD, tick cọc...) → cập nhật lại link ảnh đơn
-  if (COT.anhDon && r.getColumn() !== COT.anhDon) { for (var rr = r.getRow(); rr <= r.getLastRow(); rr++) ganLinkAnhDon_(rr); }
+  var suaSP = COT.sanPham >= r.getColumn() && COT.sanPham <= r.getLastColumn();   // sửa ô Sản phẩm → đổi luôn cột Ảnh 1..6
+  if (COT.anhDon && r.getColumn() !== COT.anhDon) { for (var rr = r.getRow(); rr <= r.getLastRow(); rr++) ganLinkAnhDon_(rr, suaSP); }
   if (r.getColumn() !== COT.duyet) return;
   if (r.getValue() === true) guiMotDon_(r.getRow());
 }
