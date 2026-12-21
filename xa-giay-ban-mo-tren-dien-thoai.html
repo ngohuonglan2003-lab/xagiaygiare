@@ -67,7 +67,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 /* Hero */
 .hero{position:relative;text-align:center;padding:40px 0 10px;overflow:hidden}
 .hero h1{font-size:clamp(56px,15vw,120px);color:var(--espresso)}
-.hero p.sub{font-size:clamp(17px,4.2vw,20px);color:var(--ink2);max-width:30ch;margin:18px auto 64px;line-height:1.5}
+.hero .slogan{display:inline-block;margin:16px auto 0;background:var(--pink);color:#fff;font-weight:800;font-size:clamp(16px,4.2vw,20px);padding:6px 16px;border-radius:999px;transform:rotate(-2deg)}
+.hero p.sub{font-size:clamp(17px,4.2vw,20px);color:var(--ink2);max-width:30ch;margin:14px auto 64px;line-height:1.5}
 .cta-row{position:relative;display:inline-block}
 .cta{display:inline-flex;align-items:center;gap:16px;background:var(--espresso);color:#fff;text-decoration:none;border-radius:999px;padding:10px 10px 10px 30px;font-family:var(--display);font-weight:700;font-size:22px;box-shadow:0 14px 30px rgba(58,28,23,.25)}
 .cta b{width:52px;height:52px;border-radius:50%;background:var(--pink);display:grid;place-items:center}
@@ -352,6 +353,12 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
 .mysz .szr{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}.mysz .szr::-webkit-scrollbar{display:none}
 .mysz button{flex:none;min-width:46px;height:42px;border-radius:12px;border:2px solid var(--line);background:#fff;font:inherit;font-weight:800;font-size:16px;color:var(--ink);cursor:pointer}
 .mysz button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.vibes{margin:0 0 10px}.vibes .lb{display:block;font-weight:800;font-size:15px;margin:0 0 8px}
+.vibes .chips button{flex:none;border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;font-size:15px;color:var(--ink);cursor:pointer;white-space:nowrap}
+.vibes .chips button.on{background:var(--espresso);border-color:var(--espresso);color:#fff}
+.vibes small{display:block;margin-top:6px;color:var(--ink2);font-size:13px}
+.card .vibe{margin:-2px 0 0;font-size:13.5px;line-height:1.35;color:var(--ink2);font-style:italic;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pinfo .vibe{margin:0;padding:10px 12px;border-radius:14px;background:#fff1f5;color:var(--espresso);font-weight:700;line-height:1.45}
 .mysz small{display:block;margin-top:8px;color:var(--ink2);font-size:13px}
 .recent{margin:4px 0 14px}
 .recent .rh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
@@ -387,7 +394,8 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
     <div class="bubbles" id="bubbles"></div>
     <div class="wrap" style="position:relative">
       <h1 class="big">XẢ GIÀY<br>GIÁ RẺ</h1>
-      <p class="sub">Giày nhiều mẫu, size đủ, new full box. Ảnh shop tự chụp, ship COD toàn quốc.</p>
+      <p class="slogan">Phong cách không cần đắt tiền ✨</p>
+      <p class="sub">Lên đồ chuẩn trend, tự tin xuống phố mà ví vẫn khoẻ. Ảnh shop tự chụp, new full box, ship COD toàn quốc.</p>
       <div class="cta-row">
         <a class="cta" href="#chon-giay">Chọn giày ngay <b><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></b></a>
         <div class="sticker"><small>CHỈ TỪ</small><strong id="minPrice">99.000đ</strong></div>
@@ -408,6 +416,7 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
         <span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f2457a" stroke-width="2" stroke-linejoin="round"><path d="M3 8l9-4 9 4v8l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v8"/></svg>New full box</span>
       </div>
       <div class="filters">
+        <div class="vibes" id="vibes" aria-label="Chọn phong cách"></div>
         <div class="mysz" id="mysz" aria-label="Chọn size của bạn"></div>
         <div class="chips" id="brands" aria-label="Lọc theo hãng"></div>
         <div class="selrow">
@@ -727,10 +736,34 @@ if (S.contact.zaloGroup){ $('#grpLink').href = S.contact.zaloGroup; } else { $('
 $('#socials').innerHTML = soc;
 
 /* ---------- filters ---------- */
-const st = { brand:'', size:String(store.get('mySize','') || ''), sort:'new', q:'', type:'', price:'' };   // size khách chọn được nhớ cho lần sau
+const st = { brand:'', size:String(store.get('mySize','') || ''), sort:'new', q:'', type:'', price:'', vibe:'' };   // size khách chọn được nhớ cho lần sau
 // Mũ: tên bắt đầu bằng "Mũ" hoặc hãng = "Mũ"; size "Freesize"; cọc 10K/cái
 const laMu = p => /^mũ(\s|$)/i.test(String(p.name||'').trim()) || /^mũ$/i.test(String(p.brand||'').trim());
 const szv = v => /^\d+(\.5)?$/.test(String(v)) ? +v : String(v);
+/* ---------- khơi gợi phong cách: mỗi mẫu 1 câu "mang lên trông thế nào" + lọc theo phong cách ---------- */
+const VIBE_TXT = [
+  [/^mũ/i, 'Chốt hạ cả set đồ – che nắng mà vẫn chất, chụp ảnh lên hình xinh hơn hẳn'],
+  [/af1.*trắng full/i, 'Đôi quốc dân – phối quần gì cũng đẹp, mang lên là gọn gàng, sáng sủa, ai nhìn cũng thấy "có gu"'],
+  [/sục|mule|crocs|slip-on|playball/i, 'Xỏ vào là đi – thoải mái cả ngày mà vẫn có gu, đi cà phê, đi chơi đều xinh'],
+  [/chunky|đế độn|yeezy|disrupt/i, 'Đế cao hack dáng – mặc váy hay quần ống rộng đều tôn chân dài, trông cao ráo hẳn'],
+  [/dunk|jordan|amiri|paint|paisley|stussy|lv|fear of god|vệt|hoa cúc/i, 'Phối màu nổi bật – kiểu đôi khiến người khác phải nhìn xuống chân bạn, chất streetwear cực ngầu'],
+  [/samba|campus|onitsuka|palermo|rivalry|hoops|superstar|champion|style 36|old skool|era|authentic|1970s|converse|breaknet/i, 'Chất vintage đang hot – mặc đơn giản vẫn lên ảnh cực tây, đúng kiểu "biết ăn mặc"'],
+  [/stan smith|veja|ace|screener|rhyton|b27|trainer|new balance|blazer|af1|sneaker/i, 'Tối giản mà sang – đi học, đi làm hay hẹn hò đều lịch sự, nhìn là thấy người chỉn chu'],
+];
+const vibeTxt = p => { if (/^giày lẻ/i.test(p.name)) return ''; const v = VIBE_TXT.find(([r]) => r.test(p.name)); return v ? v[1] : 'Thêm một đôi chất – thêm một lý do để tự tin ra đường'; };
+const VIBES = [
+  ['toigian', '🤍 Tối giản sang', 'Đi học, đi làm, hẹn hò – nhìn chỉn chu, có gu', p => /trắng full|stan smith|veja|ace|screener|rhyton|b27|trainer|new balance|blazer|undefeated|kem swoosh navy|kem đế|utility|authentic trắng|superstar trắng sọc (bạc|đen)|af1 vải bố|af1 kem|sneaker da/i.test(p.name)],
+  ['catinh', '😎 Cá tính, nổi bật', 'Phối màu chất, ai nhìn cũng phải để ý', p => /dunk|jordan (1|4)|amiri|paint|paisley|stussy|lv|fear of god|vệt|hoa cúc|hologram|đỏ|gold|vàng/i.test(p.name) && !/sục|mule/i.test(p.name)],
+  ['vintage', '📸 Vintage lên ảnh', 'Đang hot trên mạng, chụp ảnh cực tây', p => /samba|campus|onitsuka|palermo|rivalry|hoops|superstar|champion|style 36|old skool|era|1970s|breaknet|550|327|crt300/i.test(p.name) && !/sục/i.test(p.name)],
+  ['hackdang', '🦵 Hack dáng, tôn chân', 'Đế cao, mặc váy hay quần ống rộng đều đẹp', p => /chunky|đế độn|yeezy|disrupt|1970s cao|amiri|550/i.test(p.name)],
+  ['thoaimai', '🩴 Thoải mái đi chơi', 'Xỏ vào là đi, nhẹ chân cả ngày', p => /sục|mule|crocs|slip-on|playball/i.test(p.name)],
+];
+const hopVibe = p => { const v = VIBES.find(x => x[0] === st.vibe); return !v || laMu(p) || v[3](p); };
+function renderVibes(){
+  const v = VIBES.find(x => x[0] === st.vibe);
+  $('#vibes').innerHTML = `<span class="lb">✨ Bạn muốn trông thế nào?</span><div class="chips">` + VIBES.map(([k, l]) => `<button type="button" class="${k===st.vibe?'on':''}" data-vibe="${k}" aria-pressed="${k===st.vibe}">${l}</button>`).join('') + `</div>`
+    + (v ? `<small>${esc(v[2])} · bấm lại để xem tất cả</small>` : '');
+}
 const kieu = p => laMu(p) ? 'Mũ' : /sục|crocs|dép|slip-on|mule/i.test(p.name) ? 'Sục · Dép' : /cao cổ|jordan 4|1970s cao/i.test(p.name) ? 'Cao cổ' : 'Thể thao';
 const pick = {}; // product id -> chosen size
 
@@ -792,7 +825,7 @@ function applyCatalog(list){
   $('#fan').innerHTML = [moi[1], moi[0], moi[2]].filter((p,i,a) => p && a.indexOf(p)===i).map(p => `<figure><img src="${esc(p.img)}" alt="${esc(p.name)}"></figure>`).join('');
   const sizes = [...new Set(P.flatMap(p => p.sizes))].filter(s => typeof s === 'number').sort((a,b)=>a-b);
   $('#size').innerHTML = `<option value="">Mọi size</option>` + sizes.map(s => `<option value="${s}" ${String(s)===st.size?'selected':''}>Size ${s}</option>`).join('');
-  szList = sizes; if (st.size && !sizes.includes(+st.size)) st.size = ''; renderMySize(); if (st.size) chonSize(st.size);
+  szList = sizes; if (st.size && !sizes.includes(+st.size)) st.size = ''; renderMySize(); renderVibes(); if (st.size) chonSize(st.size);
   cart = cart.filter(i => { const p = byId(i.id); return p && p.sizes.includes(i.size); });
   store.set('cart_v2', cart);
   renderBrands(); syncCart();
@@ -815,17 +848,18 @@ function renderMySize(){
     + (st.size ? `<small>Đang hiện mẫu còn size <b>${esc(st.size)}</b> · bấm lại để xem tất cả</small>` : '');
 }
 $('#mysz').onclick = e => { const b = e.target.closest('[data-my]'); if (!b) return; chonSize(b.dataset.my === st.size ? '' : b.dataset.my); render(); };
+$('#vibes').onclick = e => { const b = e.target.closest('[data-vibe]'); if (!b) return; st.vibe = b.dataset.vibe === st.vibe ? '' : b.dataset.vibe; const x = $('#vibes .chips').scrollLeft; renderVibes(); const ch = $('#vibes .chips'); ch.scrollLeft = x; const on = ch.querySelector('.on'); if (on) ch.scrollTo({left: on.offsetLeft - 16, behavior:'smooth'}); render(); };
 $('#sort').onchange = e => { st.sort = e.target.value; render(); };
 $('#type').onchange = e => { st.type = e.target.value; render(); };
 $('#priceF').onchange = e => { st.price = e.target.value; render(); };
 $('#q').oninput = e => { st.q = e.target.value.trim(); render(); };
-$('#reset').onclick = () => { Object.assign(st,{brand:'',size:'',q:'',type:'',price:''}); store.set('mySize',''); renderMySize(); $('#size').value=''; $('#q').value=''; $('#type').value=''; $('#priceF').value=''; renderBrands(); render(); };
+$('#reset').onclick = () => { Object.assign(st,{brand:'',size:'',q:'',type:'',price:'',vibe:''}); renderVibes(); store.set('mySize',''); renderMySize(); $('#size').value=''; $('#q').value=''; $('#type').value=''; $('#priceF').value=''; renderBrands(); render(); };
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d');
 function list(){
   const by = { new:(a,b)=>(!a.img - !b.img)||((b.tag==='Hàng mới về')-(a.tag==='Hàng mới về'))||(b.added||'').localeCompare(a.added||''), asc:(a,b)=>a.price-b.price, hot:(a,b)=>((b.tag==='Hot')-(a.tag==='Hot'))||(b.added||'').localeCompare(a.added||''), desc:(a,b)=>b.price-a.price,
     name:(a,b)=>a.name.localeCompare(b.name,'vi'), brand:(a,b)=>a.brand.localeCompare(b.brand,'vi')||a.price-b.price }[st.sort];
   const [pa, pb] = st.price ? st.price.split('-').map(Number) : [0, Infinity];
-  const L = P.filter(p => (!st.brand || p.brand===st.brand) && (!st.size || laMu(p) || p.sizes.includes(+st.size)) && (!st.type || kieu(p)===st.type) && p.price >= pa && p.price < pb && (!st.q || norm(p.name+' '+p.brand).includes(norm(st.q)))).sort(by);
+  const L = P.filter(p => hopVibe(p) && (!st.brand || p.brand===st.brand) && (!st.size || laMu(p) || p.sizes.includes(+st.size)) && (!st.type || kieu(p)===st.type) && p.price >= pa && p.price < pb && (!st.q || norm(p.name+' '+p.brand).includes(norm(st.q)))).sort(by);
   const mu = L.filter(laMu), giay = L.filter(p => !laMu(p));
   return [...mu.slice(0, 4), ...giay, ...mu.slice(4)];   // 4 mũ đầu hiện trước giày cho khách biết shop có mũ, mũ còn lại xếp cuối
 }
@@ -861,12 +895,13 @@ function render(){
   const L = list();
   $('#count').textContent = `${L.length} mẫu${st.size ? ' còn size ' + st.size : ''}`;
   renderRecent();
-  $('#reset').hidden = !(st.brand||st.size||st.q||st.type||st.price);
+  $('#reset').hidden = !(st.brand||st.size||st.q||st.type||st.price||st.vibe);
   $('#grid').innerHTML = L.length ? L.map(p => {
     const sz = pick[p.id], l = sz && lineOf(p.id, sz), inCart = cart.some(i=>i.id===p.id);
     return `<article class="card ${inCart?'inCart':''}" style="background:${tint(p.brand)}" data-id="${esc(p.id)}">
       <div class="top"><span class="brand">${esc(p.brand)}</span>${p.tag?`<span class="tag" data-t="${esc(p.tag)}">${esc(tagTxt(p.tag))}</span>`:''}</div>
       <h3>${esc(p.name)}</h3>
+      ${vibeTxt(p)?`<p class="vibe">${esc(vibeTxt(p))}</p>`:''}
       <span class="price">${vnd(p.price)}</span>
       <div class="photo" data-zoom role="button" aria-label="Xem ảnh chi tiết ${esc(p.name)}">${imgOr(p, imgFor(p, sz))}${p.imgs.length>1?`<span class="nphoto"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-8 7"/></svg>${p.imgs.length} ảnh</span>`:''}</div>
       <div class="sz-lbl" data-lbl>${laMa(p) ? (sz ? 'Mã đã chọn: '+sz : 'Chọn mã mũ (xem ảnh ghép)') : sz ? 'Size đã chọn: '+sz : 'Chọn size'}</div>
@@ -971,6 +1006,7 @@ function openProduct(p){
     : `<div class="photo" style="cursor:default">${imgOr(p)}</div>`;
   openSheet(head(esc(p.name)) + gal + `<div class="pinfo">
       <div class="row2"><span class="price">${vnd(p.price)}</span><span class="brand">${esc(p.brand)}</span>${p.tag?`<span class="tag" data-t="${esc(p.tag)}">${esc(tagTxt(p.tag))}</span>`:''}</div>
+      ${vibeTxt(p)?`<p class="vibe">✨ ${esc(vibeTxt(p))}</p>`:''}
       ${p.desc?`<p class="desc">${esc(p.desc)}</p>`:''}
       ${laMu(p) ? '' : `<button type="button" class="reset" data-sizechart style="justify-self:start;padding:0">📏 Không biết size? Xem size giày đang đi hoặc bảng size</button>`}
       <div class="sz-lbl" id="pzl">${laMa(p) ? (pick[p.id] ? 'Mã đã chọn: '+pick[p.id] : 'Chọn mã mũ, bấm mã nào hiện ảnh mã đó') : pick[p.id] ? 'Size đã chọn: '+pick[p.id] : 'Chọn size'}</div>
