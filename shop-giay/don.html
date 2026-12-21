@@ -46,7 +46,11 @@
   const [kieu, mau] = KIEU[d.h] || KIEU.coc;
   const items = (d.i || []).map(x => ({ name: x[0], size: x[1], qty: +x[2] || 1 }));
   let k = 0; items.forEach((it, j) => { it.img = (d.ii || [])[j] || (d.im || [])[k] || ''; k += it.qty; });
-  const text = `${d.n}\nSĐT: ${d.p}\nĐịa chỉ: ${d.a}\n${kieu}${d.v ? ' · MÃ ĐƠN ' + d.v : ''}\n${d.g ? 'Ghi chú: ' + d.g + '\n' : ''}THU COD: ${vnd(d.c)}`;
+  // Đơn đã cọc: tiền cọc = Tổng − Thu COD → ghi kèm "(đã cọc 30k)" cho người đóng biết
+  const dep = d.h === 'coc' && +d.t > +d.c ? +d.t - +d.c : 0;
+  const kk = n => (n % 1000 ? (n / 1000).toFixed(1).replace('.', ',') : n / 1000) + 'k';
+  const depTxt = dep ? ` (đã cọc ${kk(dep)})` : '';
+  const text = `${d.n}\nSĐT: ${d.p}\nĐịa chỉ: ${d.a}\n${kieu}${d.v ? ' · MÃ ĐƠN ' + d.v : ''}\n${d.g ? 'Ghi chú: ' + d.g + '\n' : ''}THU COD: ${vnd(d.c)}${depTxt}`;
   $('#txt').textContent = text;
 
   const loadImg = src => new Promise(res => { if (!src) return res(null); const im = new Image(); im.crossOrigin = 'anonymous';
@@ -74,6 +78,7 @@
   ctx.fillStyle = '#3a1c17'; ctx.fillRect(0, y, W, 170);
   ctx.fillStyle = '#fff'; ctx.font = `700 38px ${F}`; ctx.fillText('THU COD', P, y + 52);
   ctx.font = `800 96px ${D}`; ctx.fillStyle = d.c > 0 ? '#ffd84d' : '#c4b5fd'; ctx.fillText(vnd(d.c), P, y + 118);
+  if (dep){ const wx = P + ctx.measureText(vnd(d.c)).width + 24; ctx.font = `800 46px ${D}`; ctx.fillStyle = '#86efac'; ctx.fillText(depTxt.trim(), wx, y + 124); }
   y += 170 + 20;
   // khách
   const rr = (x, yy, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, yy); ctx.arcTo(x + w, yy, x + w, yy + h, r); ctx.arcTo(x + w, yy + h, x, yy + h, r); ctx.arcTo(x, yy + h, x, yy, r); ctx.arcTo(x, yy, x + w, yy, r); ctx.closePath(); };
@@ -98,7 +103,7 @@
     const nl = wrap(ctx, `${i + 1}) ${it.name}`, tw).slice(0, 2); nl.forEach((l, j) => ctx.fillText(l, tx, y + 50 + j * 46));
     const by = y + 50 + nl.length * 46 + 40;
     ctx.fillStyle = '#f2457a'; rr(tx, by - 36, 250, 72, 36); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = `800 46px ${D}`; ctx.fillText('SIZE ' + it.size, tx + 26, by + 2);
+    ctx.fillStyle = '#fff'; ctx.font = `800 46px ${D}`; ctx.fillText((/^M\d+$/i.test(it.size) ? 'MÃ ' : 'SIZE ') + it.size, tx + 26, by + 2);
     ctx.fillStyle = '#3a1c17'; ctx.font = `800 46px ${D}`; ctx.fillText('× ' + it.qty, tx + 275, by + 2);
     y += ROW + 20;
   });
