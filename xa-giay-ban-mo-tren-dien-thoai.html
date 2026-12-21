@@ -372,39 +372,47 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
 .dtt .it i{position:absolute;top:10px;left:10px;font-style:normal;background:#facc15;color:#3b1d17;font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px}
 .ttbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 12px;border:0;border-radius:18px;padding:14px;background:linear-gradient(90deg,#111,#3a1c17);color:#fff;font:inherit;font-weight:800;font-size:17px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .ttbtn small{font-weight:600;opacity:.75;font-size:13px}
-.ttw{position:fixed;inset:0;z-index:66;background:#000;color:#fff;display:none}
+.ttw{position:fixed;inset:0;z-index:66;background:radial-gradient(120% 80% at 50% 0%,#4a1f2a,#140a09);color:#fff;display:none;touch-action:none;overscroll-behavior:contain}
 .ttw.show{display:block}
-.ttv{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}.ttv::-webkit-scrollbar{display:none}
-.ts{position:relative;height:100vh;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#111}
-.ts .tg{position:absolute;left:0;right:0;top:calc(62px + env(safe-area-inset-top,0px));bottom:calc(300px + env(safe-area-inset-bottom,0px));display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.ts .tg::-webkit-scrollbar{display:none}
-.ts .tg img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:start}
-.ts .shade{display:none}
-.ts .info{position:absolute;left:14px;right:78px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:7px}
-.ts .info .tg2{display:flex;gap:6px;flex-wrap:wrap}
-.ts .info .tg2 span{background:var(--pink);font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px}
-.ts .info .tg2 span.br{background:rgba(255,255,255,.18)}
-.ts .info h3{margin:0;font-family:var(--display);font-size:24px;line-height:1.1;text-shadow:0 1px 6px rgba(0,0,0,.5)}
-.ts .info .pr{font-family:var(--display);font-weight:800;font-size:26px;color:#ffd23f;line-height:1}
-.ts .info .vb{margin:0;font-size:13.5px;line-height:1.35;opacity:.92;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ts .info .szs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}.ts .info .szs::-webkit-scrollbar{display:none}
-.ts .info .szs button{flex:none;min-width:42px;height:38px;border-radius:11px;border:1.5px solid rgba(255,255,255,.55);background:rgba(0,0,0,.35);color:#fff;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
-.ts .info .szs button.on{background:#fff;color:#111;border-color:#fff}
-.ts .info .lb{font-size:13px;font-weight:700;opacity:.9}.ts .info .lb.warn{color:#ffd23f;animation:shake .4s}
-@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.ts .info .bt{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin-top:2px}
-.ts .info .bt button{height:48px;border:0;border-radius:14px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
-.ts .info .bt .a{background:rgba(255,255,255,.2);color:#fff;border:1.5px solid rgba(255,255,255,.5)}
-.ts .info .bt .b{background:var(--pink);color:#fff}
-.ts .rail{position:absolute;right:10px;bottom:calc(160px + env(safe-area-inset-bottom,0px));display:grid;gap:16px;justify-items:center}
-.ts .rail button,.ts .rail a{display:grid;justify-items:center;gap:2px;border:0;background:none;color:#fff;font:inherit;font-size:11.5px;font-weight:700;text-decoration:none;cursor:pointer;text-shadow:0 1px 4px rgba(0,0,0,.6)}
-.ts .rail i{font-style:normal;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:rgba(0,0,0,.4);font-size:24px;position:relative}
-.ts .rail i b{position:absolute;top:-2px;right:-2px;background:var(--pink);font-size:11px;min-width:20px;height:20px;border-radius:999px;display:grid;place-items:center;padding:0 5px}
-.ts .cnt{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;background:rgba(0,0,0,.45);font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px}
-.ttw .top{position:absolute;z-index:2;top:calc(10px + env(safe-area-inset-top,0px));left:10px;display:flex;align-items:center;gap:8px;pointer-events:none}
-.ttw .top button{pointer-events:auto;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:24px;cursor:pointer}
-.ttw .top span{font-weight:800;font-size:16px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
-.ttw .hint{position:absolute;z-index:2;left:50%;top:calc(66px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:rgba(0,0,0,.6);padding:10px 16px;border-radius:999px;font-weight:800;font-size:14px;pointer-events:none;animation:up 1.4s ease-in-out infinite;white-space:nowrap}
-@keyframes up{50%{transform:translate(-50%,-10px)}}
+.ttw .top{position:absolute;z-index:3;top:calc(10px + env(safe-area-inset-top,0px));left:10px;right:10px;display:flex;align-items:center;gap:8px}
+.ttw .top .x{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:24px;cursor:pointer}
+.ttw .top span{font-weight:800;font-size:17px;flex:1}
+.ttw .top .lk{border:0;border-radius:999px;padding:9px 14px;background:#fff;color:var(--espresso);font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.tdk{position:absolute;left:12px;right:12px;top:calc(64px + env(safe-area-inset-top,0px));bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+.tc{position:absolute;inset:0;border-radius:24px;overflow:hidden;background:#222;box-shadow:0 14px 40px rgba(0,0,0,.45);touch-action:none;user-select:none;-webkit-user-select:none;will-change:transform}
+.tc.back{transform:scale(.94) translateY(14px);filter:brightness(.7)}
+.tc.fly{transition:transform .32s ease-in}
+.tc.ret{transition:transform .25s}
+.tc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.tc .dots{position:absolute;top:8px;left:10px;right:10px;display:flex;gap:4px}
+.tc .dots i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.35)}.tc .dots i.on{background:#fff}
+.tc .if{position:absolute;left:0;right:0;bottom:0;padding:70px 16px 16px;background:linear-gradient(transparent,rgba(0,0,0,.85));display:grid;gap:5px;pointer-events:none}
+.tc .if .tg2{display:flex;gap:6px;flex-wrap:wrap}
+.tc .if .tg2 span{background:var(--pink);font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px}
+.tc .if .tg2 span.br{background:rgba(255,255,255,.22)}
+.tc .if h3{margin:0;font-family:var(--display);font-size:25px;line-height:1.1}
+.tc .if .pr{font-family:var(--display);font-weight:800;font-size:26px;color:#ffd23f;line-height:1}
+.tc .if p{margin:0;font-size:13.5px;line-height:1.35;opacity:.92;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tc .if small{font-size:13px;opacity:.85}
+.tc .stp{position:absolute;top:64px;padding:6px 14px;border:4px solid;border-radius:12px;font-family:var(--display);font-weight:800;font-size:30px;opacity:0;pointer-events:none}
+.tc .stp.y{left:18px;color:#4ade80;border-color:#4ade80;transform:rotate(-14deg)}
+.tc .stp.n{right:18px;color:#f87171;border-color:#f87171;transform:rotate(14deg)}
+.tdb{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;align-items:center;gap:16px}
+.tdb button{display:grid;place-items:center;border:0;border-radius:50%;background:#fff;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);font-size:26px;color:#111}
+.tdb .sm{width:52px;height:52px;font-size:22px}.tdb .bg{width:70px;height:70px;font-size:32px}
+.tdb .no{color:#ef4444}.tdb .yes{color:#22c55e}
+.tdend{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:12px;padding:20px}
+.tdend h3{margin:0;font-family:var(--display);font-size:26px}
+.tdend button{border:0;border-radius:999px;padding:14px 22px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.ttw .hint{position:absolute;z-index:3;left:50%;top:calc(76px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:rgba(0,0,0,.65);padding:9px 16px;border-radius:999px;font-weight:800;font-size:14px;pointer-events:none;white-space:nowrap}
+.lkit{display:grid;grid-template-columns:84px 1fr auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px dashed var(--line)}
+.lkit img{width:84px;height:84px;object-fit:cover;border-radius:12px;background:#eee}
+.lkit b{display:block;font-size:15px;line-height:1.2}.lkit .pr{color:var(--pink);font-weight:800}
+.lkit .szs{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.lkit .szs button{min-width:38px;height:34px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font:inherit;font-weight:800;cursor:pointer}
+.lkit .szs button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.lkit .ad{margin-top:8px;border:0;border-radius:999px;padding:8px 14px;background:var(--espresso);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.lkit .del{border:0;background:none;font-size:20px;color:var(--ink2);cursor:pointer}
 .camket{display:flex;gap:8px;margin:0 0 12px;align-items:flex-start;background:#ecfdf5;border:1.5px solid #86efac;color:#14532d;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.4;font-weight:600}
 .camket b{font-weight:800}
 .formnote{background:#fef9c3;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:700;color:#713f12}
@@ -447,7 +455,7 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
         <a class="cta" href="#chon-giay">Chọn giày ngay <b><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></b></a>
         <div class="sticker"><small>CHỈ TỪ</small><strong id="minPrice">99.000đ</strong></div>
       </div>
-      <div><button type="button" class="grpbtn" data-tiktok style="background:#111;border:0;font:inherit;font-weight:700;cursor:pointer">📱 Lướt giày kiểu TikTok</button></div>
+      <div><button type="button" class="grpbtn" data-tiktok style="background:#111;border:0;font:inherit;font-weight:700;cursor:pointer">🔥 Quẹt chọn giày kiểu Tinder</button></div>
       <div><a class="grpbtn" id="heroGroup" href="#nhom-zalo">👥 Vào nhóm Zalo xem thêm mẫu</a></div>
       <div class="fan" id="fan"></div>
     </div>
@@ -484,7 +492,7 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
         </div>
         <div class="selrow"><span class="count" id="count"></span><button class="reset" id="reset" hidden>Xoá lọc</button><button class="reset" type="button" data-sizechart style="margin-left:auto">📏 Bảng size</button></div>
       </div>
-      <button type="button" class="ttbtn" data-tiktok>📱 Lướt giày kiểu TikTok</button>
+      <button type="button" class="ttbtn" data-tiktok>🔥 Quẹt chọn giày kiểu Tinder</button>
       <div class="dtt" id="dtt" hidden></div>
       <div class="recent" id="recent" hidden></div>
       <div class="grid" id="grid"></div>
@@ -560,7 +568,7 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
   </div>
 </div>
 
-<div class="ttw" id="ttw" role="dialog" aria-label="Lướt giày"><div class="top"><button type="button" data-ttclose aria-label="Đóng">×</button><span>Lướt giày</span></div><div class="ttv" id="ttv"></div><div class="hint" id="tthint">↑ Vuốt lên xem đôi tiếp</div></div>
+<div class="ttw" id="ttw" role="dialog" aria-label="Quẹt giày"><div class="top"><button type="button" class="x" data-ttclose aria-label="Đóng">×</button><span>Quẹt chọn giày</span><button type="button" class="lk" data-likes>❤️ Đã thích <b data-lkn>0</b></button></div><div class="tdk" id="tdk"></div><div class="hint" id="tthint">👉 Quẹt phải: thích · 👈 Quẹt trái: bỏ qua</div><div class="tdb"><button type="button" class="sm" data-tdundo aria-label="Quay lại đôi trước">↺</button><button type="button" class="bg no" data-tdno aria-label="Bỏ qua">✕</button><button type="button" class="bg yes" data-tdyes aria-label="Thích">❤</button><button type="button" class="sm" data-tdinfo aria-label="Xem chi tiết, chọn size">🔍</button></div></div>
 <div class="ov" id="ov"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div>
 <div class="toast" id="toast" role="status"></div>
@@ -1102,40 +1110,64 @@ function openProduct(p){
 }
 
 /* Mua ngay: cho đôi đang chọn vào giỏ (nếu chưa có) rồi mở thẳng bước điền thông tin nhận hàng */
-/* ---------- chế độ lướt giày kiểu TikTok: hàng mới về lên trước ---------- */
+/* ---------- quẹt chọn giày kiểu Tinder: phải = thích, trái = bỏ qua; hàng mới về lên trước ---------- */
 function ttList(){
   const ok = P.filter(p => p.img && !/^giày lẻ/i.test(p.name) && (laMu(p) || !st.size || p.sizes.includes(+st.size)));
   const diem = p => (/mới về/i.test(p.tag||'') ? 100 : 0) + (p.tag==='Hot' ? 20 : 0) + (p.sold||0) + Math.random()*5;
   const g = ok.filter(p => !laMu(p)).sort((a,b) => diem(b) - diem(a)), mu = ok.filter(laMu);
-  if (mu.length) g.splice(Math.min(4, g.length), 0, mu[0]);   // chèn mũ ở đôi thứ 5 để khách biết có mũ mua kèm
+  if (mu.length) g.splice(Math.min(4, g.length), 0, mu[0]);   // mũ ở lá thứ 5 để khách biết có mũ mua kèm
   return g;
 }
-let ttL = [];
-function ttSlide(p, k){
-  const sz = pick[p.id], imgs = p.imgs.length ? p.imgs : [p.img];
-  return `<section class="ts" data-ts="${esc(p.id)}">
-    <div class="tg">${imgs.map((u,i) => `<img src="${esc(u)}" alt="${esc(p.name)}" ${k>1||i?'loading="lazy"':''}>`).join('')}</div>
-    <div class="shade"></div>
-    <span class="cnt">${k+1}/${ttL.length}${imgs.length>1?` · ${imgs.length} ảnh ↔`:''}</span>
-    <div class="rail">
-      <button type="button" data-ttcart><i>🛒<b data-ttn>${pairs()}</b></i>Giỏ</button>
-      <button type="button" data-ttinfo><i>🔍</i>Chi tiết</button>
-      ${zaloLink?`<a href="${esc(zaloLink)}" target="_blank" rel="noopener"><i>💬</i>Zalo</a>`:''}
-    </div>
-    <div class="info">
-      <div class="tg2">${p.tag?`<span>${esc(tagTxt(p.tag))}</span>`:''}<span class="br">${esc(p.brand)}</span></div>
-      <h3>${esc(p.name)}</h3>
-      <span class="pr">${vnd(p.price)}</span>
-      ${vibeTxt(p)?`<p class="vb">${esc(vibeTxt(p))}</p>`:''}
-      <span class="lb" data-ttl>${laMa(p) ? (sz ? 'Mã đã chọn: '+sz : 'Chọn mã mũ') : sz ? 'Size đã chọn: '+sz : 'Chọn size'}</span>
-      <div class="szs">${p.sizes.map(s => `<button type="button" class="${s===sz?'on':''}" data-ttsz="${s}">${s}</button>`).join('')}</div>
-      <div class="bt"><button type="button" class="a" data-ttadd>+ Thêm giỏ</button><button type="button" class="b" data-ttbuy>⚡ Mua ngay</button></div>
-    </div></section>`;
+let tdL = [], tdI = 0, tdHist = [];
+const likes = () => store.get('thich_v1', []).filter(id => byId(id));
+const setLikes = a => { store.set('thich_v1', [...new Set(a)].slice(0, 60)); document.querySelectorAll('[data-lkn]').forEach(x => x.textContent = likes().length); };
+function tdCard(p, back){
+  const imgs = p.imgs.length ? p.imgs : [p.img];
+  return `<div class="tc${back?' back':''}" data-tc="${esc(p.id)}" data-gi="0">
+    <img src="${esc(imgs[0])}" alt="${esc(p.name)}" draggable="false">
+    ${imgs.length>1?`<div class="dots">${imgs.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}
+    <div class="stp y">THÍCH</div><div class="stp n">BỎ QUA</div>
+    <div class="if"><div class="tg2">${p.tag?`<span>${esc(tagTxt(p.tag))}</span>`:''}<span class="br">${esc(p.brand)}</span></div>
+      <h3>${esc(p.name)}</h3><span class="pr">${vnd(p.price)}</span>
+      ${vibeTxt(p)?`<p>${esc(vibeTxt(p))}</p>`:''}
+      <small>${laMa(p) ? p.sizes.length + ' mã' : 'Size ' + p.sizes.join(' · ')}${imgs.length>1?` · chạm ảnh xem ${imgs.length} ảnh`:''}</small></div></div>`;
+}
+function tdRender(){
+  const dk = $('#tdk'), p = tdL[tdI], q = tdL[tdI+1];
+  if (!p){ const n = likes().length;
+    dk.innerHTML = `<div class="tdend"><div style="font-size:54px">🎉</div><h3>Bạn đã xem hết ${tdL.length} mẫu!</h3><p style="margin:0;opacity:.85">Bạn đã thích <b>${n}</b> đôi</p>${n?`<button type="button" data-likes style="background:var(--pink);color:#fff">❤️ Xem đôi đã thích & chọn size</button>`:''}<button type="button" data-tdagain style="background:#fff;color:#111">↻ Quẹt lại từ đầu</button></div>`; return; }
+  dk.innerHTML = (q ? tdCard(q, true) : '') + tdCard(p, false);
+  tdDrag(dk.lastElementChild, p);
+}
+function tdDrag(c, p){
+  let x0 = 0, y0 = 0, dx = 0, dy = 0, on = false;
+  const y = c.querySelector('.stp.y'), n = c.querySelector('.stp.n');
+  c.addEventListener('pointerdown', e => { on = true; x0 = e.clientX; y0 = e.clientY; dx = dy = 0; c.classList.remove('ret'); c.setPointerCapture(e.pointerId); });
+  c.addEventListener('pointermove', e => { if (!on) return; dx = e.clientX - x0; dy = e.clientY - y0;
+    c.style.transform = `translate(${dx}px,${dy*0.25}px) rotate(${dx/18}deg)`; y.style.opacity = Math.max(0, dx/90); n.style.opacity = Math.max(0, -dx/90); });
+  const up = e => { if (!on) return; on = false;
+    if (Math.abs(dx) > 90) return tdSwipe(dx > 0 ? 1 : -1);
+    if (Math.abs(dx) < 6 && Math.abs(dy) < 6){   // chạm: nửa phải ảnh sau, nửa trái ảnh trước
+      const imgs = p.imgs.length ? p.imgs : [p.img], r = c.getBoundingClientRect();
+      let gi = +c.dataset.gi + (e.clientX - r.left > r.width/2 ? 1 : -1); gi = (gi + imgs.length) % imgs.length;
+      c.dataset.gi = gi; c.querySelector('img').src = imgs[gi]; c.querySelectorAll('.dots i').forEach((d,k) => d.classList.toggle('on', k===gi)); }
+    c.classList.add('ret'); c.style.transform = ''; y.style.opacity = n.style.opacity = 0; };
+  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+}
+function tdSwipe(dir){
+  const c = $('#tdk').lastElementChild, p = tdL[tdI]; if (!p || !c || !c.dataset.tc) return;
+  $('#tthint').hidden = true;
+  c.classList.remove('ret'); c.classList.add('fly'); c.style.transform = `translate(${dir*150}vw,40px) rotate(${dir*30}deg)`;
+  c.querySelector(dir > 0 ? '.stp.y' : '.stp.n').style.opacity = 1;
+  const daThich = likes().includes(p.id);
+  if (dir > 0 && !daThich){ setLikes([p.id, ...likes()]); toast('❤️ Đã lưu – chọn size ở mục Đã thích'); }
+  tdHist.push({ i: tdI, added: dir > 0 && !daThich });
+  tdI++; setTimeout(tdRender, 280);
 }
 function openTikTok(){
-  ttL = ttList(); if (!ttL.length) return toast('Chưa có mẫu phù hợp');
-  $('#ttv').innerHTML = ttL.map(ttSlide).join(''); $('#ttv').scrollTop = 0;
-  $('#ttw').classList.add('show'); document.body.style.overflow = 'hidden'; $('#tthint').hidden = false;
+  tdL = ttList(); if (!tdL.length) return toast('Chưa có mẫu phù hợp');
+  tdI = 0; tdHist = []; tdRender(); setLikes(likes());
+  $('#ttw').classList.add('show'); document.body.style.overflow = 'hidden'; $('#tthint').hidden = false; clearTimeout(openTikTok._t); openTikTok._t = setTimeout(() => $('#tthint').hidden = true, 3500);
   try { history.pushState({tt:1}, ''); } catch (e) {}
 }
 function closeTikTok(back){
@@ -1143,21 +1175,35 @@ function closeTikTok(back){
   $('#ttw').classList.remove('show'); document.body.style.overflow = ''; render();
   if (back !== false) try { if (history.state && history.state.tt) history.back(); } catch (e) {}
 }
+function openLikes(){
+  const L = likes().map(byId), y = sheet.classList.contains('show') && sheetView==='likes' ? sheet.scrollTop : 0;
+  openSheet(head('❤️ Đôi bạn đã thích') + (L.length ? `<p style="margin:0 0 4px;color:var(--ink2)">Chọn size rồi bấm Thêm giỏ. Lấy thêm đôi vẫn chỉ ${vnd(S.shipFee)} ship.</p>` + L.map(p => `<div class="lkit" data-lk="${esc(p.id)}">
+      <img src="${esc(imgFor(p, pick[p.id]))}" alt="" loading="lazy"><div><b>${esc(p.name)}</b><span class="pr">${vnd(p.price)}</span>
+      <div class="szs">${p.sizes.map(z => `<button type="button" class="${z===pick[p.id]?'on':''}" data-lkz="${z}">${z}</button>`).join('')}</div>
+      <button type="button" class="ad" data-lkadd>${lineOf(p.id, pick[p.id]) ? '✓ Đã thêm · thêm nữa' : '+ Thêm giỏ'}</button></div>
+      <button type="button" class="del" data-lkdel aria-label="Bỏ thích">×</button></div>`).join('')
+    + `<div class="btns"><button class="btn" type="button" data-lkcart>🛒 Xem giỏ hàng (${pairs()})</button></div>`
+    : `<p style="color:var(--ink2)">Chưa có đôi nào. Quẹt phải những đôi bạn ưng nhé!</p>`), 'likes');
+  sheet.scrollTop = y;
+}
 window.addEventListener('popstate', () => { if ($('#ttw').classList.contains('show')) closeTikTok(false); });
-document.addEventListener('click', e => { if (e.target.closest('[data-tiktok]')) openTikTok(); if (e.target.closest('[data-ttclose]')) closeTikTok(); });
-$('#ttv').addEventListener('scroll', () => { if ($('#ttv').scrollTop > 40) $('#tthint').hidden = true; }, {passive:true});
-$('#ttv').addEventListener('click', e => {
-  const sl = e.target.closest('.ts'); if (!sl) return;
-  const p = byId(sl.dataset.ts), lb = sl.querySelector('[data-ttl]');
-  const canh = () => { lb.textContent = laMa(p) ? 'Bạn chọn mã mũ trước nhé' : 'Bạn chọn size trước nhé'; lb.classList.remove('warn'); void lb.offsetWidth; lb.classList.add('warn'); };
-  const b = e.target.closest('[data-ttsz]');
-  if (b){ pick[p.id] = szv(b.dataset.ttsz); sl.querySelectorAll('[data-ttsz]').forEach(x => x.classList.toggle('on', x === b)); lb.classList.remove('warn'); lb.textContent = (laMa(p) ? 'Mã đã chọn: ' : 'Size đã chọn: ') + pick[p.id];
-    if (laMa(p)){ const tg = sl.querySelector('.tg'), i = p.sizes.indexOf(pick[p.id]) + 1; if (tg.children[i]) tg.scrollTo({left: tg.clientWidth * i, behavior:'smooth'}); } return; }
-  if (e.target.closest('[data-ttadd]')){ if (!pick[p.id]) return canh(); setQty(p.id, pick[p.id], 1); document.querySelectorAll('[data-ttn]').forEach(x => x.textContent = pairs()); toast(`Đã thêm vào giỏ · ${szWord(p)} ${pick[p.id]}`); return; }
-  if (e.target.closest('[data-ttbuy]')){ if (!pick[p.id]) return canh(); buyNow(p); return; }
-  if (e.target.closest('[data-ttcart]')){ openCart(); return; }
-  if (e.target.closest('[data-ttinfo]')){ openProduct(p); return; }
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-tiktok]')) openTikTok();
+  if (e.target.closest('[data-ttclose]')) closeTikTok();
+  if (e.target.closest('[data-likes]')) openLikes();
+  if (e.target.closest('[data-tdyes]')) tdSwipe(1);
+  if (e.target.closest('[data-tdno]')) tdSwipe(-1);
+  if (e.target.closest('[data-tdinfo]') && tdL[tdI]) openProduct(tdL[tdI]);
+  if (e.target.closest('[data-tdagain]')){ tdL = ttList(); tdI = 0; tdHist = []; tdRender(); }
+  if (e.target.closest('[data-tdundo]')){ const h = tdHist.pop(); if (!h) return toast('Chưa có đôi nào để quay lại');
+    if (h.added) setLikes(likes().filter(id => id !== tdL[h.i].id)); tdI = h.i; tdRender(); }
+  const it = e.target.closest('[data-lk]'); if (!it || sheetView !== 'likes') return;
+  const p = byId(it.dataset.lk);
+  const z = e.target.closest('[data-lkz]'); if (z){ pick[p.id] = szv(z.dataset.lkz); openLikes(); return; }
+  if (e.target.closest('[data-lkadd]')){ if (!pick[p.id]) return toast(laMa(p) ? 'Chọn mã mũ trước nhé' : 'Chọn size trước nhé'); setQty(p.id, pick[p.id], 1); toast(`Đã thêm vào giỏ · ${szWord(p)} ${pick[p.id]}`); openLikes(); return; }
+  if (e.target.closest('[data-lkdel]')){ setLikes(likes().filter(id => id !== p.id)); openLikes(); }
 });
+document.addEventListener('click', e => { if (e.target.closest('[data-lkcart]')) openCart(); });
 function buyNow(p){
   if (!lineOf(p.id, pick[p.id])) setQty(p.id, pick[p.id], 1);
   openCheckout();
