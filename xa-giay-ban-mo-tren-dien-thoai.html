@@ -488,9 +488,9 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
           </select>
           <select class="sel" id="type" aria-label="Lọc theo kiểu giày" hidden><option value=""></option><option>Thể thao</option><option>Cao cổ</option><option>Sục · Dép</option><option>Mũ</option></select>
         </div>
+        <div class="vibes" id="vibes" aria-label="Chọn phong cách"></div>
         <div class="chips" id="brands" aria-label="Lọc theo hãng"></div>
         <div class="chips" id="colors" aria-label="Lọc theo màu"></div>
-        <div class="vibes" id="vibes" hidden></div>
         <div class="mysz" id="mysz" hidden></div>
         <div class="selrow"><span class="count" id="count"></span><button class="reset" id="reset" hidden>Xoá lọc</button><button class="reset" type="button" data-sizechart style="margin-left:auto">📏 Bảng size</button></div>
       </div>
@@ -951,8 +951,11 @@ const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replac
 function list(){
   const by = { new:(a,b)=>(!a.img - !b.img)||((b.tag==='Hàng mới về')-(a.tag==='Hàng mới về'))||(b.added||'').localeCompare(a.added||''), asc:(a,b)=>a.price-b.price, hot:(a,b)=>((b.tag==='Hot')-(a.tag==='Hot'))||(b.added||'').localeCompare(a.added||''), desc:(a,b)=>b.price-a.price,
     name:(a,b)=>a.name.localeCompare(b.name,'vi'), brand:(a,b)=>a.brand.localeCompare(b.brand,'vi')||a.price-b.price }[st.sort];
+  // Bấm phong cách (đang xếp Mới nhất): hàng mới về lên trước, rồi bán chạy (đã bán 30 ngày, nhãn 🔥)
+  const moiVe = p => /mới về/i.test(p.tag||'') ? 1 : 0, banChay = p => (p.sold||0) + (p.tag==='Hot' ? 1000 : 0);
+  const byVibe = (a,b) => (moiVe(b)-moiVe(a)) || (banChay(b)-banChay(a)) || (b.added||'').localeCompare(a.added||'');
   const [pa, pb] = st.price ? st.price.split('-').map(Number) : [0, Infinity];
-  const L = P.filter(p => hopVibe(p) && hopHang(p) && (!st.color || colorsOf(p).includes(st.color)) && (!st.size || laMu(p) || p.sizes.includes(+st.size)) && (!st.type || kieu(p)===st.type) && p.price >= pa && p.price < pb && (!st.q || norm(p.name+' '+p.brand).includes(norm(st.q)))).sort(by);
+  const L = P.filter(p => hopVibe(p) && hopHang(p) && (!st.color || colorsOf(p).includes(st.color)) && (!st.size || laMu(p) || p.sizes.includes(+st.size)) && (!st.type || kieu(p)===st.type) && p.price >= pa && p.price < pb && (!st.q || norm(p.name+' '+p.brand).includes(norm(st.q)))).sort(st.vibe && st.sort==='new' ? byVibe : by);
   const mu = L.filter(laMu), giay = L.filter(p => !laMu(p));
   return [...mu.slice(0, 4), ...giay, ...mu.slice(4)];   // 4 mũ đầu hiện trước giày cho khách biết shop có mũ, mũ còn lại xếp cuối
 }
