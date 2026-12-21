@@ -389,7 +389,11 @@ function ganLinkAnhDon_(row) {
   var v = sh.getRange(row, 1, 1, D.n).getValues()[0], g = function (k) { return D[k] ? v[D[k] - 1] : ''; };
   if (!g('tenKhach')) return;
   var items = []; try { items = JSON.parse(sh.getRange(row, D.sanPham).getNote() || '[]'); } catch (e) {}
-  var d = { n: g('tenKhach'), p: sdt_(g('sdtKhach')), a: [g('soNha'), g('phuong'), g('tinh')].filter(String).join(', '), g: g('ghiChu'),
+  var zaloCtv = ''; try {   // tên Zalo của CTV (tab CTV) để ghi vào tin gửi người đóng
+    var shC = shCtv_(), C = colCtv_(), vc = shC.getDataRange().getValues(), ma = String(g('maCtv'));
+    for (var i = 1; i < vc.length; i++) if (String(vc[i][C.ma - 1]) === ma) { zaloCtv = String(vc[i][C.tenZalo - 1] || ''); break; }
+  } catch (e) {}
+  var d = { z: zaloCtv, n: g('tenKhach'), p: sdt_(g('sdtKhach')), a: [g('soNha'), g('phuong'), g('tinh')].filter(String).join(', '), g: g('ghiChu'),
     c: +g('thuCod') || 0, h: g('hinhThuc') === 'CK full' ? 'full' : 'cod', k: g('maCtv'), m: g('maDon'),
     d: g('thoiGian') instanceof Date ? Utilities.formatDate(g('thoiGian'), 'Asia/Ho_Chi_Minh', 'HH:mm dd/MM') : String(g('thoiGian')),
     v: String(g('maVanDon') || '').split('.').pop().replace(/\D/g, '').slice(-6),
