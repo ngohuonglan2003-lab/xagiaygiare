@@ -85,14 +85,20 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 @media (prefers-reduced-motion:reduce){.fan figure{animation:none}html{scroll-behavior:auto}}
 
 /* Perks */
+.filters .search{flex:none;height:44px;width:100%}
+.perks1{margin:6px 0 0;font-size:14px;font-weight:600;color:var(--ink2)}
+.selrow2{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px}.selrow2::-webkit-scrollbar{display:none}
+.selrow2 .sel{flex:0 0 auto;height:40px;font-size:15px;padding:0 28px 0 13px;background-position:right 10px center;max-width:34%}
+.selrow2 .sel.on{border-color:var(--pink);color:var(--pink)}
+.mysz[hidden]{display:none!important}
 .perks{display:flex;gap:10px 22px;flex-wrap:wrap;margin:16px 0 4px;font-weight:600;font-size:16px}
 .perks span{display:inline-flex;align-items:center;gap:8px}
 .perks svg{flex:none}
 
 /* Shop section */
 section{padding:34px 0 10px}
-.sec-h{font-size:clamp(44px,11vw,72px);color:var(--espresso)}
-.filters{display:flex;flex-direction:column;gap:10px;margin:18px 0 18px}
+.sec-h{font-size:clamp(34px,9vw,60px);color:var(--espresso)}
+.filters{display:flex;flex-direction:column;gap:8px;margin:12px 0 10px}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:2px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 16px;font-weight:700;font-size:15px;color:var(--ink)}
@@ -353,8 +359,8 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
 .mysz .szr{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}.mysz .szr::-webkit-scrollbar{display:none}
 .mysz button{flex:none;min-width:46px;height:42px;border-radius:12px;border:2px solid var(--line);background:#fff;font:inherit;font-weight:800;font-size:16px;color:var(--ink);cursor:pointer}
 .mysz button.on{background:var(--pink);border-color:var(--pink);color:#fff}
-.vibes{margin:0 0 10px}.vibes .lb{display:block;font-weight:800;font-size:15px;margin:0 0 8px}
-.vibes .chips button{flex:none;border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;font-size:15px;color:var(--ink);cursor:pointer;white-space:nowrap}
+.vibes{margin:0}.vibes .lb{display:block;font-weight:800;font-size:15px;margin:0 0 8px}
+.vibes .chips button{flex:none;border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;font-size:14px;color:var(--ink);cursor:pointer;white-space:nowrap}
 .vibes .chips button.on{background:var(--espresso);border-color:var(--espresso);color:#fff}
 .vibes small{display:block;margin-top:6px;color:var(--ink2);font-size:13px}
 .card .vibe{margin:-2px 0 0;font-size:13.5px;line-height:1.35;color:var(--ink2);font-style:italic;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -370,7 +376,7 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
 .dtt .it b{font-size:14px;color:var(--pink)}
 .dtt .it em{font-style:normal;font-size:11.5px;font-weight:700;color:#15803d}
 .dtt .it i{position:absolute;top:10px;left:10px;font-style:normal;background:#facc15;color:#3b1d17;font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px}
-.ttbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 12px;border:0;border-radius:18px;padding:14px;background:linear-gradient(90deg,#111,#3a1c17);color:#fff;font:inherit;font-weight:800;font-size:17px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.ttbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 12px;border:0;border-radius:16px;padding:11px;background:linear-gradient(90deg,#111,#3a1c17);color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .ttbtn small{font-weight:600;opacity:.75;font-size:13px}
 .ttw{position:fixed;inset:0;z-index:66;background:radial-gradient(120% 80% at 50% 0%,#4a1f2a,#140a09);color:#fff;display:none;touch-action:none;overscroll-behavior:contain}
 .ttw.show{display:block}
@@ -468,30 +474,25 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
       <div class="inst-ban" id="installBan" hidden><img src="icon-192.png?v=3" alt=""><div><b>Cài web như app</b>Lần sau 1 chạm là vào xem giày, khỏi tìm link</div><button class="go" type="button" id="banGo">Cài</button><button class="no" type="button" id="banNo" aria-label="Ẩn">×</button></div>
       <p class="eyebrow" id="eyebrow">Chọn giày · ship 30.000đ đồng giá</p>
       <h2 class="big sec-h">GIÀY XẢ KHO</h2>
-      <div class="perks">
-        <span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f2457a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8" fill="#fff"/><circle cx="17" cy="17.5" r="1.8" fill="#fff"/></svg>Ship COD GHTK 30K</span>
-        <span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f2457a" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Cọc 30K/đôi</span>
-        <span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f2457a" stroke-width="2" stroke-linejoin="round"><path d="M3 8l9-4 9 4v8l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v8"/></svg>New full box</span>
-        <span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f2457a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Kiểm tra hàng trước khi trả tiền</span>
-      </div>
+      <p class="perks1">🚚 Ship COD 30K · 📦 Full box · ✅ Kiểm hàng trước khi trả</p>
       <div class="filters">
-        <div class="vibes" id="vibes" aria-label="Chọn phong cách"></div>
-        <div class="mysz" id="mysz" aria-label="Chọn size của bạn"></div>
-        <div class="chips" id="brands" aria-label="Lọc theo hãng"></div>
-        <div class="selrow">
-          <input class="search" id="q" type="search" placeholder="Tìm mẫu giày..." autocomplete="off" aria-label="Tìm mẫu giày">
-          <select class="sel" id="size" aria-label="Lọc theo size"><option value="">Mọi size</option></select>
-          <select class="sel" id="type" aria-label="Lọc theo kiểu giày"><option value="">Mọi kiểu</option><option>Thể thao</option><option>Cao cổ</option><option>Sục · Dép</option><option>Mũ</option></select>
-          <select class="sel" id="priceF" aria-label="Lọc theo giá"><option value="">Mọi giá</option><option value="0-100000">Dưới 100K</option><option value="100000-130000">100K – 120K</option><option value="130000-999999999">Từ 130K</option></select>
+        <input class="search" id="q" type="search" placeholder="🔍 Tìm mẫu giày (vd: AF1, Samba…)" autocomplete="off" aria-label="Tìm mẫu giày">
+        <div class="selrow2">
+          <select class="sel" id="size" aria-label="Lọc theo size"><option value="">Size</option></select>
+          <select class="sel" id="brands" aria-label="Lọc theo hãng"><option value="">Hãng</option></select>
+          <select class="sel" id="priceF" aria-label="Lọc theo giá"><option value="">Giá</option><option value="0-100000">Dưới 100K</option><option value="100000-130000">100K – 120K</option><option value="130000-999999999">Từ 130K</option></select>
           <select class="sel" id="sort" aria-label="Sắp xếp">
             <option value="new">Mới nhất</option>
-            <option value="hot">Bán chạy (Hot)</option>
+            <option value="hot">Bán chạy</option>
             <option value="asc">Giá rẻ → đắt</option>
             <option value="desc">Giá đắt → rẻ</option>
             <option value="name">Tên A → Z</option>
             <option value="brand">Theo hãng</option>
           </select>
+          <select class="sel" id="type" aria-label="Lọc theo kiểu giày" hidden><option value=""></option><option>Thể thao</option><option>Cao cổ</option><option>Sục · Dép</option><option>Mũ</option></select>
         </div>
+        <div class="vibes" id="vibes" aria-label="Chọn phong cách"></div>
+        <div class="mysz" id="mysz" hidden></div>
         <div class="selrow"><span class="count" id="count"></span><button class="reset" id="reset" hidden>Xoá lọc</button><button class="reset" type="button" data-sizechart style="margin-left:auto">📏 Bảng size</button></div>
       </div>
       <button type="button" class="ttbtn" data-tiktok>🔥 Quẹt chọn giày kiểu Tinder</button>
@@ -635,7 +636,7 @@ const VIBES = [
 const hopVibe = p => { const v = VIBES.find(x => x[0] === st.vibe); return !v || laMu(p) || v[3](p); };
 function renderVibes(){
   const v = VIBES.find(x => x[0] === st.vibe);
-  $('#vibes').innerHTML = `<span class="lb">✨ Bạn muốn trông thế nào?</span><div class="chips">` + VIBES.map(([k, l]) => `<button type="button" class="${k===st.vibe?'on':''}" data-vibe="${k}" aria-pressed="${k===st.vibe}">${l}</button>`).join('') + `</div>`
+  $('#vibes').innerHTML = `<div class="chips">` + VIBES.map(([k, l]) => `<button type="button" class="${k===st.vibe?'on':''}" data-vibe="${k}" aria-pressed="${k===st.vibe}">${l}</button>`).join('') + `</div>`
     + (v ? `<small>${esc(v[2])} · bấm lại để xem tất cả</small>` : '');
 }
 const kieu = p => laMu(p) ? 'Mũ' : /sục|crocs|dép|slip-on|mule/i.test(p.name) ? 'Sục · Dép' : /cao cổ|jordan 4|1970s cao/i.test(p.name) ? 'Cao cổ' : 'Thể thao';
@@ -698,7 +699,7 @@ function applyCatalog(list){
   moi.sort((a,b) => (b.sold||0) - (a.sold||0));
   $('#fan').innerHTML = [moi[1], moi[0], moi[2]].filter((p,i,a) => p && a.indexOf(p)===i).map(p => `<figure><img src="${esc(p.img)}" alt="${esc(p.name)}"></figure>`).join('');
   const sizes = [...new Set(P.flatMap(p => p.sizes))].filter(s => typeof s === 'number').sort((a,b)=>a-b);
-  $('#size').innerHTML = `<option value="">Mọi size</option>` + sizes.map(s => `<option value="${s}" ${String(s)===st.size?'selected':''}>Size ${s}</option>`).join('');
+  $('#size').innerHTML = `<option value="">Size</option>` + sizes.map(s => `<option value="${s}" ${String(s)===st.size?'selected':''}>Size ${s}</option>`).join('');
   szList = sizes; if (st.size && !sizes.includes(+st.size)) st.size = ''; renderMySize(); renderVibes(); if (st.size) chonSize(st.size);
   cart = cart.filter(i => { const p = byId(i.id); return p && p.sizes.includes(i.size); });
   store.set('cart_v2', cart);
@@ -706,9 +707,9 @@ function applyCatalog(list){
 }
 function renderBrands(){
   const all = [['','Tất cả',P.length], ...brands.map(b => [b,b,P.filter(p=>p.brand===b).length])];
-  $('#brands').innerHTML = all.map(([v,l,c]) => `<button class="chip ${st.brand===v?'on':''}" data-b="${esc(v)}" aria-pressed="${st.brand===v}">${esc(l)}<small>${c}</small></button>`).join('');
+  $('#brands').innerHTML = all.map(([v,l,c]) => `<option value="${esc(v)}" ${st.brand===v?'selected':''}>${v ? esc(l) + ' (' + c + ')' : 'Hãng'}</option>`).join('');
 }
-$('#brands').onclick = e => { const b = e.target.closest('.chip'); if(!b) return; st.brand = b.dataset.b; renderBrands(); render(); };
+$('#brands').onchange = e => { st.brand = e.target.value; render(); };
 $('#size').onchange = e => { chonSize(e.target.value); render(); };
 /* ---------- size của bạn: bấm 1 lần, web nhớ, chỉ hiện mẫu còn size đó ---------- */
 var szList = [];
@@ -768,7 +769,7 @@ const imgOr = (p, src) => (src = src || p.img) ? `<img src="${esc(src)}" alt="${
 function render(){
   const L = list();
   $('#count').textContent = `${L.length} mẫu${st.size ? ' còn size ' + st.size : ''}`;
-  renderRecent(); renderDTT();
+  renderRecent(); renderDTT(); [['#size',st.size],['#brands',st.brand],['#priceF',st.price]].forEach(([k,v]) => $(k).classList.toggle('on', !!v));
   $('#reset').hidden = !(st.brand||st.size||st.q||st.type||st.price||st.vibe);
   $('#grid').innerHTML = L.length ? L.map(p => {
     const sz = pick[p.id], l = sz && lineOf(p.id, sz), inCart = cart.some(i=>i.id===p.id);
@@ -865,7 +866,7 @@ function renderDTT(){
     (p.sold||0)*3 + (p.tag==='Hot'?6:0) + (de(p)?2:0) + (p.price<=130000?2:0) + (p.sizes.length>=5?2:0) + (/sắp hết/i.test(p.tag||'')?-3:0)])
     .sort((a,b) => b[1]-a[1]).slice(0, coMoi ? 12 : 8).map(x => x[0]);
   el.hidden = L.length < 3;
-  el.innerHTML = L.length < 3 ? '' : (coMoi ? `<h4>🆕 Hàng mới về – đáng tiền nhất</h4><p>Lô mới vừa về, đủ size, đẹp nhất shop · tính ra mỗi ngày chỉ vài nghìn</p>` : `<h4>💎 Đôi đáng tiền nhất</h4><p>Bán chạy · đủ size · phối được nhiều đồ · tính ra mỗi ngày chỉ vài nghìn</p>`) + `<div class="mkrow">${L.map((p,k) => `<button type="button" class="it" data-dtt="${esc(p.id)}">${k<3?`<i>TOP ${k+1}</i>`:''}<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy"><small>${esc(p.name)}</small><b>${vnd(p.price)}</b><em>≈ ${moiNgay(p.price)}/ngày trong 1 tháng</em></button>`).join('')}</div>`;
+  el.innerHTML = L.length < 3 ? '' : (coMoi ? `<h4>🆕 Hàng mới về – đáng tiền nhất</h4><p>Lô mới vừa về · đủ size · đẹp nhất shop</p>` : `<h4>💎 Đôi đáng tiền nhất</h4><p>Bán chạy · đủ size · phối được nhiều đồ · tính ra mỗi ngày chỉ vài nghìn</p>`) + `<div class="mkrow">${L.map((p,k) => `<button type="button" class="it" data-dtt="${esc(p.id)}">${k<3?`<i>TOP ${k+1}</i>`:''}<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy"><small>${esc(p.name)}</small><b>${vnd(p.price)}</b><em>≈ ${moiNgay(p.price)}/ngày trong 1 tháng</em></button>`).join('')}</div>`;
 }
 $('#dtt').onclick = e => { const b = e.target.closest('[data-dtt]'); if (b) openProduct(byId(b.dataset.dtt)); };
 function renderRecent(){
