@@ -231,6 +231,7 @@ function datDon_(p) {
 
   var lock = LockService.getScriptLock(); lock.waitLock(25000);
   try {
+    damBaoCotAnh_();
     var sh = shDon_(), D = colDon_();
     if (p.uid && sh.getLastRow() > 1) {                // chống gửi trùng (bấm 2 lần / mạng chậm gửi lại)
       var cu = sh.getRange(2, D.maDon, sh.getLastRow() - 1, 1).getValues(), he = sh.getRange(2, D.heThong, sh.getLastRow() - 1, 1).getValues();
@@ -278,7 +279,7 @@ function datDon_(p) {
     sh.getRange(r, D.laiTinh).setFormula('=IF(AND(' + L('giaoTC') + ';NOT(' + L('huy') + '));' + L('laiDuKien') + ';0)');
     sh.setRowHeight(r, 90);
     SpreadsheetApp.flush();
-    ganLinkAnhDon_(r);
+    ganLinkAnhDon_(r, true);   // ghi đủ Ảnh..Ảnh 6 (mỗi đôi 1 ảnh)
     guiEmail_('🛒 Đơn CTV mới ' + maDon + ' · ' + c.ma + ' ' + c.ten + ' · ' + (full ? 'CK full' : 'COD'), [
       ['Mã đơn nội bộ', maDon], ['CTV', c.ma + ' · ' + c.ten + ' · ' + c.sdt],
       ['Giày', items.map(function (it) { return it.name + ' | size ' + it.size + ' × ' + it.qty; }).join('\n')],
@@ -382,13 +383,63 @@ function donCuaToi_(p, loc) {
   return { ok: true, ctv: congKhai_(c), sum: sum, orders: out };
 }
 
+/* Cột ảnh: "Ảnh", "Ảnh 2" … "Ảnh 6" — mỗi đôi 1 ảnh theo thứ tự trong ô Sản phẩm */
+var SO_COT_ANH = 6;
+function cotAnh_(sh) {
+  var H = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(function (h) { return String(h).trim(); }), out = [];
+  H.forEach(function (h, i) { var m = h.match(/^Ảnh(?: (\d+))?$/); if (m) out.push({ c: i + 1, k: +(m[1] || 1) }); });
+  return out.sort(function (a, b) { return a.k - b.k; }).map(function (x) { return x.c; });
+}
+/** Chưa có cột Ảnh 2..6 thì tự chèn ngay sau cột "Ảnh" (công thức các cột khác tự dời theo) */
+function damBaoCotAnh_() {
+  var sh = shDon_(), ds = cotAnh_(sh);
+  if (!ds.length || ds.length >= SO_COT_ANH) return;
+  var cuoi = ds[ds.length - 1], them = SO_COT_ANH - ds.length;
+  sh.insertColumnsAfter(cuoi, them);
+  var ten = []; for (var k = ds.length + 1; k <= SO_COT_ANH; k++) ten.push('Ảnh ' + k);
+  sh.getRange(1, cuoi + 1, 1, them).setValues([ten]);
+  for (var c = cuoi + 1; c <= cuoi + them; c++) sh.setColumnWidth(c, sh.getColumnWidth(ds[0]));
+}
+var ANH_KHO_ = null, ANH_MU_ = {};
+/** Ảnh trong Kho giày theo tên mẫu (mũ có mã Mk → ảnh chi tiết thứ k) */
+function anhKho_(ten, size) {
+  if (!ANH_KHO_) {
+    ANH_KHO_ = {}; ANH_MU_ = {};
+    try {
+      var k = kho_(), cC = k.v[0].map(bo_).findIndex(function (h) { return h.indexOf('anh chi tiet') === 0; });
+      for (var i = 1; i < k.v.length; i++) {
+        var t = String(k.v[i][k.ten]).trim(); ANH_KHO_[t] = anhUrl_(k.v[i][k.anh]);
+        if (cC >= 0) ANH_MU_[t] = String(k.v[i][cC] || '').split('\n').map(anhUrl_).filter(String);
+      }
+    } catch (e) {}
+  }
+  ten = String(ten).trim();
+  var mk = String(size || '').trim().match(/^M(\d+)$/i), ds = ANH_MU_[ten] || [];
+  if (mk && ds[+mk[1] - 1]) return ds[+mk[1] - 1];
+  return ANH_KHO_[ten] || '';
+}
+
 /* ================= LINK ẢNH ĐƠN GỬI NGƯỜI ĐÓNG ================= */
-function ganLinkAnhDon_(row) {
+// Luôn đọc chữ trong ô "Sản phẩm": shop sửa mẫu / size / SL là ảnh đơn đổi theo.
+// doiAnh = true (shop vừa sửa ô Sản phẩm, hoặc đơn mới) → cột Ảnh..Ảnh 6 và Số đôi cũng đổi theo.
+function ganLinkAnhDon_(row, doiAnh) {
   var sh = shDon_(), D = colDon_();
   if (!D.anhDon) return;
   var v = sh.getRange(row, 1, 1, D.n).getValues()[0], g = function (k) { return D[k] ? v[D[k] - 1] : ''; };
   if (!g('tenKhach')) return;
-  var items = []; try { items = JSON.parse(sh.getRange(row, D.sanPham).getNote() || '[]'); } catch (e) {}
+  var goc = []; try { goc = JSON.parse(sh.getRange(row, D.sanPham).getNote() || '[]'); } catch (e) {}
+  var items = String(g('sanPham')).split('\n').map(function (d) {
+    var m = d.replace(/^\s*(\d+\)|-)\s*/, '').match(/^(.+?)\s*\|\s*size\s*([^|]+?)\s*\|\s*SL\s*(\d+)/i); return m ? { name: m[1].trim(), size: m[2].trim(), qty: +m[3] } : null;
+  }).filter(Boolean);
+  var docDuoc = items.length > 0;
+  if (!docDuoc) items = goc.map(function (x) { return { name: x.name, size: x.size, qty: x.qty, img: x.img }; });
+  items.forEach(function (it) {
+    if (it.img) return;
+    var cung = function (x) { return String(x.name).trim() === it.name; };
+    var x = goc.filter(function (x) { return cung(x) && String(x.size).trim() === String(it.size).trim(); })[0]
+      || (/^M\d+$/i.test(it.size) ? null : goc.filter(cung)[0]);   // mũ đổi mã khác thì không lấy ảnh mã cũ
+    it.img = (x && x.img) || anhKho_(it.name, it.size) || '';
+  });
   var zaloCtv = ''; try {   // tên Zalo của CTV (tab CTV) để ghi vào tin gửi người đóng
     var shC = shCtv_(), C = colCtv_(), vc = shC.getDataRange().getValues(), ma = String(g('maCtv'));
     for (var i = 1; i < vc.length; i++) if (String(vc[i][C.ma - 1]) === ma) { zaloCtv = String(vc[i][C.tenZalo - 1] || ''); break; }
@@ -400,6 +451,14 @@ function ganLinkAnhDon_(row) {
     i: items.map(function (it) { return [it.name, it.size, +it.qty || 1]; }), ii: items.map(function (it) { return it.img || ''; }) };
   var url = WEB_ANH_DON + '?d=' + Utilities.base64EncodeWebSafe(JSON.stringify(d), Utilities.Charset.UTF_8);
   sh.getRange(row, D.anhDon).setFormula('=HYPERLINK("' + url + '";"📷 Mở ảnh đơn")');
+  if (!doiAnh || !docDuoc) return;
+  var moi = []; items.forEach(function (it) { for (var q = 0; q < (+it.qty || 1); q++) moi.push(it.img); });
+  cotAnh_(sh).forEach(function (c, j) {
+    var o = sh.getRange(row, c), cu = (o.getFormula().match(/IMAGE\("([^"]+)"/i) || [])[1] || '';
+    if (moi[j]) { if (moi[j] !== cu) o.setFormula('=IMAGE("' + String(moi[j]).replace(/"/g, '') + '")'); }
+    else if (j >= moi.length) o.clearContent();
+  });
+  if (D.soDoi && !sh.getRange(row, D.soDoi).getFormula()) sh.getRange(row, D.soDoi).setValue(moi.length);
 }
 function taoLinkTatCa() {
   for (var r = 2; r <= shDon_().getLastRow(); r++) ganLinkAnhDon_(r);
@@ -547,12 +606,13 @@ function khiSuaSheet(e) {
   }
   if (sh.getName() !== TAB_DON || r.getRow() < 2) return;
   var D = colDon_(), col = r.getColumn();
+  if (col === D.sanPham) { damBaoCotAnh_(); D = colDon_(); col = D.sanPham; }   // lần đầu sửa ô Sản phẩm: tự thêm cột Ảnh 2..6
   for (var row = r.getRow(); row <= r.getLastRow(); row++) {
     var val = sh.getRange(row, col).getValue();
     if (col === D.duyet && val === true) { sh.getRange(row, D.trangThai).setValue('Đang gửi GHTK…'); guiMotDon_(row); }
     else if (col === D.huy) huyDon_(row, val === true);
     else if (col === D.daTra) sh.getRange(row, D.ngayTra).setValue(val === true ? new Date() : '');
-    if (col !== D.anhDon && col !== D.daTra && col !== D.ngayTra) ganLinkAnhDon_(row);
+    if (col !== D.anhDon && col !== D.daTra && col !== D.ngayTra) ganLinkAnhDon_(row, col === D.sanPham);
   }
 }
 /** CTV tự huỷ đơn trên web: chỉ được khi đơn CHƯA duyệt và CHƯA có mã vận đơn (khách không mua nữa / nhập sai).
