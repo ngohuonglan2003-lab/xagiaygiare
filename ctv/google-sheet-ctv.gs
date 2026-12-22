@@ -96,6 +96,13 @@ function giaSo_(x) {
   return /k/.test(t) ? Math.round(n * 1000) : Math.round(n);
 }
 function sizes_(v) {
+  var mauSz = [];   // theo màu (vd dép): "Hồng: 40-43; Nâu: 36-39" → "Hồng 40", "Hồng 41"…
+  String(v || '').split(/[;\n]/).forEach(function (seg) {
+    var m = seg.match(/^\s*([^:]*\D)\s*:\s*(\d.*)$/); if (!m) return;
+    var mau = m[1].trim(); mau = mau.charAt(0).toUpperCase() + mau.slice(1);
+    sizes_(m[2]).forEach(function (n) { if (typeof n === 'number') mauSz.push(mau + ' ' + n); });
+  });
+  if (mauSz.length) return mauSz;
   var ma = String(v || '').match(/\bM\d{1,3}\b/gi);   // mũ gộp 1 dòng: mã M1, M2…
   if (ma) return ma.map(function (x) { return x.toUpperCase(); }).filter(function (x, i, a) { return a.indexOf(x) === i; });
   var out = [];
@@ -400,7 +407,7 @@ function damBaoCotAnh_() {
   sh.getRange(1, cuoi + 1, 1, them).setValues([ten]);
   for (var c = cuoi + 1; c <= cuoi + them; c++) sh.setColumnWidth(c, sh.getColumnWidth(ds[0]));
 }
-var ANH_KHO_ = null, ANH_MU_ = {};
+var ANH_KHO_ = null, ANH_MU_ = {}, ANH_MAU_ = {};
 /** Ảnh trong Kho giày theo tên mẫu (mũ có mã Mk → ảnh chi tiết thứ k) */
 function anhKho_(ten, size) {
   if (!ANH_KHO_) {
@@ -410,12 +417,16 @@ function anhKho_(ten, size) {
       for (var i = 1; i < k.v.length; i++) {
         var t = String(k.v[i][k.ten]).trim(); ANH_KHO_[t] = anhUrl_(k.v[i][k.anh]);
         if (cC >= 0) ANH_MU_[t] = String(k.v[i][cC] || '').split('\n').map(anhUrl_).filter(String);
+        ANH_MAU_[t] = sizes_(k.v[i][k.size]).map(function (z) { var m = String(z).match(/^(.*\D)\s+\d{2}$/); return m ? m[1].toLowerCase() : ''; })
+          .filter(function (x, j, a) { return x && a.indexOf(x) === j; });   // dép theo màu: ảnh chi tiết thứ k = màu thứ k
       }
     } catch (e) {}
   }
   ten = String(ten).trim();
   var mk = String(size || '').trim().match(/^M(\d+)$/i), ds = ANH_MU_[ten] || [];
   if (mk && ds[+mk[1] - 1]) return ds[+mk[1] - 1];
+  var mm = String(size || '').trim().match(/^(.*\D)\s+\d{2}$/), kk = mm ? (ANH_MAU_[ten] || []).indexOf(mm[1].trim().toLowerCase()) : -1;
+  if (kk >= 0 && ds[kk]) return ds[kk];
   return ANH_KHO_[ten] || '';
 }
 

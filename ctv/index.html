@@ -721,6 +721,12 @@ function parseCSV(t){
   return rows;
 }
 function parseSizes(v){
+  if (/[^\d\s,;:\-–→>]\s*:\s*\d/.test(String(v))) {   // theo màu (vd dép): "Hồng: 40-43; Nâu: 36-39" → "Hồng 40"…
+    const out = [];
+    String(v).split(/[;\n]/).forEach(seg => { const m = seg.match(/^\s*([^:]+?)\s*:\s*(.+)$/); if (!m) return;
+      const mau = m[1].trim().replace(/^./, c => c.toUpperCase()); parseSizes(m[2]).forEach(n => typeof n === 'number' && out.push(mau + ' ' + n)); });
+    if (out.length) return out;
+  }
   const ma = String(v).match(/\bM\d{1,3}\b/gi); if (ma) return [...new Set(ma.map(x => x.toUpperCase()))];   // mũ: mã M1, M2…
   const out = new Set(); String(v).replace(/(\d{2})\s*(?:-|–|→|->|đến|den)\s*(\d{2})|(\d{2})/g, (m, a, b, c) => { if (a){ for (let x = +a; x <= +b && x - a < 30; x++) out.add(x); } else out.add(+c); return m; });
   if (!out.size && /free/i.test(String(v))) return ['Freesize'];
@@ -768,8 +774,14 @@ function toggleFav(id){
 const byId = id => P.find(p => p.id === id);
 const giam = () => Math.max(0, +(me && me.giam) || 0);                 // CTV được shop giảm giá gốc mỗi đôi (mũ không được giảm)
 // Mũ gộp 1 bài: size = mã (M1, M2…), ảnh 0 = ảnh ghép, ảnh k = mã Mk
-const laMa = p => !!p && p.sizes.some(z => /^M\d+$/.test(z.s));
-const maIdx = (p, z) => laMa(p) ? p.sizes.findIndex(x => x.s === z) + 1 : 0;
+// Hàng chọn theo MÀU + size (vd dép): size dạng "Hồng 40"; ảnh 1 = ảnh ghép, ảnh 2.. = từng màu theo thứ tự trong cột Size
+const MAU_SZ = /^(.*\D)\s+(\d{2})$/;
+const mauCua = z => (String(z).match(MAU_SZ) || [])[1] || '';
+const soCua = z => { const m = String(z).match(MAU_SZ); return m ? +m[2] : +z || 0; };
+const laMauSz = p => !!p && p.sizes.some(z => MAU_SZ.test(z.s));
+const dsMau = p => [...new Set(p.sizes.map(z => mauCua(z.s)).filter(Boolean))];
+const laMa = p => !!p && (p.sizes.some(z => /^M\d+$/.test(z.s)) || laMauSz(p));
+const maIdx = (p, z) => laMauSz(p) ? dsMau(p).indexOf(mauCua(z)) + 1 : laMa(p) ? p.sizes.findIndex(x => x.s === z) + 1 : 0;
 const imgFor = (p, z) => (maIdx(p, z) && p.imgs[maIdx(p, z)]) || p.imgs[0] || '';
 const laMu = p => !!p && (/^mũ(\s|$)/i.test(String(p.name || '').trim()) || /^mũ$/i.test(String(p.brand || '').trim()));
 const gia = p => (p && p.price) || 0;                                 // web hiện giá gốc bình thường; ưu đãi chỉ trừ lúc thanh toán
@@ -822,7 +834,7 @@ const COLORS = [
 ];
 function colorsOf(p){
   if (p._c) return p._c;
-  const w = String(p.name || '').toLowerCase().normalize('NFC').split(/[^\p{L}\p{N}]+/u);
+  const w = String((p.name || '') + ' ' + (laMauSz(p) ? dsMau(p).join(' ') : '')).toLowerCase().normalize('NFC').split(/[^\p{L}\p{N}]+/u);
   return (p._c = COLORS.filter(c => c[3].some(k => w.includes(k))).map(c => c[0]));
 }
 function drawColors(){
@@ -871,7 +883,7 @@ $('#recent').onclick = e => { if (e.target.closest('#recClr')){ store.set(recKey
 function render(){
   const toks = norm(st.q).replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean);
   drawRecent();
-  const F = favs(), L = P.filter(p => (!st.brand || (st.brand === '__fav' ? F.has(p.id) : p.brand === st.brand)) && (!st.color || colorsOf(p).includes(st.color)) && (!st.size || p.sizes.some(z => z.s === st.size)) && (!toks.length || matchQ(p, toks)))
+  const F = favs(), L = P.filter(p => (!st.brand || (st.brand === '__fav' ? F.has(p.id) : p.brand === st.brand)) && (!st.color || colorsOf(p).includes(st.color)) && (!st.size || p.sizes.some(z => z.s === st.size || soCua(z.s) === +st.size)) && (!toks.length || matchQ(p, toks)))
     .sort(SORTS[st.sort] || SORTS.new);
   { const mu = L.filter(laMu), giay = L.filter(p => !laMu(p)); L.splice(0, L.length, ...mu.slice(0, 4), ...giay, ...mu.slice(4)); }   // 4 mũ đầu hiện trước giày, mũ còn lại xếp cuối
   $('#count').textContent = P.length ? `${L.length} mẫu${st.size ? ' có size ' + st.size : ''}${st.color ? ' · màu ' + COLORS.find(c => c[0] === st.color)[1].toLowerCase() : ''}` : '';
@@ -920,9 +932,9 @@ function openProduct(p){
       </div>
       ${p.desc ? `<p style="margin:4px 0;color:var(--ink2);font-size:14px">${esc(p.desc)}</p>` : ''}
       <button type="button" class="favbtn ${isFav(p.id) ? 'on' : ''}" id="pFav" style="margin-top:6px">${isFav(p.id) ? '❤️ Đã lưu yêu thích' : '🤍 Lưu vào Yêu thích'}</button>
-      <div class="lbl" style="margin-top:10px">${laMa(p) ? 'Chọn mã mũ' : 'Chọn size'} <small class="hint" style="display:inline;font-weight:600">${laMa(p) ? '(bấm mã nào hiện ảnh mã đó, chọn được nhiều mã)' : '(bấm được nhiều size)'}</small></div>
+      <div class="lbl" style="margin-top:10px">${laMauSz(p) ? 'Chọn màu + size' : laMa(p) ? 'Chọn mã mũ' : 'Chọn size'} <small class="hint" style="display:inline;font-weight:600">${laMauSz(p) ? '(bấm màu nào hiện ảnh màu đó, chọn được nhiều)' : laMa(p) ? '(bấm mã nào hiện ảnh mã đó, chọn được nhiều mã)' : '(bấm được nhiều size)'}</small></div>
       <div class="szpick">${p.sizes.map(z => `<button type="button" data-s="${z.s}" class="${sel[z.s] ? 'on' : ''}"><b>${z.s}</b><small>${z.n != null ? 'còn ' + z.n : 'có hàng'}</small></button>`).join('')}</div>
-      ${ks.length ? `<div class="selsz">${ks.map(z => { const m = stockOf(p, z); return `<div class="r"><span><b>${laMa(p) ? 'Mã' : 'Size'} ${z}</b>${m != null ? `<small>còn ${m}</small>` : ''}</span><span style="display:flex;align-items:center;gap:6px"><span class="stepper"><button type="button" data-q="${z}" data-v="-1">−</button><span>${sel[z]}</span><button type="button" data-q="${z}" data-v="1">+</button></span><button type="button" class="rm" data-rm="${z}" aria-label="Bỏ size ${z}">×</button></span></div>`; }).join('')}
+      ${ks.length ? `<div class="selsz">${ks.map(z => { const m = stockOf(p, z); return `<div class="r"><span><b>${laMauSz(p) ? '' : laMa(p) ? 'Mã' : 'Size'} ${z}</b>${m != null ? `<small>còn ${m}</small>` : ''}</span><span style="display:flex;align-items:center;gap:6px"><span class="stepper"><button type="button" data-q="${z}" data-v="-1">−</button><span>${sel[z]}</span><button type="button" data-q="${z}" data-v="1">+</button></span><button type="button" class="rm" data-rm="${z}" aria-label="Bỏ size ${z}">×</button></span></div>`; }).join('')}
         ${ks.length > 1 ? `<div class="r"><span>Tổng</span><b>${tot} đôi · ${vnd(gia(p) * tot)}</b></div>` : ''}</div>` : ''}
       <div class="err" id="pErr"></div>
       <button class="btn" type="button" id="addC">Thêm vào giỏ đơn</button>
@@ -947,7 +959,7 @@ function openProduct(p){
     });
     const add = () => {
       const ks = p.sizes.map(z => z.s).filter(z => sel[z]);
-      if (!ks.length){ $('#pErr').textContent = laMa(p) ? 'Chọn mã mũ nhé' : 'Chọn size nhé'; return false; }
+      if (!ks.length){ $('#pErr').textContent = laMauSz(p) ? 'Chọn màu + size nhé' : laMa(p) ? 'Chọn mã mũ nhé' : 'Chọn size nhé'; return false; }
       for (const z of ks){
         const it = cart.find(i => i.id === p.id && i.size === z), m = stockOf(p, z), have = it ? it.qty : 0;
         if (m != null && have + sel[z] > m){ $('#pErr').textContent = `Size ${z} chỉ còn ${m} đôi${have ? ` (giỏ đã có ${have})` : ''}`; return false; }
@@ -992,7 +1004,7 @@ const gocTotal = () => cart.reduce((s, i) => s + gia(byId(i.id)) * i.qty, 0) || 
 function openCart(){
   if (!cart.length){ openSheet(head('Giỏ đơn') + `<p class="empty">Giỏ đơn đang trống.<br>Chọn giày trong Kho hàng nhé.</p><button class="btn" type="button" id="goK">Xem kho hàng</button>`); $('#goK').onclick = () => { closeSheet(); showTab('shop'); }; return; }
   openSheet(head('Giỏ đơn') + cart.map((i, k) => { const p = byId(i.id); return `<div class="line">${im(imgFor(p, i.size), 150, 'alt=""')}
-      <div class="t"><b>${esc(p.name)}</b>${laMa(p) ? 'Mã' : 'Size'} ${esc(i.size)} · ${vnd(gia(p))}${stockOf(p, i.size) != null ? ` · còn ${stockOf(p, i.size)}` : ''}</div>
+      <div class="t"><b>${esc(p.name)}</b>${laMauSz(p) ? '' : laMa(p) ? 'Mã' : 'Size'} ${esc(i.size)} · ${vnd(gia(p))}${stockOf(p, i.size) != null ? ` · còn ${stockOf(p, i.size)}` : ''}</div>
       <div class="stepper"><button type="button" data-k="${k}" data-v="-1">−</button><span>${i.qty}</span><button type="button" data-k="${k}" data-v="1">+</button></div></div>`; }).join('')
     + `<div class="sum"><div class="big"><span>Tổng giá gốc</span><span>${vnd(gocTotal())}</span></div></div>
       <p class="hint" style="margin-top:-4px">1 đơn = 1 khách. Giỏ này sẽ gửi cho cùng 1 địa chỉ.</p>
