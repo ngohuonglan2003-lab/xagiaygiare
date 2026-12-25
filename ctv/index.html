@@ -703,11 +703,14 @@ function showTab(t){
 document.querySelectorAll('nav.tabs [data-tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 
 /* ================= KHO HÀNG (đọc Sheet Kho giày) ================= */
+// Ảnh lưu trên GitHub: tải thẳng từ trang web shop (github.io) thay vì raw.githubusercontent.com — mạng VN hay chặn/chậm raw.githubusercontent
+const RAW_IMG = /^https:\/\/raw\.githubusercontent\.com\/ngohuonglan2003-lab\/[^/]+\/claude\/optimistic-franklin-7vw7bp\/(.+)$/;
+const rawToSite = u => { const m = /github\.io$/.test(location.hostname) && u.match(RAW_IMG); return m ? new URL("../" + m[1], location.href).href : u; };
 function driveUrl(u){
-  u = String(u || '').trim(); if (!u) return '';
+  u = rawToSite(String(u || '').trim()); if (!u) return '';
   const m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([-\w]{20,})/) || u.match(/docs\.google\.com\/.*\/d\/([-\w]{20,})/);
   if (m) return `https://lh3.googleusercontent.com/d/${m[1]}=w1000`;
-  if (!/^https?:/.test(u) && /\.(jpe?g|png|webp)$/i.test(u)) return (C.imageBase || '') + u;
+  if (!/^https?:/.test(u) && /\.(jpe?g|png|webp)$/i.test(u)) return rawToSite((C.imageBase || '') + u);
   return u;
 }
 function parseCSV(t){

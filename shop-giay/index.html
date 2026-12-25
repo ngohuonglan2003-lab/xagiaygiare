@@ -651,8 +651,11 @@ const kieu = p => laMu(p) ? 'Mũ' : /sục|crocs|dép|slip-on|mule/i.test(p.name
 const pick = {}; // product id -> chosen size
 
 /* ---------- catalog: Google Sheet "Kho giày" -> fallback products.js ---------- */
+// Ảnh lưu trên GitHub: tải thẳng từ trang web shop (github.io) thay vì raw.githubusercontent.com — mạng VN hay chặn/chậm raw.githubusercontent
+const RAW_IMG = /^https:\/\/raw\.githubusercontent\.com\/ngohuonglan2003-lab\/[^/]+\/claude\/optimistic-franklin-7vw7bp\/(.+)$/;
+const rawToSite = u => { const m = /github\.io$/.test(location.hostname) && u.match(RAW_IMG); return m ? new URL("../" + m[1], location.href).href : u; };
 function driveUrl(u){
-  u = String(u||'').trim(); if (!u) return '';
+  u = rawToSite(String(u||'').trim()); if (!u) return '';
   const m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([-\w]{20,})/) || u.match(/docs\.google\.com\/.*\/d\/([-\w]{20,})/);
   return m ? `https://lh3.googleusercontent.com/d/${m[1]}=w1200` : u;
 }
