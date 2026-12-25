@@ -53,8 +53,12 @@
   const text = `${d.n}${d.v ? ' - ' + d.v : ''}\nSĐT: ${d.p}\nTHU COD: ${vnd(d.c)}${depTxt}\nĐịa chỉ: ${d.a}\n${kieu}${d.g ? '\nGhi chú: ' + d.g : ''}`;   // sau tên: 6 số cuối mã vận đơn
   $('#txt').textContent = text;
 
-  const loadImg = src => new Promise(res => { if (!src) return res(null); const im = new Image(); im.crossOrigin = 'anonymous';
+  // Ảnh lưu trên GitHub: tải từ chính trang web (github.io) trước — mạng VN hay chặn raw.githubusercontent.com; lỗi thì thử lại link gốc
+  const RAW_IMG = /^https:\/\/raw\.githubusercontent\.com\/ngohuonglan2003-lab\/[^/]+\/claude\/optimistic-franklin-7vw7bp\/(.+)$/;
+  const rawToSite = u => { const m = /github\.io$/.test(location.hostname) && String(u || '').match(RAW_IMG); return m ? new URL('../' + m[1], location.href).href : u; };
+  const loadImg1 = src => new Promise(res => { if (!src) return res(null); const im = new Image(); im.crossOrigin = 'anonymous';
     const t = setTimeout(() => res(null), 8000); im.onload = () => { clearTimeout(t); res(im); }; im.onerror = () => { clearTimeout(t); res(null); }; im.src = src; });
+  const loadImg = async src => { const s2 = rawToSite(src); return (await loadImg1(s2)) || (s2 !== src ? await loadImg1(src) : null); };
   const wrap = (ctx, s, w) => { const out = []; let line = ''; String(s).split(' ').forEach(x => { const t = line ? line + ' ' + x : x; if (ctx.measureText(t).width > w && line){ out.push(line); line = x; } else line = t; }); if (line) out.push(line); return out; };
   try { await document.fonts.ready; } catch (e) {}
   const imgs = await Promise.all(items.map(it => loadImg(it.img)));
