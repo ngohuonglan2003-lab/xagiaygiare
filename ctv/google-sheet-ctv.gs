@@ -27,6 +27,7 @@
 var KHO_GIAY_ID = '1QqG1nJ4uhhmGLW5oNXd3A4Yu8Z3kk_YIwZZSksHPU_s';   // Sheet "Kho giày" (dùng chung với web khách lẻ)
 var SO_DON_KHACH_LE_ID = '1VmxjONCjxP7hWYtpw87AmajbZYY_BxuMJ50XkpXskMI'; // chỉ ĐỌC token/địa chỉ GHTK nếu tab Cài đặt ở đây để trống
 var PHI_SHIP = 30000;
+var PHAT_HOAN = 45000;   // đơn không giao được / bị hoàn: trừ vào lãi CTV mỗi đơn bấy nhiêu
 var SAN_PHAM_GHTK = { name: 'giày 11', product_code: 'SKU287713309' };
 var CAN_NANG_MOI_DOI_KG = 1.0;
 var GHTK_HOST = 'https://services.giaohangtietkiem.vn';
@@ -283,7 +284,7 @@ function datDon_(p) {
     sh.getRange(r, D.shipTru).setFormula('=IF(' + L('freeship') + ';0;' + PHI_SHIP + ')');
     sh.getRange(r, D.laiDuKien).setFormula('=MAX(0;' + L('thu') + '-' + L('goc') + '-' + L('shipTru') + ')');   // lãi không bao giờ âm
     sh.getRange(r, D.thuCod).setFormula('=IF(' + L('hinhThuc') + '="CK full";0;' + L('thu') + ')');
-    sh.getRange(r, D.laiTinh).setFormula('=IF(AND(' + L('giaoTC') + ';NOT(' + L('huy') + '));' + L('laiDuKien') + ';0)');
+    sh.getRange(r, D.laiTinh).setFormula(ctLaiTinh_(D, r));
     sh.setRowHeight(r, 90);
     SpreadsheetApp.flush();
     ganLinkAnhDon_(r, true);   // ghi đủ Ảnh..Ảnh 6 (mỗi đôi 1 ảnh)
@@ -300,6 +301,23 @@ function datDon_(p) {
 
 /* ---------- Đơn của tôi + tổng lãi ---------- */
 var FINAL_ = /đã giao|đối soát|hủy|huỷ|đã trả hàng|hoàn thành/i;
+/* Đơn hoàn: "Không giao được hàng", "Đang/Đã trả hàng", "Đã đối soát trả hàng"… (KHÔNG gồm "Không lấy được hàng", "Delay giao hàng", đơn huỷ) */
+var HOAN_ = /không giao được|trả hàng|hoàn hàng|chuyển hoàn/i;
+var DA_TRU_ = '[đã trừ hoàn]', TRA_LAI_ = '[trả lại tiền trừ hoàn]';
+/** Công thức "Lãi tính": giao thành công → lãi; hoàn → −45K; còn lại 0. GHTK giao lại được thì tự hết trừ. */
+function ctLaiTinh_(D, r) {
+  var L = function (k) { return chu_(D[k]) + r; };
+  return '=IF(' + L('huy') + ';0;IF(' + L('giaoTC') + ';' + L('laiDuKien') + ';IF(REGEXMATCH(' + L('trangThai') + '&"";"(?i)' + HOAN_.source + '");-' + PHAT_HOAN + ';0)))';
+}
+/** Tick Giao thành công. Đơn này trước đó đã bị trừ tiền hoàn trong 1 lần chốt lãi → mở lại, trả CTV cả lãi + khoản đã trừ */
+function danhDauTC_(sh, D, row) {
+  sh.getRange(row, D.giaoTC).setValue(true);
+  var he = String(sh.getRange(row, D.heThong).getValue() || '');
+  if (he.indexOf(DA_TRU_) < 0) return;
+  sh.getRange(row, D.heThong).setValue(he.replace(DA_TRU_, TRA_LAI_));
+  sh.getRange(row, D.daTra).setValue(false); sh.getRange(row, D.ngayTra).setValue('');
+  sh.getRange(row, D.laiTinh).setFormula(ctLaiTinh_(D, row) + '+' + PHAT_HOAN);
+}
 function thanhCong_(order, text) {
   var st = order && +order.status;
   if (st === 5 || st === 6) return true;
@@ -353,7 +371,7 @@ function doiSdt_(p) {
   } finally { lock.releaseLock(); }
 }
 function donCuaToi_(p, loc) {
-  var c = xacThuc_(p), sh = shDon_(), D = colDon_(), v = sh.getDataRange().getValues(), out = [], sum = { chua: 0, da: 0, cho: 0, soDon: 0, tc: 0 };
+  var c = xacThuc_(p), sh = shDon_(), D = colDon_(), v = sh.getDataRange().getValues(), out = [], sum = { chua: 0, da: 0, cho: 0, soDon: 0, tc: 0, hoan: 0, phat: 0 };
   var coToken = !!token_(), hoi = 0, tu = Date.now() - 45 * 864e5;
   for (var i = v.length - 1; i >= 1; i--) {
     var r = v[i], g = function (k) { return D[k] ? r[D[k] - 1] : ''; };
@@ -368,24 +386,27 @@ function donCuaToi_(p, loc) {
         if (d.success && d.order) {
           st = d.order.status_text || st;
           sh.getRange(i + 1, D.trangThai).setValue(st);
-          if (thanhCong_(d.order, st)) { tc = true; sh.getRange(i + 1, D.giaoTC).setValue(true); }
+          if (thanhCong_(d.order, st)) { tc = true; danhDauTC_(sh, D, i + 1); }
         }
       } catch (x) {}
     }
     var lai = +g('laiDuKien') || 0;
     if (tc && !huy && lai === 0) lai = (+g('thu') || 0) - (+g('goc') || 0) - (+g('shipTru') || 0);
-    var daTra = g('daTra') === true;
+    var daTra = g('daTra') === true, he = String(g('heThong') || ''), hoan = !huy && !tc && HOAN_.test(st);
+    if (hoan) lai = -PHAT_HOAN;
+    if (tc && (he.indexOf(TRA_LAI_) >= 0 || he.indexOf(DA_TRU_) >= 0)) { lai += PHAT_HOAN; if (he.indexOf(DA_TRU_) >= 0) daTra = false; }
     if (!huy) {
       sum.soDon++;
       if (tc) { sum.tc++; if (daTra) sum.da += lai; else sum.chua += lai; }
-      else if (!/hủy|huỷ|trả hàng|hoàn hàng/i.test(st)) sum.cho += lai;
+      else if (hoan) { sum.hoan++; sum.phat += PHAT_HOAN; if (daTra) sum.da += lai; else sum.chua += lai; }
+      else if (!/hủy|huỷ/i.test(st)) sum.cho += lai;
     }
     var items = []; try { items = JSON.parse(sh.getRange(i + 1, D.sanPham).getNote() || '[]'); } catch (x) {}
     out.push({ maDon: String(g('maDon')), time: g('thoiGian'), items: items.length ? items : String(g('sanPham')),
       khach: String(g('tenKhach')), sdt: sdt_(g('sdtKhach')), ghiChu: String(g('ghiChu') || ''), diaChi: [g('soNha'), g('phuong'), g('tinh')].filter(String).join(', '),
       pay: String(g('hinhThuc')), thu: +g('thu') || 0, goc: +g('goc') || 0, ship: +g('shipTru') || 0, freeship: g('freeship') === true, lai: lai,
       cod: +g('thuCod') || 0, duyet: g('duyet') === true, label: label, status: huy ? (/^CTV huỷ/.test(st) ? st : 'Đơn đã huỷ') : (label ? st : (g('duyet') === true ? 'Shop đã duyệt, đang tạo vận đơn' : st || 'Chờ shop duyệt')),
-      tc: tc, huy: huy, daTra: daTra, ngayTra: g('ngayTra') });
+      tc: tc, huy: huy, hoan: hoan, daTra: daTra, ngayTra: g('ngayTra') });
   }
   return { ok: true, ctv: congKhai_(c), sum: sum, orders: out };
 }
@@ -477,25 +498,35 @@ function taoLinkTatCa() {
 }
 
 /* ================= CHỐT TRẢ LÃI (tick 1 lần cho cả CTV) =================
- * Tab CTV, cột "Trả hết lãi (tick)": tick → mọi đơn GIAO THÀNH CÔNG, chưa trả lãi của CTV đó được tick "Đã trả lãi" + ghi ngày.
+ * Tab CTV, cột "Trả hết lãi (tick)": tick → mọi đơn GIAO THÀNH CÔNG (cộng lãi) và đơn HOÀN (trừ 45K) chưa chốt của CTV đó được tick "Đã trả lãi" + ghi ngày.
  * Muốn bỏ đơn nào ra (chưa trả đơn đó) → vào tab Đơn CTV bỏ tick "Đã trả lãi" ở đơn đó (ngày trả tự xoá). */
+/** Đơn cần chốt với CTV: giao thành công hoặc hoàn, không huỷ, chưa chốt */
+function canChot_(r, D, ma) {
+  return String(r[D.maCtv - 1]).trim().toUpperCase() === ma && r[D.huy - 1] !== true && r[D.daTra - 1] !== true
+    && (r[D.giaoTC - 1] === true || HOAN_.test(String(r[D.trangThai - 1] || '')));
+}
 function traHetLai_(ma) {
-  var sh = shDon_(), D = colDon_(), v = sh.getDataRange().getValues(), n = 0, tong = 0, nay = new Date();
+  var sh = shDon_(), D = colDon_(), v = sh.getDataRange().getValues(), n = 0, hoan = 0, tong = 0, nay = new Date(), ds = [];
   for (var i = 1; i < v.length; i++) {
     var r = v[i];
-    if (String(r[D.maCtv - 1]).trim().toUpperCase() !== ma || r[D.giaoTC - 1] !== true || r[D.huy - 1] === true || r[D.daTra - 1] === true) continue;
-    sh.getRange(i + 1, D.daTra).setValue(true); sh.getRange(i + 1, D.ngayTra).setValue(nay);
-    n++; tong += +r[D.laiTinh - 1] || 0;
+    if (!canChot_(r, D, ma)) continue;
+    ds.push(i); tong += +r[D.laiTinh - 1] || 0;
+    if (r[D.giaoTC - 1] === true) n++; else hoan++;
   }
-  return { n: n, tong: tong };
+  if (tong < 0) return { n: 0, hoan: hoan, tong: tong, am: true };   // tiền trừ hoàn nhiều hơn lãi: chưa chốt, để trừ tiếp vào lãi đơn sau
+  ds.forEach(function (i) {
+    sh.getRange(i + 1, D.daTra).setValue(true); sh.getRange(i + 1, D.ngayTra).setValue(nay);
+    if (v[i][D.giaoTC - 1] !== true) sh.getRange(i + 1, D.heThong).setValue(String(v[i][D.heThong - 1] || '') + ' ' + DA_TRU_);
+  });
+  return { n: n, hoan: hoan, tong: tong };
 }
 function chotTraLaiDong_(row) {
   var sh = shCtv_(), C = colCtv_(), ma = String(sh.getRange(row, C.ma).getValue()).trim().toUpperCase();
   sh.getRange(row, C.traHet).setValue(false);
   if (!ma) return;
-  var kq = traHetLai_(ma), msg = kq.n ? 'Trả lãi ' + kq.tong.toLocaleString('vi-VN') + 'đ (' + kq.n + ' đơn) ngày ' + Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'dd/MM/yyyy') : '';
+  var kq = traHetLai_(ma), msg = kq.n || (kq.hoan && !kq.am) ? 'Trả lãi ' + kq.tong.toLocaleString('vi-VN') + 'đ (' + kq.n + ' đơn' + (kq.hoan ? ', đã trừ ' + kq.hoan + ' đơn hoàn' : '') + ') ngày ' + Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'dd/MM/yyyy') : '';
   if (msg && C.ghiChu) { var gc = String(sh.getRange(row, C.ghiChu).getValue() || ''); sh.getRange(row, C.ghiChu).setValue((gc ? gc + ' | ' : '') + msg); }
-  try { ss_().toast(kq.n ? ma + ': ' + msg + '. Đơn nào chưa trả thì bỏ tick "Đã trả lãi" ở đơn đó.' : ma + ' không có đơn thành công nào chưa trả lãi.', '💰 Chốt trả lãi', 8); } catch (e) {}
+  try { ss_().toast(kq.am ? ma + ' đang âm ' + (-kq.tong).toLocaleString('vi-VN') + 'đ vì đơn hoàn. Chưa chốt, sẽ trừ tiếp vào lãi các đơn sau.' : msg ? ma + ': ' + msg + '. Đơn nào chưa trả thì bỏ tick "Đã trả lãi" ở đơn đó.' : ma + ' không có đơn thành công nào chưa trả lãi.', '💰 Chốt trả lãi', 8); } catch (e) {}
   return kq;
 }
 function chotTraLai() {
@@ -505,10 +536,11 @@ function chotTraLai() {
   var c = dsCtv_().filter(function (x) { return x.ma === ma; })[0];
   if (!c) { ui.alert('Không có mã ' + ma); return; }
   // xem trước
-  var D = colDon_(), v = shDon_().getDataRange().getValues(), n = 0, tong = 0;
-  for (var i = 1; i < v.length; i++) if (String(v[i][D.maCtv - 1]).trim().toUpperCase() === ma && v[i][D.giaoTC - 1] === true && v[i][D.huy - 1] !== true && v[i][D.daTra - 1] !== true) { n++; tong += +v[i][D.laiTinh - 1] || 0; }
-  if (!n) { ui.alert(ma + ' · ' + c.ten + ' không có đơn thành công nào chưa trả lãi.'); return; }
-  if (ui.alert('Chốt trả lãi ' + ma + ' · ' + c.ten, n + ' đơn giao thành công chưa trả lãi, tổng ' + tong.toLocaleString('vi-VN') + 'đ.\nTick "Đã trả lãi" cho tất cả?', ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  var D = colDon_(), v = shDon_().getDataRange().getValues(), n = 0, hoan = 0, tong = 0;
+  for (var i = 1; i < v.length; i++) if (canChot_(v[i], D, ma)) { if (v[i][D.giaoTC - 1] === true) n++; else hoan++; tong += +v[i][D.laiTinh - 1] || 0; }
+  if (tong < 0) { ui.alert(ma + ' · ' + c.ten + ' đang âm ' + (-tong).toLocaleString('vi-VN') + 'đ vì đơn hoàn. Chưa chốt, sẽ trừ tiếp vào lãi các đơn sau.'); return; }
+  if (!n && !hoan) { ui.alert(ma + ' · ' + c.ten + ' không có đơn thành công nào chưa trả lãi.'); return; }
+  if (ui.alert('Chốt trả lãi ' + ma + ' · ' + c.ten, n + ' đơn giao thành công chưa trả lãi' + (hoan ? ', trừ ' + hoan + ' đơn hoàn × ' + PHAT_HOAN.toLocaleString('vi-VN') + 'đ' : '') + ', còn ' + tong.toLocaleString('vi-VN') + 'đ.\nTick "Đã trả lãi" cho tất cả?', ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
   chotTraLaiDong_(c.row);
 }
 
@@ -733,10 +765,19 @@ function guiMotDon_(row) {
     } else { ghi('heThong', String(g('heThong') || '') + ' | Lỗi GHTK: ' + (d.message || JSON.stringify(d)).slice(0, 300)); ghi('trangThai', 'Lỗi gửi GHTK (xem Ghi chú hệ thống)'); }
   } catch (err) { ghi('heThong', String(g('heThong') || '') + ' | Lỗi GHTK: ' + err.message); ghi('trangThai', 'Lỗi gửi GHTK (xem Ghi chú hệ thống)'); }
 }
+/** Đơn cũ còn công thức "Lãi tính" kiểu trước (chưa trừ đơn hoàn) → đổi sang công thức mới */
+function suaCongThucLai_() {
+  var sh = shDon_(), D = colDon_(), n = sh.getLastRow() - 1;
+  if (n < 1) return;
+  sh.getRange(2, D.laiTinh, n, 1).getFormulas().forEach(function (f, i) {
+    if (f[0] && f[0].indexOf('REGEXMATCH') < 0) sh.getRange(i + 2, D.laiTinh).setFormula(ctLaiTinh_(D, i + 2));
+  });
+}
 /** Chạy mỗi giờ: hỏi GHTK trạng thái các đơn chưa xong; giao thành công → tick "Giao thành công" */
 function capNhatTrangThai() {
   if (!token_()) return;
   try { guiDonDaDuyet_(); } catch (e) { Logger.log('Gửi đơn: ' + e.message); }
+  try { suaCongThucLai_(); } catch (e) { Logger.log('Công thức lãi: ' + e.message); }
   var sh = shDon_(), D = colDon_(), v = sh.getDataRange().getValues(), batDau = Date.now();
   for (var i = 1; i < v.length; i++) {
     var label = v[i][D.maVanDon - 1], st = String(v[i][D.trangThai - 1] || '');
@@ -747,7 +788,7 @@ function capNhatTrangThai() {
       if (d.success && d.order) {
         var t = d.order.status_text || String(d.order.status);
         if (t !== st) sh.getRange(i + 1, D.trangThai).setValue(t);
-        if (thanhCong_(d.order, t)) sh.getRange(i + 1, D.giaoTC).setValue(true);
+        if (thanhCong_(d.order, t)) danhDauTC_(sh, D, i + 1);
       }
     } catch (err) { sh.getRange(i + 1, D.heThong).setValue(String(v[i][D.heThong - 1] || '').split(' | Lỗi cập nhật')[0] + ' | Lỗi cập nhật: ' + err.message); }
   }

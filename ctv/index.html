@@ -393,7 +393,7 @@
         <p style="margin:0 0 6px;font-size:15px"><b>Lãi = Tiền thu của khách − Giá gốc − 30K ship</b></p>
         <ul style="margin:0;padding-left:18px;font-size:14px;color:var(--ink2)">
           <li>Shop tặng freeship cho đơn nào thì đơn đó không trừ 30K.</li>
-          <li>Chỉ đơn <b>giao thành công</b> mới tính lãi. Đơn hoàn / huỷ không có lãi.</li>
+          <li>Chỉ đơn <b>giao thành công</b> mới tính lãi. Đơn <b>không giao được / bị hoàn trừ 45K mỗi đơn</b> vào lãi. Đơn huỷ trước khi gửi không bị trừ.</li>
           <li>Khi muốn nhận lãi, vào <b>Đơn của tôi</b> xem số "Lãi chưa nhận", nhắn Zalo shop.</li>
           <li><b>Thu COD</b>: shipper thu đúng số tiền bạn nhập. <b>Khách CK full</b>: khách chuyển vào tài khoản shop, shipper không thu.</li>
         </ul>
@@ -584,7 +584,7 @@ const GUIDE = () => `<div class="guide">
   <h3><em>5</em>Lãi và nhận lãi</h3>
   <ul>
     <li><b>Lãi = Tiền thu của khách − Giá gốc − 30K ship.</b> Shop freeship đơn nào thì đơn đó không trừ 30K.</li>
-    <li>Chỉ đơn <b>giao thành công</b> mới tính lãi. Đơn hoàn / huỷ không có lãi.</li>
+    <li>Chỉ đơn <b>giao thành công</b> mới tính lãi. Đơn <b>không giao được / bị hoàn trừ 45K mỗi đơn</b> vào lãi. Đơn huỷ trước khi gửi không bị trừ.</li>
     <li>Muốn nhận lãi: xem <b>Lãi chưa nhận</b> trong Đơn của tôi → nhắn Zalo shop.</li>
   </ul>
 </div>`;
@@ -1277,7 +1277,7 @@ function showDone(j, pay, k, items){
     <p style="margin:0">Mã đơn nội bộ <small style="color:var(--ink2)">(để shop & bạn đối chiếu)</small></p><div class="code disp" style="font-size:26px">${esc(j.maDon)}</div>
     <div class="info" style="text-align:left">⚠️ Đây <b>chưa phải mã vận đơn</b>, không gửi mã này cho khách. Shop duyệt đơn xong, vào <b>🔎 Tra đơn</b> → nhập SĐT khách để lấy <b>mã vận đơn GHTK</b> gửi khách.</div>
     <div class="sum" style="text-align:left"><div><span>Thu của khách</span><b>${vnd(j.thu)}</b></div>${j.uuDai ? `<div style="color:var(--ok);font-weight:700"><span>🎁 Ưu đãi CTV lâu năm</span><span>−${vnd(j.uuDai)}</span></div>` : ''}<div><span>Giá gốc${j.uuDai ? ' sau ưu đãi' : ''}</span><span>${vnd(j.goc)}</span></div><div><span>Ship</span><span>${vnd(j.ship)}</span></div>
-      <div class="big"><span>Lãi dự kiến</span><span class="lai">${vnd(j.lai)}</span></div><div style="font-size:13px;color:var(--ink2)">Lãi được tính khi đơn giao thành công.</div></div>
+      <div class="big"><span>Lãi dự kiến</span><span class="lai">${vnd(j.lai)}</span></div><div style="font-size:13px;color:var(--ink2)">Lãi được tính khi đơn giao thành công. Đơn bị hoàn trừ 45K.</div></div>
     ${full ? `<div class="qr"><b>Gửi mã QR này cho khách chuyển khoản</b>
       <img src="${esc(qrUrl(j.thu, info))}" alt="Mã QR chuyển khoản" id="qrImg">
       <div class="kv"><span>Ngân hàng</span><b>${esc(b.bankName || b.bin)}</b></div>
@@ -1374,6 +1374,7 @@ function journey(o){
 }
 function itemsText(o){ return Array.isArray(o.items) ? o.items.map(i => `${i.name} · size ${i.size} × ${i.qty}`).join('\n') : String(o.items || ''); }
 function laiPill(o){
+  if (o.hoan) return `<span class="pill no">${o.daTra ? 'Đã trừ' : 'Trừ'} ${vnd(-o.lai)} đơn hoàn</span>`;
   if (kind(o) === 'bad') return '<span class="pill no">Không tính lãi</span>';
   if (o.tc && o.daTra) return `<span class="pill paid">Đã nhận lãi${o.ngayTra ? ' ' + new Date(o.ngayTra).toLocaleDateString('vi-VN') : ''}</span>`;
   if (o.tc) return '<span class="pill ok">Lãi chưa nhận</span>';
@@ -1382,11 +1383,11 @@ function laiPill(o){
 function renderOrders(){
   if (!ORD){ $('#stats').innerHTML = ''; $('#olist').innerHTML = `<div class="empty"><span class="spin dark"></span><br>Đang tải đơn và hỏi trạng thái GHTK…</div>`; return; }
   const s = ORD.sum || {};
-  $('#stats').innerHTML = `<div class="stat main"><small>Lãi chưa nhận (đơn đã giao thành công)</small><b class="disp">${vnd(s.chua)}</b><span class="note2">Muốn nhận lãi: ${zaloShop ? `<a href="${esc(zaloShop)}" target="_blank" rel="noopener" style="color:#fff;font-weight:800">nhắn Zalo shop →</a>` : 'nhắn Zalo shop'}</span></div>
+  $('#stats').innerHTML = `<div class="stat main"><small>Lãi chưa nhận (đơn đã giao thành công)</small><b class="disp">${vnd(s.chua)}</b>${s.phat ? `<span class="note2">Tổng đã trừ ${s.hoan} đơn hoàn: −${vnd(s.phat)}</span>` : ''}<span class="note2">Muốn nhận lãi: ${zaloShop ? `<a href="${esc(zaloShop)}" target="_blank" rel="noopener" style="color:#fff;font-weight:800">nhắn Zalo shop →</a>` : 'nhắn Zalo shop'}</span></div>
     <div class="stat"><small>Lãi đang chờ</small><b class="disp" style="color:#b45309">${vnd(s.cho)}</b><span class="note2" style="color:var(--ink2)">đơn đang giao</span></div>
     <div class="stat"><small>Lãi đã nhận</small><b class="disp" style="color:#3730a3">${vnd(s.da)}</b><span class="note2" style="color:var(--ink2)">${s.tc || 0}/${s.soDon || 0} đơn thành công</span></div>`;
   const hist = {};
-  ORD.orders.forEach(o => { if (o.tc && o.daTra && !o.huy){ const d = o.ngayTra ? new Date(o.ngayTra).toLocaleDateString('vi-VN') : 'Không rõ ngày'; (hist[d] = hist[d] || { n: 0, t: 0, ts: o.ngayTra ? +new Date(o.ngayTra) : 0 }); hist[d].n++; hist[d].t += o.lai; } });
+  ORD.orders.forEach(o => { if ((o.tc || o.hoan) && o.daTra && !o.huy){ const d = o.ngayTra ? new Date(o.ngayTra).toLocaleDateString('vi-VN') : 'Không rõ ngày'; (hist[d] = hist[d] || { n: 0, t: 0, ts: o.ngayTra ? +new Date(o.ngayTra) : 0 }); hist[d].n++; hist[d].t += o.lai; } });
   const hk = Object.keys(hist).sort((a, b) => hist[b].ts - hist[a].ts);
   if (hk.length) $('#stats').insertAdjacentHTML('beforeend', `<div class="stat" style="grid-column:1/-1"><small>💰 Lịch sử nhận lãi</small>${hk.map(d => `<div class="kv" style="border-color:var(--line)"><span>${esc(d)} · ${hist[d].n} đơn</span><b style="color:#3730a3">${vnd(hist[d].t)}</b></div>`).join('')}</div>`);
   const oq = norm($('#oq').value).trim(), oqd = $('#oq').value.replace(/\D/g, '');
@@ -1435,7 +1436,7 @@ function diffOrders(){
   const NW = store.get('news', {});
   ORD.orders.forEach(o => {
     const a = seen[o.maDon] || { d: false, l: '', t: false, b: false, p: false }, b = cur[o.maDon], m = [];
-    if (!a.b && b.b) m.push('↩ ' + (o.status || 'Đơn huỷ / hoàn'));
+    if (!a.b && b.b) m.push('↩ ' + (o.status || 'Đơn huỷ / hoàn') + (o.hoan ? ' · trừ ' + vnd(-o.lai) : ''));
     else {
       if (!a.d && b.d && !b.l) m.push('✔️ Shop đã duyệt đơn');
       if (!a.l && b.l) m.push('📦 Có mã vận đơn ' + b.l + ' (gửi khách)');

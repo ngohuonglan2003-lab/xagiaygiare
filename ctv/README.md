@@ -15,7 +15,7 @@ Web riêng cho CTV, tách hẳn web khách lẻ (`shop-giay/`). Link: https://ng
 - **Sheet "Đơn CTV - Xả Giày Giá Rẻ"**: tab `CTV` (danh sách CTV), `Đơn CTV`, `Cài đặt GHTK` (để trống token/địa chỉ = dùng của sổ đơn khách lẻ), `Hướng dẫn`.
 
 ## Lãi
-`Lãi = Thu của khách − Giá gốc − 30.000` (tick Freeship → không trừ 30.000). Chỉ đơn **Giao thành công** mới vào cột "Lãi tính". Trả lãi xong tick "Đã trả lãi".
+`Lãi = Thu của khách − Giá gốc − 30.000` (tick Freeship → không trừ 30.000). Chỉ đơn **Giao thành công** mới vào cột "Lãi tính". Đơn không giao được / bị hoàn: "Lãi tính" = −45.000 (`PHAT_HOAN` trong Apps Script), trừ vào lãi chưa nhận của CTV. Trả lãi xong tick "Đã trả lãi".
 
 ## Cài Apps Script
 1. Mở Sheet "Đơn CTV - Xả Giày Giá Rẻ" → Tiện ích mở rộng → Apps Script → dán `google-sheet-ctv.gs` → Lưu.
