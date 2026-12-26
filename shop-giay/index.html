@@ -137,6 +137,20 @@ section{padding:34px 0 10px}
 .photo img{width:100%;height:100%;object-fit:cover}
 .noimg{width:100%;height:100%;display:grid;place-items:center;text-align:center;color:var(--ink2);font-size:14px;padding:14px;font-weight:600}
 .sizes{display:flex;flex-wrap:wrap;gap:6px}
+.card.album{grid-column:1/-1;background:linear-gradient(135deg,#fff1e6,#ffe1ec);border-color:#f59e0b}
+.lewrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;align-items:start}
+.lebody{display:flex;flex-direction:column;gap:9px;min-width:0}
+.lecover{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;width:100%;height:100%}
+.lecover img{width:100%;height:100%;object-fit:cover}
+.lecover span{position:absolute;right:6px;bottom:30px;background:rgba(59,31,26,.8);color:#fff;border-radius:999px;padding:2px 9px;font-weight:800;font-size:13px}
+.lesizes{flex-direction:column;flex-wrap:nowrap;gap:6px}
+.lerow{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.lerow b{min-width:58px;font-size:14px}
+.sz.co{border-color:var(--pink);color:var(--pink)}
+.lefull{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(59,31,26,.1)}
+.lefull img{width:110px;height:110px;object-fit:cover;border-radius:16px}
+.lefull b{display:block;margin-bottom:6px}
+@media (max-width:520px){.lewrap{grid-template-columns:1fr}.lerow b{min-width:52px}.album .photo{aspect-ratio:2/1}.album .photo>img{object-fit:contain;background:#fff}.lecover{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr}.lecover span{bottom:auto;top:6px}}
 .sz{min-width:42px;height:38px;border-radius:12px;border:2px solid rgba(59,31,26,.14);background:rgba(255,255,255,.7);font-weight:700;font-size:15px;padding:0 6px}
 .sz.on{background:var(--espresso);border-color:var(--espresso);color:#fff}
 .sz-lbl{font-size:13px;font-weight:700;color:var(--ink2)}
@@ -590,7 +604,8 @@ const store = {
 const PASTELS = ['var(--butter)','var(--lilac)','var(--mint)','var(--peach)','var(--sky)','var(--rose)'];
 let brands = [];
 const tint = b => PASTELS[brands.indexOf(b) % PASTELS.length];
-const byId = id => P.find(p => p.id === id);
+const byId = id => P.find(p => p.id === id) || ALB[id];
+let ALB = {};   // album đôi lẻ (tự gom trên web, không có trong Sheet)
 
 /* ---------- static bits ---------- */
 document.title = S.name;
@@ -806,7 +821,52 @@ function list(){
   const L = P.filter(p => hopVibe(p) && hopHang(p) && (!st.color || colorsOf(p).includes(st.color)) && (!st.size || laMu(p) || coSize(p, st.size)) && (!st.type || kieu(p)===st.type) && p.price >= pa && p.price < pb && (!toks.length || toks.every(t => hopTu(p, t)))).sort(dangLoc && st.sort==='new' ? byVibe : by);
   // Mũ không hiện ở danh sách chính (chỉ gợi ý mua kèm ở giỏ hàng). Khách tìm "mũ", chọn hãng Mũ hoặc xem Yêu thích thì mới hiện.
   const timMu = st.brand === 'Mũ' || st.brand === '__fav' || /^mu|mu\b|non\b|cap\b/.test(norm(st.q));
-  return timMu ? L : L.filter(p => !laMu(p));
+  return gomLe(timMu ? L : L.filter(p => !laMu(p)));
+}
+/* ---------- Album đôi lẻ ----------
+ * Đôi lẻ (Hãng "Giày lẻ" có ảnh, mỗi size 1 đôi) trong Sheet vẫn là từng dòng riêng (Apps Script tự trừ size khi có đơn).
+ * Trên web gom lại: mỗi mức giá = 1 album rộng cả hàng, nút xếp theo size, mỗi đôi 1 mã L1, L2… bấm mã hiện ảnh đôi đó.
+ * Không lọc gì: album nằm ở vị trí thứ 3 của feed. Khách chọn size: album có size đó lên đầu, chỉ hiện size đó. */
+const maLe = a => Object.fromEntries(a.members.map((m, i) => [m.id, 'L' + (i + 1)]));
+function gomLe(L){
+  if (st.brand === '__fav') return L;
+  const mem = L.filter(p => laLe(p) && p.img);
+  if (!mem.length) return L;
+  const rest = L.filter(p => !mem.includes(p)), gia = [...new Set(mem.map(p => p.price))].sort((a,b) => a-b);
+  const albums = gia.map(g => {
+    const tat = P.filter(p => laLe(p) && p.img && p.price === g);   // mã L1, L2… theo thứ tự dòng trong Sheet
+    const a = ALB['album-le-' + g] = Object.assign(ALB['album-le-' + g] || {}, { id: 'album-le-' + g, album: true, name: 'Đôi lẻ ' + Math.round(g/1000) + 'K', brand: 'Giày lẻ', price: g,
+      members: tat, hien: mem.filter(p => p.price === g), tag: 'Mỗi size 1 đôi', sizes: [...new Set(tat.flatMap(m => m.sizes))].sort((x,y) => x-y) });
+    a.imgs = tat.map(m => m.img); a.img = a.imgs[0]; a.ma = maLe(a); return a;
+  });
+  if (st.size || st.brand === 'Giày lẻ') return albums.concat(rest);
+  rest.splice(Math.min(2, rest.length), 0, ...albums); return rest;
+}
+// pick[album] = "id|size": đôi khách đang chọn trong album
+const leChon = a => { const v = pick[a.id]; if (!v) return null; const [id, sz] = String(v).split('|'); const m = byId(id); return m && m.sizes.includes(+sz) && (!st.size || +st.size === +sz) ? { m, sz: +sz } : null; };
+function albumCard(a){
+  const c = leChon(a), cs = st.size ? [+st.size] : a.sizes;
+  const anh = c ? `<img src="${esc(c.m.img)}" alt="${esc(c.m.name)}" loading="lazy">`
+    : `<div class="lecover">${a.members.slice(0,4).map(m => `<img src="${esc(m.img)}" alt="" loading="lazy">`).join('')}${a.members.length > 4 ? `<span>+${a.members.length - 4}</span>` : ''}</div>`;
+  const rows = cs.map(z => { const ms = a.hien.filter(m => m.sizes.includes(z)); return ms.length ? `<div class="lerow"><b>Size ${z}</b>${ms.map(m => { const v = m.id + '|' + z, on = c && c.m === m && c.sz === z, co = !!lineOf(m.id, z);
+      return `<button class="sz ${on?'on':''} ${co?'co':''}" data-le="${esc(v)}" aria-pressed="${on}" aria-label="${esc(a.ma[m.id] + ' ' + m.name + ' size ' + z)}">${a.ma[m.id]}${co?' ✓':''}</button>`; }).join('')}</div>` : ''; }).join('');
+  const nDoi = a.hien.reduce((t, m) => t + m.sizes.filter(z => !st.size || z === +st.size).length, 0);
+  return `<article class="card album" data-id="${esc(a.id)}">
+    <div class="top"><span class="brand">🔥 Đôi lẻ giá sốc</span><span class="tag" data-t="Hot">Mỗi size 1 đôi</span></div>
+    <div class="lewrap"><div class="photo" data-zoom role="button" aria-label="Xem tất cả đôi lẻ">${anh}<span class="nphoto">${a.members.length} mẫu</span></div>
+    <div class="lebody"><h3>${esc(a.name)}</h3><span class="price">${vnd(a.price)}</span>
+      <div class="sz-lbl" data-lbl>${c ? `<b>${a.ma[c.m.id]}</b> · ${esc(c.m.name.replace(/\s*\(lẻ\)$/i, ''))} · size ${c.sz}` : st.size ? `Size ${st.size} còn ${nDoi} đôi lẻ · bấm mã xem ảnh` : `Còn ${nDoi} đôi · chọn size → bấm mã xem ảnh`}</div>
+      <div class="sizes lesizes">${rows || '<small>Hết đôi lẻ size này</small>'}</div>
+      <div class="acts"><button class="add" data-add>${c && lineOf(c.m.id, c.sz) ? '✓ Đã có trong giỏ' : 'Thêm'}</button><button class="buy" data-buy>⚡ Mua ngay</button></div></div></div>
+  </article>`;
+}
+// Xem cả album: mỗi đôi 1 ảnh to + size còn, bấm size là thêm giỏ
+function openAlbum(a){
+  openSheet(head(esc(a.name) + ' · mỗi size 1 đôi') + `<p style="margin:0 0 10px;color:var(--ink2);font-size:14px">Ai đặt trước được trước. Bấm size để thêm vào giỏ.</p>` + a.hien.map(m => `<div class="lefull">
+      <img src="${esc(m.img)}" alt="${esc(m.name)}" loading="lazy"><div><b>${a.ma[m.id]} · ${esc(m.name.replace(/\s*\(lẻ\)$/i, ''))}</b>
+      <div class="sizes">${m.sizes.map(z => `<button class="sz ${lineOf(m.id, z)?'on':''}" data-lefull="${esc(m.id + '|' + z)}">${z}${lineOf(m.id, z)?' ✓':''}</button>`).join('')}</div></div></div>`).join(''), 'album');
+  sheet.onclick = e => { const b = sheetView === 'album' && e.target.closest('[data-lefull]'); if (!b) return; const [id, z] = b.dataset.lefull.split('|');
+    if (lineOf(id, +z)) return toast('Đôi này đã có trong giỏ'); setQty(id, +z, 1); toast(`Đã thêm ${a.ma[id]} size ${z} vào giỏ`); openAlbum(a); };
 }
 
 /* ---------- cart ---------- */
@@ -848,6 +908,7 @@ function render(){
   renderRecent(); renderDTT(); [['#size',st.size],['#priceF',st.price]].forEach(([k,v]) => $(k).classList.toggle('on', !!v));
   $('#reset').hidden = !(st.brand||st.size||st.q||st.type||st.price||st.vibe||st.color);
   $('#grid').innerHTML = L.length ? L.map(p => {
+    if (p.album) return albumCard(p);
     const sz = pick[p.id], l = sz && lineOf(p.id, sz), inCart = cart.some(i=>i.id===p.id);
     return `<article class="card ${inCart?'inCart':''}" style="background:${tint(p.brand)}" data-id="${esc(p.id)}">
       <div class="top"><span class="brand">${esc(p.brand)}</span>${p.tag?`<span class="tag" data-t="${esc(p.tag)}">${esc(tagTxt(p.tag))}</span>`:''}</div>
@@ -864,6 +925,14 @@ $('#grid').addEventListener('click', e => {
   const hv = e.target.closest('[data-fav]'); if (hv){ toggleFav(hv.dataset.fav); return; }
   const card = e.target.closest('.card'); if (!card) return;
   const p = byId(card.dataset.id);
+  if (p && p.album){
+    const lb = e.target.closest('[data-le]'); if (lb){ pick[p.id] = lb.dataset.le; render(); return; }
+    const c = leChon(p), canh = () => { const l = card.querySelector('[data-lbl]'); l.textContent = 'Bạn chọn size rồi bấm mã đôi trước nhé'; l.classList.remove('warn'); void l.offsetWidth; l.classList.add('warn'); };
+    if (e.target.closest('[data-add]')){ if (!c) return canh(); if (lineOf(c.m.id, c.sz)) return toast('Đôi này đã có trong giỏ'); setQty(c.m.id, c.sz, 1); toast(`Đã thêm ${p.ma[c.m.id]} size ${c.sz} vào giỏ`); return; }
+    if (e.target.closest('[data-buy]')){ if (!c) return canh(); pick[c.m.id] = c.sz; buyNow(c.m); return; }
+    if (e.target.closest('[data-zoom]')) c ? openProduct(c.m) : openAlbum(p);
+    return;
+  }
   const szb = e.target.closest('[data-sz]');
   if (szb){ pick[p.id] = szv(szb.dataset.sz); render(); return; }
   if (e.target.closest('[data-add]')){
