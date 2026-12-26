@@ -815,8 +815,11 @@ const pairs = () => cart.reduce((s,i)=>s+i.qty,0);
 const depOf = p => laMu(p) ? 10000 : /crocs|^\s*dép/i.test(p.name) ? 20000 : S.depositPerPair;   // mũ 10K, Crocs/dép 20K, giày 30K
 const totals = () => { const sub = cart.reduce((s,i)=>s+i.qty*byId(i.id).price,0), n = pairs(), ship = n ? S.shipFee : 0, dep = cart.reduce((d,i)=>d+i.qty*depOf(byId(i.id)),0); return {sub,n,ship,total:sub+ship,dep,cod:sub+ship-dep}; };
 const lineOf = (id,size) => cart.find(i => i.id===id && i.size===size);
+// Đôi lẻ (Hãng = "Giày lẻ", có ảnh): mỗi size chỉ còn đúng 1 đôi, ai đặt trước được trước
+const laLe = p => !!p && /^giày lẻ$/i.test(String(p.brand||'').trim()) && !/^giày lẻ/i.test(String(p.name||'').trim());
 function setQty(id,size,d){
   const l = lineOf(id,size);
+  if (l && d > 0 && laLe(byId(id))) return setTimeout(() => toast('Đôi này chỉ còn 1 đôi duy nhất'), 0);
   if (l){ l.qty += d; if (l.qty<=0) cart = cart.filter(x=>x!==l); else l.qty = Math.min(l.qty,10); }
   else if (d>0) cart.push({id,size,qty:1});
   store.set('cart_v2', cart); syncCart();
@@ -1316,6 +1319,18 @@ async function orderArrived(phone, ma){
   const d = await r.json();
   return (d.orders || []).some(o => o.ma === ma);
 }
+// Trước khi gửi đơn có đôi lẻ: đọc lại Kho giày, đôi nào vừa có người đặt thì bỏ khỏi giỏ
+async function conDoiLe(){
+  if (!S.productSheet) return true;
+  let list; try { const r = await Promise.race([fetch(S.productSheet, {cache:'no-store'}).then(r => r.ok ? r.text() : ''), new Promise(k => setTimeout(() => k(''), 5000))]); list = r && fromSheet(r); } catch(e){}
+  if (!list || !list.length) return true;          // mạng lỗi: vẫn cho gửi, Apps Script sẽ báo shop nếu trùng
+  const het = cart.filter(i => { if (!laLe(byId(i.id))) return false; const q = list.find(x => x.id === i.id); return !q || !q.sizes.includes(i.size); });
+  if (!het.length) return true;
+  const ten = het.map(i => byId(i.id).name + ' size ' + i.size).join(', ');
+  cart = cart.filter(i => !het.includes(i)); store.set('cart_v2', cart); store.set('catalog_v1', list); applyCatalog(list); syncCart();
+  openCart(); alert('Tiếc quá, đôi này vừa có người đặt mất rồi: ' + ten + '. Shop đã bỏ khỏi giỏ, bạn chọn đôi khác nhé.');
+  return false;
+}
 function submit(f, t){
   const name = f.hoten.value.trim(), phone = f.phone.value.replace(/[\s.]/g,''), note = f.note.value.trim(), err = $('#cerr');
   const province = f.province.value, district = '', street = f.street.value.trim();
@@ -1329,6 +1344,11 @@ function submit(f, t){
   f.ward.value = ward;
   if (street.length < 2){ err.textContent = 'Bạn nhập số nhà, tên đường nhé'; return f.street.focus(); }
   err.textContent = '';
+  if (!f._le && cart.some(i => laLe(byId(i.id)))){
+    if (f._dang) return; f._dang = true; err.textContent = 'Đang kiểm tra đôi lẻ còn không…';
+    conDoiLe().then(ok => { f._dang = false; err.textContent = ''; if (ok){ f._le = true; submit(f, t); } });
+    return;
+  }
   store.set('cust_v1', {name, phone, province, ward, district, street, note});
   const pay = f.pay.value, deposit = pay === 'coc' ? t.dep : pay === 'full' ? t.total : 0;
   const nw = new Date(), z = n => String(n).padStart(2, '0');

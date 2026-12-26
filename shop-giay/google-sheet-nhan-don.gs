@@ -141,9 +141,44 @@ function doPost(e) {
     sh.setRowHeight(r, 110);
     SpreadsheetApp.flush();
     ganLinkAnhDon_(r);
+    // Đôi lẻ (mỗi size 1 đôi): đặt là trừ khỏi Kho giày; đôi đã có người đặt trước → ghi cảnh báo vào đơn
+    try {
+      var trung = truDoiLe_(items);
+      if (trung.length) {
+        var cb = '⚠️ ĐÔI LẺ ĐÃ CÓ NGƯỜI ĐẶT TRƯỚC: ' + trung.join(', ');
+        sh.getRange(r, COT.trangThai).setValue(cb); moTa += '\n' + cb;
+      }
+    } catch (x) { Logger.log('đôi lẻ: ' + x.message); }
     try { baoDonMoiQuaMail_(p, moTa, soDoi, r); } catch (x) { Logger.log('mail: ' + x.message); }
   } finally { lock.releaseLock(); }
   return e.parameter.back ? trangCamOn_(e.parameter) : ContentService.createTextOutput('ok');
+}
+
+/* ---------------- Đôi lẻ: mỗi size chỉ còn 1 đôi ----------------
+ * Mẫu có Hãng = "Giày lẻ" trong Kho giày (trừ 2 mục chung "Giày lẻ 130k", "Giày lẻ 170k" không ảnh).
+ * Khách đặt size nào → xoá size đó khỏi cột Size; hết size → Nhãn "Hết hàng", Hiện trên web "Ẩn".
+ * Khách không lấy nữa → gõ lại size vào cột Size, xoá chữ "Hết hàng", đổi "Ẩn" thành "Có".
+ * Trả về danh sách đôi đã bị người khác đặt trước. */
+function truDoiLe_(items) {
+  var le = items.filter(function (it) { return !/^\s*giày lẻ/i.test(it.name || ''); }), trung = [];
+  if (!le.length) return trung;
+  var kho = SpreadsheetApp.openById(KHO_GIAY_ID).getSheetByName('Kho giày'), d = kho.getDataRange().getValues(), H = d[0].map(String);
+  var cot = function (t) { return H.findIndex(function (h) { return h.indexOf(t) === 0; }); };
+  var cT = cot('Tên mẫu'), cH = cot('Hãng'), cS = cot('Size'), cN = cot('Nhãn'), cW = cot('Hiện trên web');
+  le.forEach(function (it) {
+    for (var i = 1; i < d.length; i++) {
+      if (String(d[i][cT]).trim() !== String(it.name).trim() || !/^giày lẻ$/i.test(String(d[i][cH]).trim())) continue;
+      var con = []; String(d[i][cS]).replace(/(\d{2})\s*-\s*(\d{2})|(\d{2})/g, function (m, a, b, c) { if (a) for (var x = +a; x <= +b; x++) con.push(x); else con.push(+c); return m; });
+      var k = con.indexOf(+it.size);
+      if (k < 0) { trung.push(it.name + ' size ' + it.size); return; }
+      if ((+it.qty || 1) > 1) trung.push(it.name + ' size ' + it.size + ' chỉ có 1 đôi');
+      con.splice(k, 1); d[i][cS] = con.join(', ');
+      kho.getRange(i + 1, cS + 1).setNumberFormat('@').setValue(d[i][cS]);
+      if (!con.length) { kho.getRange(i + 1, cN + 1).setValue('Hết hàng'); kho.getRange(i + 1, cW + 1).setValue('Ẩn'); }
+      return;
+    }
+  });
+  return trung;
 }
 
 /* ---------------- Báo đơn mới qua Gmail ----------------
