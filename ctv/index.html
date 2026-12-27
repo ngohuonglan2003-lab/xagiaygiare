@@ -754,9 +754,10 @@ function fromSheet(csv){
     const sc = norm(g(r, 'showCtv')), retail = !/^an$|^an |^khong|^no/.test(norm(g(r, 'show')));
     const show = sc.startsWith('co') ? true : sc.startsWith('khong') || sc.startsWith('an') ? false : retail;
     const sl = parseSL(g(r, 'sl'));
-    const sizes = sl ? sl.filter(x => x.n > 0) : parseSizes(g(r, 'size')).map(s => ({ s: String(s), n: null }));
+    const le = norm(g(r, 'brand')) === 'giay le' && !/^giay le/.test(norm(g(r, 'name')));   // đôi lẻ: mỗi size đúng 1 đôi
+    const sizes = sl && !le ? sl.filter(x => x.n > 0) : parseSizes(g(r, 'size')).map(s => ({ s: String(s), n: le ? 1 : null }));
     const giaLe = parsePrice(g(r, 'price')), gia = parsePrice(g(r, 'pctv')) || giaLe;
-    return { id: g(r, 'id') || 'sp-' + (i + 1), name: g(r, 'name'), brand: g(r, 'brand') || 'Khác', price: gia, giaLe, sizes, counted: !!sl,
+    return { id: g(r, 'id') || 'sp-' + (i + 1), name: g(r, 'name'), brand: g(r, 'brand') || 'Khác', price: gia, giaLe, sizes, counted: !!sl || le,
       onlyCtv: sc.startsWith('co') && !retail, show,
       imgs: [g(r, 'img'), ...g(r, 'det').split(/[\s,;]+/)].filter(u => u).map(driveUrl).filter(u => /^https?:/.test(u)),
       tag: g(r, 'tag'), desc: g(r, 'desc'), added: (d => isNaN(d) ? '' : new Date(d).toISOString().slice(0, 10))(Date.parse(g(r, 'added'))) };

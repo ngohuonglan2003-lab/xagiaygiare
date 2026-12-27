@@ -89,7 +89,7 @@ function kho_() {
   var v = sh.getDataRange().getValues(), H = v[0].map(bo_);
   var c = function (p) { return H.findIndex(function (h) { return h.indexOf(p) === 0; }); };
   return { sh: sh, v: v, ma: c('ma'), ten: c('ten'), gia: c('gia'), size: c('size'), anh: c('anh chinh'),
-    giaCtv: c('gia ctv'), sl: c('so luong ctv'), hien: c('hien tren'), hienCtv: c('hien web ctv'), nhan: c('nhan') };
+    giaCtv: c('gia ctv'), sl: c('so luong ctv'), hien: c('hien tren'), hienCtv: c('hien web ctv'), nhan: c('nhan'), hang: c('hang') };
 }
 function giaSo_(x) {
   if (typeof x === 'number') return Math.round(x);
@@ -128,7 +128,7 @@ function anhUrl_(u) {
 }
 /** Trừ (dau = -1) hoặc cộng lại (dau = +1) số lượng. Trả về lỗi (chuỗi) nếu không đủ hàng. */
 function capNhatSL_(items, dau, chiKiemTra) {
-  var k = kho_(), loi = [], ghi = {};
+  var k = kho_(), loi = [], ghi = {}, leSz = {};
   items.forEach(function (it) {
     var r = -1;
     for (var i = 1; i < k.v.length; i++) {
@@ -137,6 +137,13 @@ function capNhatSL_(items, dau, chiKiemTra) {
     }
     if (r < 0) { if (dau < 0) loi.push(it.name + ': không còn trong kho'); return; }
     it.r = r;
+    // Đôi lẻ (Hãng "Giày lẻ"): mỗi size 1 đôi → đặt là xoá size khỏi cột Size (đồng bộ với web lẻ), huỷ đơn thì trả lại
+    if (k.hang >= 0 && bo_(k.v[r][k.hang]) === 'giay le' && !/^giay le/.test(bo_(k.v[r][k.ten]))) {
+      var con = leSz[r] || soSize_(k.v[r][k.size]), z = +it.size, j = con.indexOf(z);
+      if (dau < 0) { if (j < 0) { loi.push(it.name + ' size ' + z + ': đôi lẻ này đã có người đặt'); return; } if ((+it.qty || 1) > 1) { loi.push(it.name + ' size ' + z + ': chỉ có 1 đôi'); return; } con.splice(j, 1); }
+      else if (j < 0) { con.push(z); con.sort(function (a, b) { return a - b; }); }
+      leSz[r] = con; return;
+    }
     if (k.sl < 0) return;
     var m = ghi[r] || slMap_(k.v[r][k.sl]);
     if (!m) return;                                   // ô Số lượng CTV trống → không đếm
@@ -146,7 +153,18 @@ function capNhatSL_(items, dau, chiKiemTra) {
   });
   if (loi.length || chiKiemTra) return loi.join('\n');
   Object.keys(ghi).forEach(function (r) { k.sh.getRange(+r + 1, k.sl + 1).setValue(slText_(ghi[r])); });
+  Object.keys(leSz).forEach(function (r) {
+    var con = leSz[r], row = +r + 1;
+    k.sh.getRange(row, k.size + 1).setNumberFormat('@').setValue(con.join(', '));
+    if (!con.length) { if (k.nhan >= 0) k.sh.getRange(row, k.nhan + 1).setValue('Hết hàng'); if (k.hien >= 0) k.sh.getRange(row, k.hien + 1).setValue('Ẩn'); }
+    else if (dau > 0 && /^\s*hết/i.test(String(k.v[r][k.nhan] || ''))) { k.sh.getRange(row, k.nhan + 1).setValue('Mỗi size 1 đôi'); if (k.hien >= 0) k.sh.getRange(row, k.hien + 1).setValue('Có'); }
+  });
   return '';
+}
+/** "36, 37-39" → [36, 37, 38, 39] */
+function soSize_(v) {
+  var out = []; String(v || '').replace(/(\d{2})\s*-\s*(\d{2})|(\d{2})/g, function (m, a, b, c) { if (a) for (var x = +a; x <= +b; x++) out.push(x); else out.push(+c); return m; });
+  return out;
 }
 
 /* ================= WEB GỌI VÀO ================= */
