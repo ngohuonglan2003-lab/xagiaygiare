@@ -449,7 +449,7 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
 .mau{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;width:76px;cursor:pointer}
 .mau img{width:68px;height:68px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 0 0 2px rgba(59,31,26,.15)}
 .mau.on img{box-shadow:0 0 0 3px var(--espresso)}
-.mau i{font-style:normal;font-size:12px;font-weight:800;color:var(--ink2)}.mau i.xa{color:#dc2626}
+.mau{position:relative}.mau i.xa{position:absolute;top:-4px;right:0;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#dc2626;border-radius:999px;padding:1px 7px;letter-spacing:.04em}
 .mau small{font-size:12px;font-weight:700;line-height:1.2;text-align:center;color:var(--ink2)}.mau.on small{color:var(--espresso)}
 .formnote{background:#fef9c3;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:700;color:#713f12}
 .recent .rh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
@@ -913,7 +913,7 @@ const nutMau = (p, sz) => dsMau(p).map(m => `<div class="mrow"><b>${esc(m)}</b>$
 const cungMau = p => p && p.nhom ? P.filter(q => q.nhom && norm(q.nhom) === norm(p.nhom)) : [];   // khác giá vẫn nối: đôi rẻ hơn là hàng y hệt đang xả tồn
 const tenMau = (p, ds) => { const w = ds.map(q => q.name.split(/\s+/)); let k = 0; while (w.every(x => x.length > k + 1 && norm(x[k]) === norm(w[0][k]))) k++; return p.name.split(/\s+/).slice(k).join(' ') || p.name; };
 const nutNhom = p => { const ds = cungMau(p); if (ds.length < 2) return '';
-  return `<div class="mauhd">Màu: <b>${esc(tenMau(p, ds))}</b></div><div class="maurow">${ds.map(q => `<button type="button" class="mau ${q===p?'on':''}" data-nhom="${esc(q.id)}" aria-label="Màu ${esc(tenMau(q, ds))}" aria-pressed="${q===p}"><img src="${esc(q.img)}" alt="" loading="lazy"><small>${esc(tenMau(q, ds))}</small>${ds.some(x => x.price !== q.price) ? `<i class="${q.price < Math.max(...ds.map(x => x.price)) ? 'xa' : ''}">${q.price < Math.max(...ds.map(x => x.price)) ? '🔥 ' : ''}${Math.round(q.price/1000)}K</i>` : ''}</button>`).join('')}</div>`; };
+  return `<div class="mauhd">Màu: <b>${esc(tenMau(p, ds))}</b></div><div class="maurow">${ds.map(q => `<button type="button" class="mau ${q===p?'on':''}" data-nhom="${esc(q.id)}" aria-label="Màu ${esc(tenMau(q, ds))}" aria-pressed="${q===p}"><img src="${esc(q.img)}" alt="" loading="lazy"><small>${esc(tenMau(q, ds))}</small>${q.price < Math.max(...ds.map(x => x.price)) ? '<i class="xa">SALE</i>' : ''}</button>`).join('')}</div>`; };
 const szWord = p => laMauSz(p) ? '' : laMa(p) ? 'mã' : 'size';
 const imgOr = (p, src) => (src = src || p.img) ? `<img src="${esc(src)}" alt="${esc(p.name)}" loading="lazy">` : `<div class="noimg">Ảnh đang cập nhật<br>nhắn shop xem ảnh thật</div>`;
 function render(){
@@ -1039,8 +1039,8 @@ $('#recent').onclick = e => {
   const b = e.target.closest('[data-seen]'); if (b) openProduct(byId(b.dataset.seen));
 };
 function tuongTu(p){
-  const sz = pick[p.id], mu = laMu(p);
-  return P.filter(q => q.id!==p.id && q.img && laMu(q)===mu).map(q => {
+  const sz = pick[p.id], mu = laMu(p), cm = cungMau(p);   // bỏ các màu khác cùng kiểu (đã hiện ở phần Màu)
+  return P.filter(q => q.id!==p.id && q.img && laMu(q)===mu && !cm.includes(q)).map(q => {
     const d = Math.abs(q.price - p.price);
     const diem = (kieu(q)===kieu(p)?3:0) + (q.brand===p.brand?2:0) + (d<=20000?3:d<=50000?2:d<=100000?1:0)
       + (sz ? (q.sizes.includes(sz)?3:-5) : (q.sizes.some(x=>p.sizes.includes(x))?1:0)) + (q.tag==='Hot'?1:0);
