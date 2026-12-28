@@ -449,6 +449,7 @@ footer .lead{font-size:clamp(20px,5vw,24px);font-weight:600;line-height:1.45;max
 .mau{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;width:76px;cursor:pointer}
 .mau img{width:68px;height:68px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 0 0 2px rgba(59,31,26,.15)}
 .mau.on img{box-shadow:0 0 0 3px var(--espresso)}
+.mau i{font-style:normal;font-size:12px;font-weight:800;color:var(--ink2)}.mau i.xa{color:#dc2626}
 .mau small{font-size:12px;font-weight:700;line-height:1.2;text-align:center;color:var(--ink2)}.mau.on small{color:var(--espresso)}
 .formnote{background:#fef9c3;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:700;color:#713f12}
 .recent .rh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
@@ -909,10 +910,10 @@ const imgFor = (p, sz) => (laMa(p) && sz && p.imgs[maIdx(p, sz)]) || p.img;
 const nutMau = (p, sz) => dsMau(p).map(m => `<div class="mrow"><b>${esc(m)}</b>${p.sizes.filter(z => mauCua(z) === m).map(z => `<button class="sz ${z===sz?'on':''}" data-sz="${esc(z)}" aria-pressed="${z===sz}" aria-label="${esc(z)}">${soCua(z)}</button>`).join('')}</div>`).join('');
 // Nhóm màu (cột "Nhóm màu" trong Kho giày): các mẫu cùng tên nhóm = cùng 1 kiểu giày khác màu, vẫn đăng bài riêng
 // nhưng bấm vào 1 đôi sẽ thấy các màu khác để chuyển qua lại (giống Uniqlo)
-const cungMau = p => p && p.nhom ? P.filter(q => q.nhom && norm(q.nhom) === norm(p.nhom) && q.price === p.price) : [];   // chỉ nối các đôi cùng nhóm VÀ cùng giá
+const cungMau = p => p && p.nhom ? P.filter(q => q.nhom && norm(q.nhom) === norm(p.nhom)) : [];   // khác giá vẫn nối: đôi rẻ hơn là hàng y hệt đang xả tồn
 const tenMau = (p, ds) => { const w = ds.map(q => q.name.split(/\s+/)); let k = 0; while (w.every(x => x.length > k + 1 && norm(x[k]) === norm(w[0][k]))) k++; return p.name.split(/\s+/).slice(k).join(' ') || p.name; };
 const nutNhom = p => { const ds = cungMau(p); if (ds.length < 2) return '';
-  return `<div class="mauhd">Màu: <b>${esc(tenMau(p, ds))}</b></div><div class="maurow">${ds.map(q => `<button type="button" class="mau ${q===p?'on':''}" data-nhom="${esc(q.id)}" aria-label="Màu ${esc(tenMau(q, ds))}" aria-pressed="${q===p}"><img src="${esc(q.img)}" alt="" loading="lazy"><small>${esc(tenMau(q, ds))}</small></button>`).join('')}</div>`; };
+  return `<div class="mauhd">Màu: <b>${esc(tenMau(p, ds))}</b></div><div class="maurow">${ds.map(q => `<button type="button" class="mau ${q===p?'on':''}" data-nhom="${esc(q.id)}" aria-label="Màu ${esc(tenMau(q, ds))}" aria-pressed="${q===p}"><img src="${esc(q.img)}" alt="" loading="lazy"><small>${esc(tenMau(q, ds))}</small>${ds.some(x => x.price !== q.price) ? `<i class="${q.price < Math.max(...ds.map(x => x.price)) ? 'xa' : ''}">${q.price < Math.max(...ds.map(x => x.price)) ? '🔥 ' : ''}${Math.round(q.price/1000)}K</i>` : ''}</button>`).join('')}</div>`; };
 const szWord = p => laMauSz(p) ? '' : laMa(p) ? 'mã' : 'size';
 const imgOr = (p, src) => (src = src || p.img) ? `<img src="${esc(src)}" alt="${esc(p.name)}" loading="lazy">` : `<div class="noimg">Ảnh đang cập nhật<br>nhắn shop xem ảnh thật</div>`;
 function render(){
