@@ -1039,7 +1039,7 @@ $('#recent').onclick = e => {
   const b = e.target.closest('[data-seen]'); if (b) openProduct(byId(b.dataset.seen));
 };
 function tuongTu(p){
-  const sz = pick[p.id], mu = laMu(p), cm = cungMau(p);   // bỏ các màu khác cùng kiểu (đã hiện ở phần Màu)
+  const sz = !laMu(p) && st.size ? +st.size : null, mu = laMu(p), cm = cungMau(p);   // chỉ lọc theo size khách tự chọn ở bộ lọc / "Size của tôi"   // bỏ các màu khác cùng kiểu (đã hiện ở phần Màu)
   return P.filter(q => q.id!==p.id && q.img && laMu(q)===mu && !cm.includes(q)).map(q => {
     const d = Math.abs(q.price - p.price);
     const diem = (kieu(q)===kieu(p)?3:0) + (q.brand===p.brand?2:0) + (d<=20000?3:d<=50000?2:d<=100000?1:0)
@@ -1067,7 +1067,7 @@ function openProduct(p){
       ${CAMKET}
       <div class="btns" style="margin-top:0"><button class="btn" id="pbuy" style="background:var(--espresso)">⚡ Mua ngay</button><button class="btn" id="padd">Thêm vào giỏ</button></div>
       ${zaloLink||msgLink?`<a class="btn soft" href="${esc(zaloLink||msgLink)}" target="_blank" rel="noopener">Nhắn shop xem thêm ảnh, video</a>`:''}
-    </div>` + (L => L.length ? `<div class="ttu"><h4>👀 Mẫu tương tự${pick[p.id]&&!laMu(p)?` có size ${pick[p.id]}`:''}</h4><div class="mkrow">${L.map(q=>`<button type="button" class="mk" data-tt="${esc(q.id)}">
+    </div>` + (L => L.length ? `<div class="ttu"><h4>👀 Mẫu tương tự${st.size&&!laMu(p)?` có size ${st.size}`:''}</h4><div class="mkrow">${L.map(q=>`<button type="button" class="mk" data-tt="${esc(q.id)}">
       <img src="${esc(q.img)}" alt="${esc(q.name)}" loading="lazy"><small>${esc(q.name)}</small><b>${vnd(q.price)}</b></button>`).join('')}</div></div>` : '')(tuongTu(p)), 'product');
   sheet.querySelectorAll('[data-tt]').forEach(b => b.onclick = () => openProduct(byId(b.dataset.tt)));
   sheet.querySelectorAll('[data-nhom]').forEach(b => b.onclick = () => { const q = byId(b.dataset.nhom); if (!q || q === p) return;
