@@ -911,7 +911,10 @@ const nutMau = (p, sz) => dsMau(p).map(m => `<div class="mrow"><b>${esc(m)}</b>$
 // Nhóm màu (cột "Nhóm màu" trong Kho giày): các mẫu cùng tên nhóm = cùng 1 kiểu giày khác màu, vẫn đăng bài riêng
 // nhưng bấm vào 1 đôi sẽ thấy các màu khác để chuyển qua lại (giống Uniqlo)
 const cungMau = p => p && p.nhom ? P.filter(q => q.nhom && norm(q.nhom) === norm(p.nhom)) : [];   // khác giá vẫn nối: đôi rẻ hơn là hàng y hệt đang xả tồn
-const tenMau = (p, ds) => { const w = ds.map(q => q.name.split(/\s+/)); let k = 0; while (w.every(x => x.length > k + 1 && norm(x[k]) === norm(w[0][k]))) k++; return p.name.split(/\s+/).slice(k).join(' ') || p.name; };
+// tên màu = tên mẫu bỏ phần chung của cả nhóm và bỏ các chữ đã có trong tên nhóm ("Nike SB Dunk Low xanh" trong nhóm "Nike Dunk Low" → "SB xanh")
+const tenMau = (p, ds) => { const w = ds.map(q => q.name.split(/\s+/)); let k = 0; while (w.every(x => x.length > k + 1 && norm(x[k]) === norm(w[0][k]))) k++;
+  const bo = new Set(String(p.nhom || '').split(/\s+/).map(norm)), r = p.name.split(/\s+/).slice(k), r2 = r.filter(x => !bo.has(norm(x)));
+  return (r2.length ? r2 : r).join(' ') || p.name; };
 const nutNhom = p => { const ds = cungMau(p); if (ds.length < 2) return '';
   return `<div class="mauhd">Màu: <b>${esc(tenMau(p, ds))}</b></div><div class="maurow">${ds.map(q => `<button type="button" class="mau ${q===p?'on':''}" data-nhom="${esc(q.id)}" aria-label="Màu ${esc(tenMau(q, ds))}" aria-pressed="${q===p}"><img src="${esc(q.img)}" alt="" loading="lazy"><small>${esc(tenMau(q, ds))}</small>${q.price < Math.max(...ds.map(x => x.price)) ? '<i class="xa">SALE</i>' : ''}</button>`).join('')}</div>`; };
 const szWord = p => laMauSz(p) ? '' : laMa(p) ? 'mã' : 'size';
