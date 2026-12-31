@@ -1930,8 +1930,8 @@ if (S.productSheet){
 .tet-lx small{position:absolute;left:50%;top:-24px;transform:translateX(-50%);background:#fff3c4;color:#b3121f;font:800 11px/1 "Be Vietnam Pro",sans-serif;padding:4px 7px;border-radius:99px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 @keyframes tetBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
 .tet-md{position:fixed;inset:0;z-index:200;background:rgba(40,0,0,.6);display:grid;place-items:center;padding:20px;animation:tetFade .25s}
-.tet-card{position:relative;width:min(330px,92vw);border-radius:22px;padding:30px 22px 22px;text-align:center;color:#ffe9a8;background:radial-gradient(circle at 50% 0,#ff4d3d,#c4111c 55%,#7d0810);box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 0 0 4px #f5c542;animation:tetPop .5s cubic-bezier(.2,1.6,.4,1);font-family:"Be Vietnam Pro",sans-serif}
-.tet-card .fu{width:70px;height:70px;margin:-62px auto 10px;border-radius:50%;background:#f5c542;color:#b3121f;font:900 38px/70px sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.3);animation:tetSpin 1s ease-out}
+.tet-card{position:relative;width:min(340px,94vw);border-radius:22px;padding:20px 18px 18px;text-align:center;color:#ffe9a8;background:radial-gradient(circle at 50% 0,#ff4d3d,#c4111c 55%,#7d0810);box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 0 0 4px #f5c542;animation:tetPop .5s cubic-bezier(.2,1.6,.4,1);font-family:"Be Vietnam Pro",sans-serif}
+.tet-card .fu{width:64px;height:64px;margin:-6px auto 10px;border-radius:50%;background:#f5c542;color:#b3121f;font:900 34px/64px sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.3);animation:tetSpin 1s ease-out}
 .tet-card h3{margin:0 0 8px;font:800 22px/1.2 "Baloo 2","Be Vietnam Pro",sans-serif;color:#fff}
 .tet-card p{margin:0 0 16px;font-size:16px;line-height:1.45;color:#fff3c4}
 .tet-card button{border:0;border-radius:99px;padding:11px 18px;font:800 15px "Be Vietnam Pro",sans-serif;cursor:pointer;margin:3px}
@@ -1939,6 +1939,19 @@ if (S.productSheet){
 @keyframes tetPop{from{transform:scale(.3) rotate(-12deg);opacity:0}}
 @keyframes tetSpin{from{transform:rotate(-360deg) scale(.2)}}
 @keyframes tetFade{from{opacity:0}}
+.tet-cd{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:0 0 12px}
+.tet-card .tet-cd button{margin:0;padding:9px 2px;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;font:700 12px/1.3 "Be Vietnam Pro",sans-serif;box-shadow:inset 0 0 0 1.5px rgba(245,197,66,.6)}
+.tet-card .tet-cd button:active{background:#f5c542;color:#7d0810}
+.tet-flip{animation:tetFlip .7s ease-out}
+@keyframes tetFlip{from{transform:perspective(800px) rotateY(90deg) scale(.8);opacity:0}}
+.tet-la{display:inline-block;margin:0 0 10px;background:#f5c542;color:#7d0810;font:800 13px/1 "Be Vietnam Pro",sans-serif;padding:6px 12px;border-radius:99px}
+.tet-card p.tet-q{font-size:15.5px;text-align:left;background:rgba(0,0,0,.15);border-radius:14px;padding:12px 14px;margin:0 0 12px}
+.tet-mv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px}
+.tet-mv span{background:rgba(255,255,255,.12);border-radius:12px;padding:7px 4px;font-size:11px;color:#ffe9a8}
+.tet-mv b{display:block;color:#fff;font-size:14px;margin-top:3px}
+.tet-card p.tet-kh{font-size:13.5px;margin:0 0 12px;color:#fff3c4}
+.tet-ft{margin-top:10px;font-size:11px;opacity:.7}
+.tet-card{max-height:92vh;overflow:auto}
 @media (prefers-reduced-motion:reduce){.tet-petals,#tetFw{display:none}.tet-run,.tet-lan,.tet-lx{animation:none}}
 </style>
 <script>
@@ -1974,15 +1987,111 @@ if (S.productSheet){
     cx.globalAlpha = 1; raf = (P.length || Date.now() < until) ? requestAnimationFrame(tick) : 0; }
   function fw(ms){ until = Date.now() + ms; if (!raf) raf = requestAnimationFrame(tick); }
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(function(){ fw(4500); }, 600);
-  // 5) Bao lì xì: bấm nhận lời chúc may mắn
-  var loi = ['Năm mới chốt đơn là trúng size, đi êm cả năm! 👟', 'Chúc anh em năm 2027 tiền vào như nước, tiền ra nhỏ giọt 💰', 'Lộc xuân đầy nhà, giày mới đầy kệ 🌼', 'Đi đâu cũng thuận, làm gì cũng thành 🎯', 'Sức khoẻ dồi dào, bước chân vững chãi, vạn sự hanh thông 🏮', 'Năm Mùi phát tài, chạy bộ cũng ra lộc 🐐', 'Chúc một năm phong độ, đi giày nào cũng chất 😎', 'An khang thịnh vượng, đơn hàng nào cũng giao thành công 📦'];
-  var lx = mk('button', 'tet-lx', '<small>Lì xì 🎁</small><span>Lộc</span>'); lx.type = 'button'; lx.setAttribute('aria-label', 'Mở lì xì đầu năm');
+  // 5) Bao lì xì: bốc quẻ đầu năm theo từng chủ đề (vui là chính)
+  var CD = [
+    ['tien', '💰', 'Tiền bạc', [
+      'Quý 1 có khoản tiền về bất ngờ, có thể là tiền thưởng, tiền người cũ trả hoặc một mối làm ăn nhỏ. Nhận được thì để dành một nửa, đừng tiêu hết trong tuần.',
+      'Năm nay tiền vào đều như nhịp chân đi bộ: không ồ ạt nhưng chắc. Tháng 5 và tháng 9 là 2 tháng dễ kiếm thêm nhất.',
+      'Có người rủ góp vốn làm ăn. Nghe thì hay nhưng hãy hỏi kỹ 3 lần rồi mới xuống tiền. Cẩn thận được thì lời.',
+      'Ví tiền năm nay rủng rỉnh nếu bớt được một thói quen tiêu vặt. Cắt khoản đó là cuối năm thấy rõ chênh lệch.',
+      'Lộc đến từ người quen giới thiệu. Giữ uy tín, nói được làm được thì khách cũ kéo khách mới, tiền tự tìm về.',
+      'Nửa đầu năm hơi chật, nửa sau dư dả. Kiên nhẫn qua tháng 6 là mọi thứ thoáng hẳn.',
+      'Quẻ đại cát: năm nay mua gì cũng được giá hời, bán gì cũng nhanh. Tận dụng mà tích luỹ cho năm sau.',
+      'Có khoản chi lớn cho bản thân hoặc gia đình, nhưng đó là khoản đáng tiền, chi xong sẽ thấy nhẹ người.']],
+    ['tinh', '❤️', 'Tình duyên', [
+      'Người đang độc thân: duyên đến vào mùa xuân, ở chỗ rất quen như quán cà phê, chỗ làm hay sân bóng. Cứ ăn mặc chỉn chu, đi đôi giày sạch là được điểm cộng.',
+      'Người đã có đôi: năm nay tình cảm êm như đi giày vừa size. Nhớ hỏi han nhiều hơn một chút là cả năm vui vẻ.',
+      'Có người âm thầm để ý bạn từ lâu. Thử nhìn lại những người hay nhắn tin hỏi han, biết đâu đấy.',
+      'Tháng 3 và tháng 8 dễ có cuộc gặp gỡ đáng nhớ. Đừng ngại chủ động mở lời trước.',
+      'Đừng so sánh với người cũ. Người mới đến năm nay hợp tính bạn hơn bạn nghĩ.',
+      'Cãi nhau nhỏ thì nhường một câu, chuyện lớn hoá nhỏ. Quẻ báo năm nay càng nhường càng được thương.',
+      'Duyên năm nay đến qua mạng xã hội hoặc qua bạn bè giới thiệu. Trả lời tin nhắn sớm một chút nhé.',
+      'Quẻ hỷ: năm 2027 rất hợp để ra mắt gia đình hoặc tính chuyện lâu dài.']],
+    ['khoe', '💪', 'Sức khoẻ', [
+      'Sức khoẻ năm nay tốt, chỉ cần ngủ sớm hơn 30 phút mỗi tối là cả năm tỉnh táo.',
+      'Chân là gốc của sức khoẻ: đi bộ 20 phút mỗi ngày, mang giày êm đúng size thì lưng gối đỡ mỏi hẳn.',
+      'Bớt cà phê và nước ngọt buổi tối, thêm một ly nước lọc buổi sáng. Thay đổi nhỏ mà hiệu quả lớn.',
+      'Quý 2 dễ mệt vì làm việc quá sức. Tuần nào cũng nên dành ra một ngày thật sự nghỉ ngơi.',
+      'Năm nay hợp chơi thể thao cùng bạn bè: chạy bộ, đá bóng, cầu lông. Vừa khoẻ người vừa có thêm mối quan hệ.',
+      'Đi khám tổng quát một lần đầu năm cho yên tâm. Quẻ báo kết quả sẽ tốt hơn bạn lo.',
+      'Tinh thần tốt thì sức khoẻ tốt. Bớt lo chuyện chưa xảy ra, năm nay mọi thứ sẽ ổn.',
+      'Quẻ an khang: ít ốm vặt, đi xa không mệt, ăn ngon ngủ yên cả năm.']],
+    ['viec', '💼', 'Công việc', [
+      'Năm nay có cơ hội thăng chức hoặc tăng lương vào giữa năm. Làm tốt từ bây giờ để người ta nhớ tên bạn.',
+      'Có lời mời làm việc mới hoặc dự án mới. Đừng từ chối vội, nghe hết rồi hãy quyết.',
+      'Người kinh doanh: tháng 2 khai trương thuận lợi, khách quay lại nhiều. Chăm khách cũ kỹ hơn là lời.',
+      'Đồng nghiệp năm nay là quý nhân. Giúp người một lần, người giúp lại mình nhiều lần.',
+      'Học thêm một kỹ năng mới như tiếng Anh, bán hàng online hay lái xe. Năm sau dùng tới là thấy đáng.',
+      'Quý 3 bận rộn nhưng thu hoạch nhiều. Giữ sức để chạy nước rút cuối năm.',
+      'Muốn ra làm riêng thì năm nay hợp để bắt đầu nhỏ: làm thêm buổi tối, CTV bán hàng… thử trước rồi tính tiếp.',
+      'Quẻ hanh thông: việc gì đang dang dở sẽ xong trong quý 1, gỡ được nút thắt lâu nay.']],
+    ['nha', '🏠', 'Gia đình', [
+      'Năm nay nhà có tin vui: có người mới, có việc hỷ hoặc sửa sang nhà cửa.',
+      'Bố mẹ khoẻ mạnh, nhưng mong bạn về thăm nhiều hơn. Một bữa cơm chung quý hơn quà to.',
+      'Anh chị em trong nhà hoà thuận, có việc gì cùng nhau bàn là xong.',
+      'Hợp để đi du lịch cùng gia đình vào mùa hè. Chuyến đi đó sẽ là kỷ niệm đẹp nhất năm.',
+      'Có chuyện nhỏ khiến trong nhà lấn cấn đầu năm, nhưng nói thẳng với nhau một lần là êm.',
+      'Năm nay đổi mới được một món đồ lớn trong nhà, như xe, tủ lạnh hay điện thoại cho bố mẹ.',
+      'Quẻ đoàn viên: Tết này đông đủ, sum vầy, ai đi xa cũng về kịp.',
+      'Con cháu ngoan, việc học hành trong nhà có tin vui vào cuối năm.']],
+    ['hoc', '📚', 'Học hành', [
+      'Thi cử năm nay thuận lợi. Ôn đều mỗi ngày một ít thay vì dồn sát ngày thi.',
+      'Hợp học ngoại ngữ. Kiên trì 3 tháng đầu là thấy tiến bộ rõ.',
+      'Có thầy hay hoặc bạn giỏi giúp đỡ. Đừng ngại hỏi, hỏi một câu đỡ mò cả tuần.',
+      'Quý 2 dễ lười, bị điện thoại hút mất thời gian. Đặt giờ tắt máy là thắng.',
+      'Năm nay hợp để lấy thêm chứng chỉ hoặc bằng lái. Đăng ký sớm cho chắc.',
+      'Quẻ đăng khoa: kết quả cuối năm vượt mong đợi, có thể được khen thưởng.',
+      'Học không chỉ ở trường: đọc một cuốn sách hay mỗi tháng, cuối năm thấy mình khác hẳn.',
+      'Chọn ngành, chọn nghề năm nay hãy theo sở thích, quẻ báo làm điều mình thích sẽ đi xa.']],
+    ['di', '✈️', 'Xuất hành', [
+      'Hướng xuất hành đẹp năm nay là hướng Nam và Đông Nam. Đi chơi, đi làm ăn về hướng đó đều thuận.',
+      'Năm nay hợp đi xa: một chuyến phượt hoặc du lịch nước ngoài sẽ mở ra nhiều ý tưởng mới.',
+      'Đi đường nhớ cẩn thận vào tháng 4 và tháng 10. Chậm một chút, an toàn là trên hết.',
+      'Có chuyến công tác hoặc đi chơi bất ngờ mang lại cơ hội kiếm tiền.',
+      'Mùng 1 Tết nên ra ngõ sớm, mặc đồ sáng màu, mang giày mới để lấy may cả năm.',
+      'Năm nay hợp chuyển chỗ ở hoặc chỗ làm. Đổi chỗ là đổi vận.',
+      'Quẻ thượng lộ bình an: đi đâu cũng gặp người tốt, hỏi đường cũng có người chỉ tận nơi.',
+      'Rủ bạn bè đi chơi một chuyến gần, chi phí ít mà vui nhiều.']],
+    ['ban', '🤝', 'Bạn bè & quý nhân', [
+      'Quý nhân năm nay là người lớn tuổi hơn bạn. Nghe lời khuyên của họ là bớt đi đường vòng.',
+      'Có người bạn cũ liên lạc lại, mang theo một cơ hội tốt. Nhớ trả lời tin nhắn nhé.',
+      'Năm nay quen thêm nhiều bạn mới qua công việc hoặc thể thao. Có người sẽ thành bạn thân.',
+      'Cho bạn vay tiền năm nay thì cân nhắc kỹ. Giúp bằng việc vẫn tốt hơn giúp bằng tiền.',
+      'Nhóm bạn thân năm nay gắn bó hơn, có kèo đi chơi chung rất đáng nhớ.',
+      'Quẻ quý nhân phù trợ: gặp khó có người giúp, đang bế tắc có người chỉ đường.',
+      'Bớt một mối quan hệ chỉ toàn than vãn, thêm một người bạn tích cực. Năng lượng cả năm khác hẳn.',
+      'Người bạn hay đi chung với bạn năm nay cũng gặp may, rủ nhau làm gì cũng thành.']]
+  ];
+  var LA = ['Lá Mai Vàng', 'Lá Hoa Đào', 'Lá Bánh Chưng', 'Lá Pháo Hoa', 'Lá Đèn Lồng', 'Lá Cành Lộc', 'Lá Mặt Trời', 'Lá Ngôi Sao', 'Lá Con Thuyền', 'Lá Đôi Giày Mới'];
+  var MAU = ['Trắng', 'Đen', 'Kem', 'Xanh navy', 'Xanh lá', 'Đỏ', 'Nâu', 'Xám', 'Be', 'Vàng'];
+  var KHUYEN = ['Làm việc gì cũng nên bắt đầu sớm vào buổi sáng.', 'Nói ít, làm nhiều, năm nay ai cũng nể.', 'Giữ lời hứa dù là chuyện nhỏ.', 'Mỗi tháng để dành một khoản cố định.', 'Gặp chuyện khó cứ ngủ một giấc rồi hãy quyết.', 'Cười nhiều lên, lộc tự đến.', 'Đầu năm dọn sạch nhà, sạch máy, sạch giày cho vận mới vào.', 'Đừng ngại thử điều mới, sai thì sửa.'];
+  var GIO = ['5h–7h sáng', '7h–9h sáng', '9h–11h sáng', '1h–3h chiều', '3h–5h chiều', '7h–9h tối'];
+  var pick = function(a){ return a[Math.random() * a.length | 0]; };
+  var lx = mk('button', 'tet-lx', '<small>Bốc quẻ 🎁</small><span>Lộc</span>'); lx.type = 'button'; lx.setAttribute('aria-label', 'Bốc quẻ lì xì đầu năm');
   B.appendChild(lx);
-  lx.onclick = function(){ fw(3500);
-    var md = mk('div', 'tet-md', '<div class="tet-card"><div class="fu">🌼</div><h3>Lì xì đầu năm 2027</h3><p>' + loi[Math.random() * loi.length | 0] + '</p><button type="button" class="a">Mở bao khác 🧧</button><button type="button" class="b">Cảm ơn shop</button></div>');
+  var md = null, close = function(){ if (md){ md.remove(); md = null; } };
+  function chon(){
+    close();
+    md = mk('div', 'tet-md', '<div class="tet-card"><div class="fu">🧧</div><h3>Bốc quẻ đầu năm 2027</h3><p>Bạn muốn xem lộc về chuyện gì?</p><div class="tet-cd">' +
+      CD.map(function(c, k){ return '<button type="button" data-k="' + k + '">' + c[1] + '<br>' + c[2] + '</button>'; }).join('') +
+      '</div><button type="button" class="a" data-k="r">🎲 Bốc ngẫu nhiên</button><button type="button" class="b">Để sau</button></div>');
     B.appendChild(md);
-    md.onclick = function(e){ if (e.target === md || e.target.className === 'b') md.remove(); else if (e.target.className === 'a'){ md.remove(); lx.onclick(); } };
-  };
+    md.onclick = function(e){ var t = e.target.closest('button'); if (e.target === md || (t && t.className === 'b')) return close();
+      if (t && t.dataset.k) mo(t.dataset.k === 'r' ? Math.random() * CD.length | 0 : +t.dataset.k); };
+  }
+  function mo(k){
+    var c = CD[k]; close(); fw(3500);
+    md = mk('div', 'tet-md', '<div class="tet-card tet-flip"><div class="fu">' + c[1] + '</div><div class="tet-la">' + pick(LA) + ' · ' + c[2] + '</div>' +
+      '<p class="tet-q">' + pick(c[3]) + '</p>' +
+      '<div class="tet-mv"><span>🎨 Màu may mắn<b>' + pick(MAU) + '</b></span><span>🔢 Số may mắn<b>' + (1 + Math.random() * 99 | 0) + '</b></span><span>⏰ Giờ đẹp<b>' + pick(GIO) + '</b></span></div>' +
+      '<p class="tet-kh">💡 ' + pick(KHUYEN) + '</p>' +
+      '<button type="button" class="a" data-x="lai">Bốc lá khác 🧧</button><button type="button" class="b" data-x="cd">Xem chuyện khác</button><button type="button" class="b" data-x="dong">Đóng</button>' +
+      '<div class="tet-ft">Quẻ vui đầu năm · Xả Giày Giá Rẻ chúc bạn năm mới may mắn</div></div>');
+    B.appendChild(md);
+    md.onclick = function(e){ var t = e.target.closest('button'); if (e.target === md) return close(); if (!t) return;
+      if (t.dataset.x === 'lai') mo(k); else if (t.dataset.x === 'cd') chon(); else close(); };
+  }
+  lx.onclick = chon;
 })();
 </script>
 <!-- TET2027 END -->
