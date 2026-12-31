@@ -1642,7 +1642,7 @@ if (S.productSheet){
 .tet-lan{position:fixed;top:0;z-index:32;pointer-events:none;width:46px;transform-origin:50% 0;animation:tetSwing 3s ease-in-out infinite}
 .tet-lan.l{left:6px}.tet-lan.r{right:6px;animation-delay:-1.5s}
 .tet-lan .dy{width:2px;height:16px;background:#b8860b;margin:0 auto}
-.tet-lan .bd{width:46px;height:38px;margin:0 auto;border-radius:50%/45%;background:radial-gradient(circle at 40% 35%,#ff6b4a,#d3141f 60%,#8f0a12);border-top:5px solid #f5c542;border-bottom:5px solid #f5c542;box-shadow:0 0 18px rgba(255,80,40,.6);color:#ffd76a;font:900 17px/28px serif;text-align:center}
+.tet-lan .bd{width:46px;height:38px;margin:0 auto;border-radius:50%/45%;background:radial-gradient(circle at 40% 35%,#ff6b4a,#d3141f 60%,#8f0a12);border-top:5px solid #f5c542;border-bottom:5px solid #f5c542;box-shadow:0 0 18px rgba(255,80,40,.6);color:#ffd76a;font:800 14px/28px "Baloo 2","Be Vietnam Pro",sans-serif;text-align:center}
 .tet-lan .tu{width:4px;height:18px;margin:0 auto;background:linear-gradient(#f5c542,#d3141f)}
 @keyframes tetSwing{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
 .tet-petals{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
@@ -1650,14 +1650,14 @@ if (S.productSheet){
 .tet-petals i:after{content:"";}
 @keyframes tetFall{0%{transform:translate(0,-40px) rotate(0)}25%{transform:translate(35px,25vh) rotate(90deg)}50%{transform:translate(-20px,52vh) rotate(180deg)}75%{transform:translate(30px,78vh) rotate(270deg)}100%{transform:translate(0,108vh) rotate(360deg)}}
 #tetFw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:31}
-.tet-lx{position:fixed;left:12px;bottom:96px;z-index:33;width:50px;height:64px;border:0;border-radius:10px;background:linear-gradient(160deg,#ef2b2b,#a50d16);box-shadow:0 8px 20px rgba(160,10,20,.45),inset 0 0 0 3px #f5c542;color:#ffd76a;font:900 24px/1 serif;cursor:pointer;animation:tetBob 1.6s ease-in-out infinite;padding:0}
+.tet-lx{position:fixed;left:12px;bottom:96px;z-index:33;width:50px;height:64px;border:0;border-radius:10px;background:linear-gradient(160deg,#ef2b2b,#a50d16);box-shadow:0 8px 20px rgba(160,10,20,.45),inset 0 0 0 3px #f5c542;color:#ffd76a;font:800 17px/1 "Baloo 2","Be Vietnam Pro",sans-serif;cursor:pointer;animation:tetBob 1.6s ease-in-out infinite;padding:0}
 .tet-lx:before{content:"";position:absolute;left:0;right:0;top:0;height:26px;border-radius:10px 10px 50% 50%;background:#c1121b;box-shadow:inset 0 -2px 0 #f5c542}
 .tet-lx span{position:relative;display:block;margin-top:24px}
 .tet-lx small{position:absolute;left:50%;top:-24px;transform:translateX(-50%);background:#fff3c4;color:#b3121f;font:800 11px/1 "Be Vietnam Pro",sans-serif;padding:4px 7px;border-radius:99px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 @keyframes tetBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
 .tet-md{position:fixed;inset:0;z-index:200;background:rgba(40,0,0,.6);display:grid;place-items:center;padding:20px;animation:tetFade .25s}
 .tet-card{position:relative;width:min(330px,92vw);border-radius:22px;padding:30px 22px 22px;text-align:center;color:#ffe9a8;background:radial-gradient(circle at 50% 0,#ff4d3d,#c4111c 55%,#7d0810);box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 0 0 4px #f5c542;animation:tetPop .5s cubic-bezier(.2,1.6,.4,1);font-family:"Be Vietnam Pro",sans-serif}
-.tet-card .fu{width:70px;height:70px;margin:-62px auto 10px;border-radius:50%;background:#f5c542;color:#b3121f;font:900 40px/70px serif;box-shadow:0 6px 16px rgba(0,0,0,.3);animation:tetSpin 1s ease-out}
+.tet-card .fu{width:70px;height:70px;margin:-62px auto 10px;border-radius:50%;background:#f5c542;color:#b3121f;font:900 38px/70px sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.3);animation:tetSpin 1s ease-out}
 .tet-card h3{margin:0 0 8px;font:800 22px/1.2 "Baloo 2","Be Vietnam Pro",sans-serif;color:#fff}
 .tet-card p{margin:0 0 16px;font-size:16px;line-height:1.45;color:#fff3c4}
 .tet-card button{border:0;border-radius:99px;padding:11px 18px;font:800 15px "Be Vietnam Pro",sans-serif;cursor:pointer;margin:3px}
@@ -1677,7 +1677,7 @@ if (S.productSheet){
   var bar = mk('div', 'tet-bar', '<div class="tet-run">' + run + run + '</div>');
   B.insertBefore(bar, B.firstChild);
   // 2) Đèn lồng 2 góc
-  ['l', 'r'].forEach(function(s){ B.appendChild(mk('div', 'tet-lan ' + s, '<div class="dy"></div><div class="bd">福</div><div class="tu"></div>')); });
+  ['l', 'r'].forEach(function(s){ B.appendChild(mk('div', 'tet-lan ' + s, '<div class="dy"></div><div class="bd">Tết</div><div class="tu"></div>')); });
   // 3) Hoa mai, hoa đào rơi
   var box = mk('div', 'tet-petals'); box.setAttribute('aria-hidden', 'true');
   var hoa = ['🌼', '🌸', '🌼', '🌸', '🧧', '✨'], n = innerWidth < 600 ? 14 : 22;
@@ -1702,10 +1702,10 @@ if (S.productSheet){
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(function(){ fw(4500); }, 600);
   // 5) Bao lì xì: bấm nhận lời chúc may mắn
   var loi = ['Năm mới chốt đơn là trúng size, đi êm cả năm! 👟', 'Chúc anh em năm 2027 tiền vào như nước, tiền ra nhỏ giọt 💰', 'Lộc xuân đầy nhà, giày mới đầy kệ 🌼', 'Đi đâu cũng thuận, làm gì cũng thành 🎯', 'Sức khoẻ dồi dào, bước chân vững chãi, vạn sự hanh thông 🏮', 'Năm Mùi phát tài, chạy bộ cũng ra lộc 🐐', 'Chúc một năm phong độ, đi giày nào cũng chất 😎', 'An khang thịnh vượng, đơn hàng nào cũng giao thành công 📦'];
-  var lx = mk('button', 'tet-lx', '<small>Lì xì 🎁</small><span>福</span>'); lx.type = 'button'; lx.setAttribute('aria-label', 'Mở lì xì đầu năm');
+  var lx = mk('button', 'tet-lx', '<small>Lì xì 🎁</small><span>Lộc</span>'); lx.type = 'button'; lx.setAttribute('aria-label', 'Mở lì xì đầu năm');
   B.appendChild(lx);
   lx.onclick = function(){ fw(3500);
-    var md = mk('div', 'tet-md', '<div class="tet-card"><div class="fu">福</div><h3>Lì xì đầu năm 2027</h3><p>' + loi[Math.random() * loi.length | 0] + '</p><button type="button" class="a">Mở bao khác 🧧</button><button type="button" class="b">Cảm ơn shop</button></div>');
+    var md = mk('div', 'tet-md', '<div class="tet-card"><div class="fu">🌼</div><h3>Lì xì đầu năm 2027</h3><p>' + loi[Math.random() * loi.length | 0] + '</p><button type="button" class="a">Mở bao khác 🧧</button><button type="button" class="b">Cảm ơn shop</button></div>');
     B.appendChild(md);
     md.onclick = function(e){ if (e.target === md || e.target.className === 'b') md.remove(); else if (e.target.className === 'a'){ md.remove(); lx.onclick(); } };
   };
