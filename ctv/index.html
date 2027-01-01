@@ -1675,8 +1675,8 @@ if (me && me.ma){
     if (keo.on){ e.preventDefault(); dat(e.clientX - keo.dx, e.clientY - keo.dy); } }, { passive: false });
   var tha = function(){ if (!keo) return; if (keo.on){ vuaKeo = true; setTimeout(function(){ vuaKeo = false; }, 50); var r = lxw.getBoundingClientRect(); lxs.x = r.left / innerWidth; lxs.y = r.top / innerHeight; luu(); } lxw.classList.remove('drag'); keo = null; };
   addEventListener('pointerup', tha); addEventListener('pointercancel', tha);
-  lxX.onclick = function(e){ e.stopPropagation(); lxs.off = 1; luu(); lxw.remove(); };
-  if (!lxs.off) B.appendChild(lxw);
+  lxX.onclick = function(e){ e.stopPropagation(); lxw.remove(); };   // chỉ ẩn lần này, mở lại web là hiện lại
+  B.appendChild(lxw);
   var md = null, close = function(){ if (md){ md.remove(); md = null; } };
   function chon(){
     close();
