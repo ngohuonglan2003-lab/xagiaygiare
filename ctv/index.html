@@ -1519,7 +1519,10 @@ if (me && me.ma){
 .tet-petals i:after{content:"";}
 @keyframes tetFall{0%{transform:translate(0,-40px) rotate(0)}25%{transform:translate(35px,25vh) rotate(90deg)}50%{transform:translate(-20px,52vh) rotate(180deg)}75%{transform:translate(30px,78vh) rotate(270deg)}100%{transform:translate(0,108vh) rotate(360deg)}}
 #tetFw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:31}
-.tet-lx{position:fixed;left:12px;bottom:96px;z-index:33;width:50px;height:64px;border:0;border-radius:10px;background:linear-gradient(160deg,#ef2b2b,#a50d16);box-shadow:0 8px 20px rgba(160,10,20,.45),inset 0 0 0 3px #f5c542;color:#ffd76a;font:800 17px/1 "Baloo 2","Be Vietnam Pro",sans-serif;cursor:pointer;animation:tetBob 1.6s ease-in-out infinite;padding:0}
+.tet-lxw{position:fixed;left:12px;bottom:96px;z-index:33;touch-action:none;user-select:none;-webkit-user-select:none}
+.tet-lxw.drag .tet-lx{animation:none;transform:scale(1.08)}
+.tet-x{position:absolute;right:-9px;top:-30px;width:22px;height:22px;border-radius:50%;border:0;padding:0;background:#3a1c17;color:#fff;font:700 13px/22px sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer;z-index:2}
+.tet-lx{position:relative;display:block;width:50px;height:64px;border:0;border-radius:10px;background:linear-gradient(160deg,#ef2b2b,#a50d16);box-shadow:0 8px 20px rgba(160,10,20,.45),inset 0 0 0 3px #f5c542;color:#ffd76a;font:800 17px/1 "Baloo 2","Be Vietnam Pro",sans-serif;cursor:pointer;animation:tetBob 1.6s ease-in-out infinite;padding:0}
 .tet-lx:before{content:"";position:absolute;left:0;right:0;top:0;height:26px;border-radius:10px 10px 50% 50%;background:#c1121b;box-shadow:inset 0 -2px 0 #f5c542}
 .tet-lx span{position:relative;display:block;margin-top:24px}
 .tet-lx small{position:absolute;left:50%;top:-24px;transform:translateX(-50%);background:#fff3c4;color:#b3121f;font:800 11px/1 "Be Vietnam Pro",sans-serif;padding:4px 7px;border-radius:99px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.2)}
@@ -1656,7 +1659,24 @@ if (me && me.ma){
   var GIO = ['5h–7h sáng', '7h–9h sáng', '9h–11h sáng', '1h–3h chiều', '3h–5h chiều', '7h–9h tối'];
   var pick = function(a){ return a[Math.random() * a.length | 0]; };
   var lx = mk('button', 'tet-lx', '<small>Bốc quẻ 🎁</small><span>Lộc</span>'); lx.type = 'button'; lx.setAttribute('aria-label', 'Bốc quẻ lì xì đầu năm');
-  B.appendChild(lx);
+  var LXK = 'tet2027Lx', lxs = {}; try { lxs = JSON.parse(localStorage.getItem(LXK) || '{}'); } catch(e){}
+  var luu = function(){ try { localStorage.setItem(LXK, JSON.stringify(lxs)); } catch(e){} };
+  var lxw = mk('div', 'tet-lxw'), lxX = mk('button', 'tet-x', '✕'); lxX.type = 'button'; lxX.setAttribute('aria-label', 'Ẩn nút bốc quẻ');
+  lxw.appendChild(lx); lxw.appendChild(lxX);
+  var kep = function(x, y){ return [Math.max(4, Math.min(innerWidth - 60, x)), Math.max(34, Math.min(innerHeight - 70, y))]; };
+  var dat = function(x, y){ var k = kep(x, y); lxw.style.left = k[0] + 'px'; lxw.style.top = k[1] + 'px'; lxw.style.bottom = 'auto'; };
+  if (lxs.x != null) dat(lxs.x * innerWidth, lxs.y * innerHeight);
+  // Kéo để di chuyển nút (chạm giữ rồi kéo), thả ra là nhớ vị trí
+  var keo = null, vuaKeo = false;
+  lxw.addEventListener('pointerdown', function(e){ if (e.target === lxX) return; if (e.pointerType === 'mouse') e.preventDefault(); var r = lxw.getBoundingClientRect(); keo = { dx: e.clientX - r.left, dy: e.clientY - r.top, sx: e.clientX, sy: e.clientY, on: false }; });
+  lxw.addEventListener('dragstart', function(e){ e.preventDefault(); });
+  addEventListener('pointermove', function(e){ if (!keo) return;
+    if (!keo.on && Math.abs(e.clientX - keo.sx) + Math.abs(e.clientY - keo.sy) > 8){ keo.on = true; lxw.classList.add('drag'); }
+    if (keo.on){ e.preventDefault(); dat(e.clientX - keo.dx, e.clientY - keo.dy); } }, { passive: false });
+  var tha = function(){ if (!keo) return; if (keo.on){ vuaKeo = true; setTimeout(function(){ vuaKeo = false; }, 50); var r = lxw.getBoundingClientRect(); lxs.x = r.left / innerWidth; lxs.y = r.top / innerHeight; luu(); } lxw.classList.remove('drag'); keo = null; };
+  addEventListener('pointerup', tha); addEventListener('pointercancel', tha);
+  lxX.onclick = function(e){ e.stopPropagation(); lxs.off = 1; luu(); lxw.remove(); };
+  if (!lxs.off) B.appendChild(lxw);
   var md = null, close = function(){ if (md){ md.remove(); md = null; } };
   function chon(){
     close();
@@ -1679,7 +1699,7 @@ if (me && me.ma){
     md.onclick = function(e){ var t = e.target.closest('button'); if (e.target === md) return close(); if (!t) return;
       if (t.dataset.x === 'lai') mo(k); else if (t.dataset.x === 'cd') chon(); else close(); };
   }
-  lx.onclick = chon;
+  lx.onclick = function(){ if (!vuaKeo) chon(); };
 })();
 </script>
 <!-- TET2027 END -->
