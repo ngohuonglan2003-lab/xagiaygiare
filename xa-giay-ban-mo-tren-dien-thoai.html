@@ -144,6 +144,10 @@ section{padding:34px 0 10px}
 .lecover img{width:100%;height:100%;object-fit:cover}
 .lecover span{position:absolute;right:6px;bottom:30px;background:rgba(59,31,26,.8);color:#fff;border-radius:999px;padding:2px 9px;font-weight:800;font-size:13px}
 .lesizes{flex-direction:column;flex-wrap:nowrap;gap:6px}
+.album .photo{touch-action:pan-y}
+.lenav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:38px;height:38px;border-radius:50%;border:0;background:rgba(59,31,26,.72);color:#fff;font-size:22px;font-weight:800;line-height:1;display:grid;place-items:center;padding:0 0 2px}
+.lenav.l{left:6px}.lenav.r{right:6px}
+.lepos{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;z-index:3;background:rgba(59,31,26,.8);color:#fff;border-radius:999px;padding:3px 11px;font-weight:800;font-size:13px;white-space:nowrap}
 .lerow{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 .lerow b{min-width:58px;font-size:14px}
 .sz.co{border-color:var(--pink);color:var(--pink)}
@@ -1140,8 +1144,24 @@ function gomLe(L){
 }
 // pick[album] = "id|size": đôi khách đang chọn trong album
 const leChon = a => { const v = pick[a.id]; if (!v) return null; const [id, sz] = String(v).split('|'); const m = byId(id); return m && m.sizes.includes(+sz) && (!st.size || +st.size === +sz) ? { m, sz: +sz } : null; };
+// Lướt ảnh album: xem lần lượt các đôi CÙNG SIZE, mã đang chọn nhảy theo
+const leCung = (a, z) => a.hien.filter(m => m.sizes.includes(z));
+function leLuot(a, dir){
+  const c = leChon(a);
+  let z = c ? c.sz : st.size ? +st.size : a.sizes.find(s => leCung(a, s).length);
+  const ds = leCung(a, z); if (!ds.length) return;
+  const i = c ? ds.indexOf(c.m) : (dir > 0 ? -1 : 0), m = ds[(i + dir + ds.length) % ds.length];
+  pick[a.id] = m.id + '|' + z; render();
+}
+let leX = null, leVua = 0;
+$('#grid').addEventListener('touchstart', e => { const ph = e.target.closest('.album .photo'); leX = ph && e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, id: ph.closest('.card').dataset.id } : null; }, { passive: true });
+$('#grid').addEventListener('touchend', e => { if (!leX) return; const t = e.changedTouches[0], dx = t.clientX - leX.x, dy = t.clientY - leX.y, a = ALB[leX.id]; leX = null;
+  if (a && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3){ leVua = Date.now(); leLuot(a, dx < 0 ? 1 : -1); } });
 function albumCard(a){
   const c = leChon(a), cs = st.size ? [+st.size] : a.sizes;
+  const dsC = c ? leCung(a, c.sz) : [];
+  const nav = `<button class="lenav l" data-lenav="-1" aria-label="Mẫu trước">‹</button><button class="lenav r" data-lenav="1" aria-label="Mẫu sau">›</button>`
+    + `<span class="lepos">${c ? `${a.ma[c.m.id]} · size ${c.sz} · ${dsC.indexOf(c.m) + 1}/${dsC.length}` : `👆 Lướt xem ${a.members.length} mẫu`}</span>`;
   const anh = c ? `<img src="${esc(c.m.img)}" alt="${esc(c.m.name)}" loading="lazy">`
     : `<div class="lecover">${a.members.slice(0,4).map(m => `<img src="${esc(m.img)}" alt="" loading="lazy">`).join('')}${a.members.length > 4 ? `<span>+${a.members.length - 4}</span>` : ''}</div>`;
   const rows = cs.map(z => { const ms = a.hien.filter(m => m.sizes.includes(z)); return ms.length ? `<div class="lerow"><b>Size ${z}</b>${ms.map(m => { const v = m.id + '|' + z, on = c && c.m === m && c.sz === z, co = !!lineOf(m.id, z);
@@ -1149,9 +1169,9 @@ function albumCard(a){
   const nDoi = a.hien.reduce((t, m) => t + m.sizes.filter(z => !st.size || z === +st.size).length, 0);
   return `<article class="card album" data-id="${esc(a.id)}">
     <div class="top"><span class="brand">🔥 Đôi lẻ giá sốc</span><span class="tag" data-t="Hot">Mỗi size 1 đôi</span></div>
-    <div class="lewrap"><div class="photo" data-zoom role="button" aria-label="Xem tất cả đôi lẻ">${anh}<span class="nphoto">${a.members.length} mẫu</span></div>
+    <div class="lewrap"><div class="photo" data-zoom role="button" aria-label="Xem tất cả đôi lẻ">${anh}${nav}</div>
     <div class="lebody"><h3>${esc(a.name)}</h3><span class="price">${vnd(a.price)}</span>
-      <div class="sz-lbl" data-lbl>${c ? `<b>${a.ma[c.m.id]}</b> · ${esc(c.m.name.replace(/\s*\(lẻ\)$/i, ''))} · size ${c.sz}` : st.size ? `Size ${st.size} còn ${nDoi} đôi lẻ · bấm mã xem ảnh` : `Còn ${nDoi} đôi · chọn size → bấm mã xem ảnh`}</div>
+      <div class="sz-lbl" data-lbl>${c ? `<b>${a.ma[c.m.id]}</b> · ${esc(c.m.name.replace(/\s*\(lẻ\)$/i, ''))} · size ${c.sz}` : st.size ? `Size ${st.size} còn ${nDoi} đôi lẻ · lướt ảnh hoặc bấm mã` : `Còn ${nDoi} đôi · lướt ảnh hoặc bấm mã xem từng mẫu`}</div>
       <div class="sizes lesizes">${rows || '<small>Hết đôi lẻ size này</small>'}</div>
       <div class="acts"><button class="add" data-add>${c && lineOf(c.m.id, c.sz) ? '✓ Đã có trong giỏ' : 'Thêm'}</button><button class="buy" data-buy>⚡ Mua ngay</button></div></div></div>
   </article>`;
@@ -1231,6 +1251,8 @@ $('#grid').addEventListener('click', e => {
   const card = e.target.closest('.card'); if (!card) return;
   const p = byId(card.dataset.id);
   if (p && p.album){
+    if (Date.now() - leVua < 350) return;
+    const nv = e.target.closest('[data-lenav]'); if (nv){ leLuot(p, +nv.dataset.lenav); return; }
     const lb = e.target.closest('[data-le]'); if (lb){ pick[p.id] = lb.dataset.le; render(); return; }
     const c = leChon(p), canh = () => { const l = card.querySelector('[data-lbl]'); l.textContent = 'Bạn chọn size rồi bấm mã đôi trước nhé'; l.classList.remove('warn'); void l.offsetWidth; l.classList.add('warn'); };
     if (e.target.closest('[data-add]')){ if (!c) return canh(); if (lineOf(c.m.id, c.sz)) return toast('Đôi này đã có trong giỏ'); setQty(c.m.id, c.sz, 1); toast(`Đã thêm ${p.ma[c.m.id]} size ${c.sz} vào giỏ`); return; }
